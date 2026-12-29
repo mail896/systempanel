@@ -72,32 +72,49 @@ struct PanelAnsicht: View {
 }
 
 // ---------- Fenster ----------
-final class Halter: NSHostingView<PanelAnsicht> { override var mouseDownCanMoveWindow: Bool { true }; override func acceptsFirstMouse(for e: NSEvent?) -> Bool { true }; var menue: (() -> NSMenu)?; override func menu(for e: NSEvent) -> NSMenu? { menue?() } }
+final class Halter: NSHostingView<PanelAnsicht> { override func acceptsFirstMouse(for e: NSEvent?) -> Bool { true }; var menue: (() -> NSMenu)?; override func menu(for e: NSEvent) -> NSMenu? { menue?() } }
+// Zieht das Fenster selbst: Das eingebaute Verschieben am Hintergrund griff beim Panel nicht.
+final class Fenster: NSWindow {
+    var fertig: ((NSPoint) -> Void)?; private var start: (maus: CGPoint, ecke: NSPoint)?, gezogen = false
+    override func sendEvent(_ e: NSEvent) {
+        guard let c = e.cgEvent?.location else { return super.sendEvent(e) }
+        switch e.type {
+        case .leftMouseDown where !e.modifierFlags.contains(.control): start = (c, frame.origin); gezogen = false
+        case .leftMouseDragged: guard let s = start else { return }; gezogen = true; setFrameOrigin(.init(x: s.ecke.x + c.x - s.maus.x, y: s.ecke.y - c.y + s.maus.y))
+        case .leftMouseUp: if start != nil, gezogen { fertig?(.init(x: c.x, y: (NSScreen.screens.first?.frame.maxY ?? 0) - c.y)) }; start = nil
+        default: super.sendEvent(e)
+        }
+    }
+}
 @MainActor final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let m = Modell(), d = UserDefaults.standard; var f: NSWindow!, h: Halter!, letztes: (Int, Bool) = (0, false), u: CGFloat = 1, sp = 1
+    let m = Modell(), d = UserDefaults.standard; var f: Fenster!, h: Halter!, letztes: (Int, Bool) = (0, false), u: CGFloat = 1, sp = 1
     let agent = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/de.laberpapa.systempanel.plist")
     var schirm: NSRect { (f?.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900) }
     func ansicht(_ u: CGFloat, _ s: Int) -> PanelAnsicht { PanelAnsicht(m: m, u: u, spalten: s, deck: Double(d.integer(forKey: "deckkraft")) / 100) }
     func mass() { let g = d.integer(forKey: "groesse"), hoch = schirm.height - 24; func n(_ s: Int) -> CGFloat { NSHostingView(rootView: ansicht(1, s)).fittingSize.height }; let e = min(1, hoch / max(1, n(1))); sp = d.integer(forKey: "spalten"); if sp == 0 { sp = e < 0.75 ? 2 : 1 }; u = g > 0 ? CGFloat(g) / 100 : sp == 1 ? e : min(0.8, hoch / max(1, n(2))) }
     func applicationDidFinishLaunching(_ n: Notification) {
-        d.register(defaults: ["deckkraft": 90, "groesse": 0, "spalten": 0, "vorn": false]); f = NSWindow(contentRect: .init(x: 0, y: 0, width: 400, height: 800), styleMask: .borderless, backing: .buffered, defer: false); f.isOpaque = false; f.backgroundColor = .clear; f.hasShadow = false; f.isMovableByWindowBackground = true; f.isReleasedWhenClosed = false; f.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]; f.delegate = self; f.title = "Systempanel"
-        h = Halter(rootView: ansicht(1, 1)); h.menue = { [unowned self] in menue() }; f.contentView = h; ebene(); baue(); if let p = d.string(forKey: "ort") { let q = NSPointFromString(p); f.setFrameTopLeftPoint(q); einpassen() } else { ort(links: true) }; f.orderFrontRegardless()
-        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.baue(); self?.einpassen() } }
+        d.register(defaults: ["deckkraft": 90, "groesse": 0, "spalten": 0, "vorn": false]); f = Fenster(contentRect: .init(x: 0, y: 0, width: 400, height: 800), styleMask: .borderless, backing: .buffered, defer: false); f.isOpaque = false; f.backgroundColor = .clear; f.hasShadow = false; f.fertig = { [unowned self] in abgelegt($0) }; f.isReleasedWhenClosed = false; f.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]; f.delegate = self; f.title = "Systempanel"
+        h = Halter(rootView: ansicht(1, 1)); h.menue = { [unowned self] in menue() }; f.contentView = h; ebene(); baue(); platz(); f.orderFrontRegardless()
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.platz() } }
         let m = self.m; Thread.detachNewThread { while true { let w = m.s.hole(), l = m.s.langsam; DispatchQueue.main.async { MainActor.assumeIsolated { m.neu(w, l); self.pruefe() } }; Thread.sleep(forTimeInterval: 2) } } }
     func pruefe() { let x = (m.w.volumes.count * 10 + m.w.volumes.filter { $0.ssd?.temp != nil }.count, m.w.akku != nil); if x != letztes { letztes = x; baue(); einpassen() } }
     func baue() { mass(); h.rootView = ansicht(u, sp); let g = h.fittingSize, o = f.frame; f.setFrame(.init(x: o.minX, y: o.maxY - g.height, width: g.width, height: g.height), display: true) }
     func ebene() { f.level = d.bool(forKey: "vorn") ? .floating : NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1) }
-    func ort(links: Bool) { let s = schirm; f.setFrameTopLeftPoint(.init(x: links ? s.minX + 12 : s.maxX - f.frame.width - 12, y: s.maxY - 12)); merke() }
+    func platz() { if let p = d.string(forKey: "ort") { f.setFrameTopLeftPoint(NSPointFromString(p)); baue(); einpassen() } else { ort(links: true) } }
+    func ort(links: Bool) { baue(); let s = schirm; f.setFrameTopLeftPoint(.init(x: links ? s.minX + 12 : s.maxX - f.frame.width - 12, y: s.maxY - 12)); merke() }
     func einpassen() { guard !NSScreen.screens.contains(where: { $0.visibleFrame.insetBy(dx: -4, dy: -4).contains(f.frame) }) else { return }; let s = schirm; f.setFrameOrigin(.init(x: max(s.minX, min(f.frame.minX, s.maxX - f.frame.width)), y: max(s.minY, min(f.frame.minY, s.maxY - f.frame.height)))) }
     func merke() { d.set(NSStringFromPoint(.init(x: f.frame.minX, y: f.frame.maxY)), forKey: "ort") }
-    func windowDidMove(_ n: Notification) { if NSEvent.pressedMouseButtons & 1 == 1 { merke() } }
+    // Nach dem Loslassen gehört das Panel ganz auf den Bildschirm unter dem Mauszeiger, in dessen Größe.
+    func abgelegt(_ maus: NSPoint) { if let s = NSScreen.screens.first(where: { NSMouseInRect(maus, $0.frame, false) }), s != f.screen { auf(s) } else { baue(); einpassen() }; merke() }
+    func auf(_ s: NSScreen) { let v = s.visibleFrame, o = f.frame; f.setFrameOrigin(.init(x: max(v.minX, min(o.minX, v.maxX - o.width)), y: max(v.minY, min(o.minY, v.maxY - o.height)))); baue(); einpassen() }
     func menue() -> NSMenu { let k = NSMenu(); func p(_ t: String, _ a: Selector, _ tag: Int = 0, _ an: Bool = false, in x: NSMenu? = nil) { let i = NSMenuItem(title: t, action: a, keyEquivalent: ""); i.target = self; i.tag = tag; i.state = an ? .on : .off; (x ?? k).addItem(i) }; func unter(_ t: String) -> NSMenu { let i = NSMenuItem(title: t, action: nil, keyEquivalent: ""), n = NSMenu(); i.submenu = n; k.addItem(i); return n }
         p("Immer im Vordergrund", #selector(vorn), 0, d.bool(forKey: "vorn")); let a = unter("Aufteilung"); for (t, v) in [("Automatisch", 0), ("Eine Spalte", 1), ("Zwei Spalten", 2)] { p(t, #selector(spalten(_:)), v, d.integer(forKey: "spalten") == v, in: a) }; let g = unter("Größe"); for v in [0, 100, 85, 70, 55] { p(v == 0 ? "Passend zum Bildschirm" : "\(v) %", #selector(groesse(_:)), v, d.integer(forKey: "groesse") == v, in: g) }; let o = unter("Deckkraft"); for v in [100, 90, 75, 60, 40] { p("\(v) %", #selector(deck(_:)), v, d.integer(forKey: "deckkraft") == v, in: o) }
-        p("Nach oben links", #selector(links)); p("Nach oben rechts", #selector(rechts)); k.addItem(.separator()); p("Bei Anmeldung starten", #selector(auto), 0, FileManager.default.fileExists(atPath: agent.path)); p("Beenden", #selector(ende)); return k }
+        if NSScreen.screens.count > 1 { p("Auf den nächsten Bildschirm", #selector(weiter)) }; p("Nach oben links", #selector(links)); p("Nach oben rechts", #selector(rechts)); k.addItem(.separator()); p("Bei Anmeldung starten", #selector(auto), 0, FileManager.default.fileExists(atPath: agent.path)); p("Beenden", #selector(ende)); return k }
     @objc func vorn() { d.set(!d.bool(forKey: "vorn"), forKey: "vorn"); ebene() }
     @objc func spalten(_ i: NSMenuItem) { d.set(i.tag, forKey: "spalten"); baue(); einpassen() }
     @objc func groesse(_ i: NSMenuItem) { d.set(i.tag, forKey: "groesse"); baue(); einpassen() }
     @objc func deck(_ i: NSMenuItem) { d.set(i.tag, forKey: "deckkraft"); baue() }
+    @objc func weiter() { let a = NSScreen.screens; guard a.count > 1 else { return }; auf(a[((a.firstIndex { $0 == f.screen } ?? 0) + 1) % a.count]); ort(links: true) }
     @objc func links() { ort(links: true) }; @objc func rechts() { ort(links: false) }; @objc func ende() { NSApp.terminate(nil) }
     @objc func auto() { if FileManager.default.fileExists(atPath: agent.path) { try? FileManager.default.removeItem(at: agent) } else { autostart() } }
     func autostart() { let p: [String: Any] = ["Label": "de.laberpapa.systempanel", "ProgramArguments": [Bundle.main.executablePath!], "RunAtLoad": true, "ProcessType": "Interactive", "LimitLoadToSessionType": "Aqua"]; try? FileManager.default.createDirectory(at: agent.deletingLastPathComponent(), withIntermediateDirectories: true); (p as NSDictionary).write(to: agent, atomically: true) }

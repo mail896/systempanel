@@ -74,7 +74,7 @@ Das Skript übersetzt den beiliegenden Quelltext mit dem Compiler, der in Window
 
 ## Bedienung
 
-Unter macOS und Windows: mit der Maus verschieben, Rechtsklick für Größe, Deckkraft, „Immer im Vordergrund“ und Beenden. Unter Linux gelten die üblichen Handgriffe für Plasma-Miniprogramme.
+Unter macOS und Windows: mit der Maus verschieben, Rechtsklick für Größe, Deckkraft, „Immer im Vordergrund“ und Beenden. Auf dem Mac steht dort bei mehreren Bildschirmen auch „Auf den nächsten Bildschirm“. Unter Linux gelten die üblichen Handgriffe für Plasma-Miniprogramme.
 
 ## Datenschutz
 

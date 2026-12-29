@@ -74,7 +74,7 @@ The script compiles the included source with the compiler that ships with Window
 
 ## Usage
 
-On macOS and Windows, drag the panel with the mouse; right-click for size, opacity, "always on top" and quit. On Linux it behaves like any other Plasma widget.
+On macOS and Windows, drag the panel with the mouse; right-click for size, opacity, "always on top" and quit. On a Mac with several displays the menu also has "Auf den nächsten Bildschirm" (move to the next display). On Linux it behaves like any other Plasma widget.
 
 ## Privacy
 

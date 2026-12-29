@@ -1,0 +1,113 @@
+import AppKit
+import SwiftUI
+
+// ---------- Hilfen ----------
+let de: NumberFormatter = { let f = NumberFormatter(); f.locale = Locale(identifier: "de_DE"); f.numberStyle = .decimal; return f }()
+func Z(_ v: Double, _ n: Int) -> String { String(format: "%.\(n)f", v).split(separator: ".").enumerated().map { i, s in i == 0 ? gruppe(String(s)) : String(s) }.joined(separator: ",") }
+func gruppe(_ s: String) -> String { var r = "", n = 0; for c in s.reversed() { if n == 3, c != "-" { r.append("."); n = 0 }; r.append(c); n += 1 }; return String(r.reversed()) }
+func menge(_ x: Double) -> String { var b = x, i = 0; while b >= 1000, i < 4 { b /= 1000; i += 1 }; return Z(b, i < 2 || b >= 100 ? 0 : 1) + " " + ["B", "KB", "MB", "GB", "TB"][i] }
+func rate(_ b: Double) -> String { b < 50000 ? "0 MB/s" : Z(b / 1e6, b < 1e7 ? 1 : 0) + " MB/s" }
+func dauer(_ s: Double) -> String { let h = Int(s) / 3600, m = Int(s) % 3600 / 60; return h >= 24 ? "\(h / 24) T \(h % 24) h" : "\(h) h \(m) min" }
+extension Color { init(_ h: UInt32) { self.init(.sRGB, red: Double(h >> 16 & 255) / 255, green: Double(h >> 8 & 255) / 255, blue: Double(h & 255) / 255) } }
+let matt = Color(0x93A0AD), textF = Color(0xD5DCE4), blau = Color(0x29B6F6), gruen = Color(0x76B900), hellgruen = Color(0x9BE015), lila = Color(0xAB7DF6), tuerkis = Color(0x26C6A6), koralle = Color(0xFF8A50), gelb = Color(0xFFCA4F), rot = Color(0xFF5252), orange = Color(0xFFB300), gpuF = Color(0x8FD11F)
+private struct UKey: EnvironmentKey { static let defaultValue: CGFloat = 1 }
+extension EnvironmentValues { var u: CGFloat { get { self[UKey.self] } set { self[UKey.self] = newValue } } }
+private struct FKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues { var fuellen: Bool { get { self[FKey.self] } set { self[FKey.self] = newValue } } }   // Verlauf darf wachsen, damit zwei Spalten gleich hoch werden
+// Schriftgroesse so waehlen, dass der ganze Text in die Breite passt; nie mit Auslassungspunkten kuerzen
+func passt(_ s: String, _ g: CGFloat, _ fett: Bool, _ breite: CGFloat) -> CGFloat { let b = (s as NSString).size(withAttributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: g, weight: fett ? .semibold : .regular)]).width * 1.02; return b <= breite ? g : g * breite / b }
+struct T: View { @Environment(\.u) var u; let s: String, g: CGFloat, f: Color; var fett = false; init(_ s: String, _ g: CGFloat, _ f: Color, fett: Bool = false) { self.s = s; self.g = g; self.f = f; self.fett = fett }; var body: some View { Text(s).font(.system(size: g * u, weight: fett ? .semibold : .regular)).monospacedDigit().foregroundStyle(f).lineLimit(1) } }
+
+final class Modell: ObservableObject {
+    @Published var w = Werte(); @Published var l = Langsam(); var cLast = [Double](), cRam = [Double](), gLast = [Double](), gTemp = [Double](), nL = [Double](), nS = [Double](); let s = Sammler()
+    func neu(_ x: Werte, _ y: Langsam) { func a(_ p: ReferenceWritableKeyPath<Modell, [Double]>, _ v: Double) { self[keyPath: p] = Array((self[keyPath: p] + [v]).suffix(60)) }; a(\.cLast, x.cpuLast); a(\.cRam, x.ramBelegt / x.ramGesamt * 100); a(\.gLast, x.gpuLast); a(\.gTemp, x.gpuTemp ?? 0); a(\.nL, x.laden); a(\.nS, x.senden); l = y; w = x }
+}
+
+// ---------- Bausteine ----------
+struct Ring: View { @Environment(\.u) var u; let titel: String, einheit: String, farbe: Color, wert: String, anteil: Double
+    var body: some View { VStack(spacing: 0) { ZStack { Circle().trim(from: 0, to: 0.75).stroke(Color.white.opacity(0.10), style: .init(lineWidth: 7 * u, lineCap: .round)).rotationEffect(.degrees(135)); Circle().trim(from: 0, to: 0.75 * max(0.002, min(1, anteil))).stroke(farbe, style: .init(lineWidth: 7 * u, lineCap: .round)).rotationEffect(.degrees(135)); VStack(spacing: 0) { T(wert, 26.4, .white, fett: true); T(einheit, 10.6, Color(0xA9B4C0)) } }.frame(width: 101.4 * u, height: 101.4 * u).padding(5.3 * u); T(titel, 11.4, textF).padding(.top, -4 * u) }.frame(maxWidth: .infinity) } }
+struct Kachel: View { @Environment(\.u) var u; let t: String, w: String; var f = Color.white
+    var body: some View { VStack(spacing: 1 * u) { T(t, passt(t, 11, false, 110), matt).fixedSize(); T(w, passt(w, 15, true, 106), f, fett: true).fixedSize() }.frame(maxWidth: .infinity).frame(height: 42 * u).background(Color.white.opacity(0.055), in: .rect(cornerRadius: 8 * u)) } }
+struct Kacheln: View { @Environment(\.u) var u; let k: [Kachel]; init(_ k: Kachel...) { self.k = k }
+    var body: some View { VStack(spacing: 7 * u) { ForEach(0..<(k.count + 2) / 3, id: \.self) { z in HStack(spacing: 8 * u) { ForEach(z * 3..<min(k.count, z * 3 + 3), id: \.self) { k[$0] } } } } } }
+struct Balken: View { let anteil: Double, h: CGFloat, f: AnyShapeStyle; var body: some View { GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(Color.white.opacity(0.10)); Capsule().fill(f).frame(width: max(h, g.size.width * max(0, min(1, anteil)))) } }.frame(height: h) } }
+struct Kurve: View { @Environment(\.u) var u; @Environment(\.fuellen) var fuellen; let a: [Double], b: [Double], fa: Color, fb: Color, ta: Double, tb: Double; var spitze = 100.0
+    var body: some View { Canvas { c, g in
+        func linie(_ w: [Double], _ f: Color, _ t: Double) { guard w.count > 1 else { return }; var p = Path(); for (i, v) in w.enumerated() { let q = CGPoint(x: g.width - CGFloat(w.count - 1 - i) * g.width / 59, y: g.height - 1.5 - min(1, v / spitze) * (g.height - 3)); i == 0 ? p.move(to: q) : p.addLine(to: q) }; if t > 0 { var q = p; q.addLine(to: .init(x: g.width, y: g.height)); q.addLine(to: .init(x: g.width - CGFloat(w.count - 1) * g.width / 59, y: g.height)); q.closeSubpath(); c.fill(q, with: .color(f.opacity(t))) }; c.stroke(p, with: .color(f), style: .init(lineWidth: 1.8 * u, lineJoin: .round)) }
+        c.fill(Path(CGRect(x: 0, y: g.height - 1, width: g.width, height: 1)), with: .color(.white.opacity(0.10))); linie(a, fa, ta); linie(b, fb, tb) }.frame(minHeight: 44 * u, idealHeight: 44 * u, maxHeight: fuellen ? .infinity : 44 * u) } }
+struct Legende: View { @Environment(\.u) var u; let e: [(String, Color)]; var spitze = ""; var body: some View { HStack(spacing: 12 * u) { T("Letzte 2 Minuten", 11, matt); ForEach(0..<e.count, id: \.self) { T("● " + e[$0].0, 11, e[$0].1) }; if !spitze.isEmpty { T(spitze, 11, matt) }; Spacer(minLength: 0) } } }
+struct Bereich<I: View>: View { @Environment(\.u) var u; let farbe: Color, titel: String, unter: String; @ViewBuilder let inhalt: I
+    var body: some View { VStack(alignment: .leading, spacing: 9 * u) { HStack(spacing: 10 * u) { Capsule().fill(farbe).frame(width: 5 * u, height: 34 * u); VStack(alignment: .leading, spacing: 0) { T(titel, 18, farbe, fett: true); T(unter, 12, matt) }; Spacer(minLength: 0) }; inhalt }.padding(11 * u).background(LinearGradient(colors: [farbe.opacity(0.13), farbe.opacity(0.045)], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: 12 * u)).overlay(RoundedRectangle(cornerRadius: 12 * u).strokeBorder(farbe.opacity(0.22))) } }
+struct RateFeld: View { @Environment(\.u) var u; let t: String, f: Color, v: Double, summe: Double; var body: some View { VStack(alignment: .leading, spacing: 1 * u) { T(t, 12, f); T(menge(v) + "/s", 20, .white, fett: true).minimumScaleFactor(0.6); T(Z(v * 8 / 1e6, v * 8 < 1e7 ? 1 : 0) + " Mbit/s  ·  " + menge(summe), 11, matt).minimumScaleFactor(0.7) }.padding(.horizontal, 14 * u).frame(maxWidth: .infinity, alignment: .leading).frame(height: 68 * u).background(f.opacity(0.10), in: .rect(cornerRadius: 10 * u)) } }
+struct Platz: View { @Environment(\.u) var u; let name: String, rechts: String, anteil: Double, f: Color, unter: String; var uf = matt; var body: some View { VStack(alignment: .leading, spacing: 4 * u) { HStack { T(name, 13, textF); Spacer(); T(rechts, 13, .white, fett: true) }; Balken(anteil: anteil, h: 8 * u, f: AnyShapeStyle(f)); if !unter.isEmpty { T(unter, 11, uf) } } } }
+
+// ---------- Panel ----------
+struct PanelAnsicht: View {
+    @ObservedObject var m: Modell; let u: CGFloat, spalten: Int, deck: Double
+    var body: some View { Group { if spalten == 2 { HStack(spacing: 8 * u) { VStack(spacing: 8 * u) { cpu; board }.frame(width: 384 * u).frame(maxHeight: .infinity); VStack(spacing: 8 * u) { gpu; netz }.frame(width: 384 * u).frame(maxHeight: .infinity) }.environment(\.fuellen, true).fixedSize(horizontal: false, vertical: true) } else { VStack(spacing: 8 * u) { cpu; gpu; netz; board }.frame(width: 384 * u) } }
+        .padding(8 * u).background(LinearGradient(colors: [Color(0x161D28).opacity(deck), Color(0x090D13).opacity(deck)], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: 18 * u)).overlay(RoundedRectangle(cornerRadius: 18 * u).strokeBorder(.white.opacity(0.13))).environment(\.u, u).environment(\.colorScheme, .dark).fixedSize() }
+    func stufe(_ v: Double, _ o: Double, _ r: Double) -> Color { v >= r ? rot : v >= o ? orange : gruen }
+    var cpu: some View { let w = m.w, r = w.ramBelegt / w.ramGesamt, t = w.cpuTemp
+        return Bereich(farbe: blau, titel: m.s.chip, unter: "\(m.s.pKerne) P-Kerne, \(m.s.eKerne) E-Kerne · an seit \(dauer(w.laufzeit))") {
+            HStack(spacing: 0) { Ring(titel: "Auslastung", einheit: "%", farbe: blau, wert: Z(w.cpuLast, 0), anteil: w.cpuLast / 100); Ring(titel: "Temperatur", einheit: "°C", farbe: stufe(t ?? 0, 85, 100), wert: t.map { Z($0, 0) } ?? "–", anteil: (t ?? 0) / 110); Ring(titel: "Arbeitsspeicher", einheit: "%", farbe: lila, wert: Z(r * 100, 0), anteil: r) }
+            HStack(spacing: 5 * u) { ForEach(0..<w.kerne.count, id: \.self) { i in let v = w.kerne[i]; ZStack(alignment: .bottom) { RoundedRectangle(cornerRadius: 3 * u).fill(.white.opacity(0.08)); RoundedRectangle(cornerRadius: 3 * u).fill(v >= 90 ? rot : v >= 60 ? orange : blau).frame(height: max(3, 28 * v / 100) * u) }.frame(height: 28 * u) } }
+            Kacheln(Kachel(t: "RAM belegt", w: Z(w.ramBelegt / 1073741824, 1) + " von " + Z(w.ramGesamt / 1073741824, 0) + " GB"), Kachel(t: "Ausgelagert", w: Z(w.ausgelagert / 1073741824, 1) + " GB"), Kachel(t: "Speicherdruck", w: w.druck >= 4 ? "kritisch" : w.druck >= 2 ? "erhöht" : "normal", f: w.druck >= 4 ? rot : w.druck >= 2 ? orange : .white), Kachel(t: "Takt P / E", w: Z(w.pGHz, 1) + " / " + Z(w.eGHz, 1) + " GHz"), Kachel(t: "Verbrauch gesamt", w: w.systemWatt.map { Z($0, 0) + " W" } ?? "–"), Kachel(t: "Lüfter", w: w.luefter.isEmpty ? "–" : w.luefter.max()! < 1 ? "steht" : w.luefter.map { Z($0, 0) }.joined(separator: " / ") + " U/min"))
+            Legende(e: [("Prozessor", blau), ("Arbeitsspeicher", lila)]); Kurve(a: m.cLast, b: m.cRam, fa: blau, fb: lila, ta: 0.16, tb: 0) } }
+    var gpu: some View { let w = m.w, t = w.gpuTemp
+        return Bereich(farbe: gpuF, titel: "\(m.s.chip) Grafik", unter: "\(m.s.gpuKerne) Kerne · gemeinsamer Speicher") {
+            HStack(spacing: 0) { Ring(titel: "Auslastung", einheit: "%", farbe: blau, wert: Z(w.gpuLast, 0), anteil: w.gpuLast / 100); Ring(titel: "Temperatur", einheit: "°C", farbe: stufe(t ?? 0, 85, 100), wert: t.map { Z($0, 0) } ?? "–", anteil: (t ?? 0) / 110); Ring(titel: "Leistung", einheit: "W", farbe: lila, wert: Z(w.gpuWatt, w.gpuWatt < 10 ? 1 : 0), anteil: w.gpuWatt / 20) }
+            VStack(spacing: 4 * u) { HStack { T("Grafikspeicher", 13, textF); Spacer(); T(Z(w.gpuRam / 1073741824, 1) + " von " + Z(w.ramGesamt / 1073741824, 0) + " GB", 13, .white, fett: true) }; Balken(anteil: w.gpuRam / w.ramGesamt, h: 9 * u, f: AnyShapeStyle(LinearGradient(colors: [Color(0x5A9100), hellgruen], startPoint: .leading, endPoint: .trailing))) }
+            Kacheln(Kachel(t: "Takt", w: Z(w.gpuMHz, 0) + " MHz"), Kachel(t: "Max. Takt", w: Z(w.gpuMax, 0) + " MHz"), Kachel(t: "Bildschirm", w: "\(NSScreen.main?.maximumFramesPerSecond ?? 60) Hz"), Kachel(t: "Renderer", w: Z(w.renderer, 0) + " %"), Kachel(t: "Tiler", w: Z(w.tiler, 0) + " %"), Kachel(t: "Wärmezustand", w: w.waerme, f: w.waerme == "normal" ? .white : w.waerme == "erhöht" ? orange : rot))
+            Legende(e: [("Auslastung", blau), ("Temperatur", hellgruen)]); Kurve(a: m.gLast, b: m.gTemp, fa: blau, fb: hellgruen, ta: 0.16, tb: 0) } }
+    var netz: some View { let w = m.w, sp = max(125000, (m.nL + m.nS).max() ?? 0)
+        return Bereich(farbe: tuerkis, titel: "Netzwerk", unter: w.geraet.isEmpty ? "Keine Verbindung" : "\(w.anschluss) (\(w.geraet))") {
+            HStack(spacing: 8 * u) { RateFeld(t: "▼  Herunterladen", f: tuerkis, v: w.laden, summe: w.geladen); RateFeld(t: "▲  Hochladen", f: koralle, v: w.senden, summe: w.gesendet) }
+            Kacheln(Kachel(t: "IP-Adresse", w: w.ip), Kachel(t: "Öffentliche IP", w: m.l.oeffentlich), Kachel(t: "Verbindung", w: w.tempo), Kachel(t: "Router", w: m.l.router), Kachel(t: "Internet", w: m.l.internet), Kachel(t: "DNS-Server", w: w.dns))
+            Legende(e: [], spitze: sp > 125000 ? "Spitze " + menge(sp) + "/s" : ""); Kurve(a: m.nL, b: m.nS, fa: tuerkis, fb: koralle, ta: 0.18, tb: 0.12, spitze: sp) } }
+    var board: some View { let w = m.w, os = ProcessInfo.processInfo.operatingSystemVersion, s0 = w.volumes.first?.ssd
+        return Bereich(farbe: gelb, titel: w.akku == nil ? "Laufwerke und System" : "Laufwerke und Akku", unter: m.s.name) {
+            ForEach(w.volumes) { v in let a = 1 - v.frei / v.gesamt, s = v.ssd; Platz(name: v.name, rechts: Z(v.frei / 1e9, 0) + " GB frei von " + Z(v.gesamt / 1e9, 0) + " GB", anteil: a, f: a >= 0.95 ? rot : a >= 0.85 ? orange : gelb, unter: [s?.temp.map { "\($0) °C" }, s?.leben.map { "Restlebensdauer \($0) %" }].compactMap { $0 }.joined(separator: "  ·  "), uf: (s?.temp ?? 0) >= 75 || (s?.leben ?? 100) <= 10 ? rot : (s?.temp ?? 0) >= 65 || (s?.leben ?? 100) <= 25 ? orange : matt) }
+            if let b = w.akku { Platz(name: "Akku", rechts: "\(b.prozent) %" + (b.laedt ? " · lädt" : b.netzteil ? " · am Netzteil" : " · " + Z(b.watt, 0) + " W"), anteil: Double(b.prozent) / 100, f: b.prozent <= 10 ? rot : b.prozent <= 20 ? orange : hellgruen, unter: (b.gesundheit > 0 ? "Gesundheit \(b.gesundheit) %  ·  " : "") + "\(b.zyklen) Ladezyklen" + (b.temp > 0 ? "  ·  " + Z(b.temp, 0) + " °C" : "")) }
+            Kacheln(Kachel(t: "Lesen", w: rate(w.lesen)), Kachel(t: "Schreiben", w: rate(w.schreiben)), Kachel(t: "Interne SSD", w: s0?.temp.map { "\($0) °C" } ?? "–"), Kachel(t: "SSD beschrieben", w: s0?.geschrieben.map { Z($0 / 1e12, 1) + " TB" } ?? "–"), Kachel(t: "macOS", w: "\(os.majorVersion).\(os.minorVersion)" + (os.patchVersion > 0 ? ".\(os.patchVersion)" : "")), Kachel(t: "Offene Apps", w: "\(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.count)")) } }
+}
+
+// ---------- Fenster ----------
+final class Halter: NSHostingView<PanelAnsicht> { override var mouseDownCanMoveWindow: Bool { true }; override func acceptsFirstMouse(for e: NSEvent?) -> Bool { true }; var menue: (() -> NSMenu)?; override func menu(for e: NSEvent) -> NSMenu? { menue?() } }
+@MainActor final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let m = Modell(), d = UserDefaults.standard; var f: NSWindow!, h: Halter!, letztes: (Int, Bool) = (0, false), u: CGFloat = 1, sp = 1
+    let agent = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/de.laberpapa.systempanel.plist")
+    var schirm: NSRect { (f?.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900) }
+    func ansicht(_ u: CGFloat, _ s: Int) -> PanelAnsicht { PanelAnsicht(m: m, u: u, spalten: s, deck: Double(d.integer(forKey: "deckkraft")) / 100) }
+    func mass() { let g = d.integer(forKey: "groesse"), hoch = schirm.height - 24; func n(_ s: Int) -> CGFloat { NSHostingView(rootView: ansicht(1, s)).fittingSize.height }; let e = min(1, hoch / max(1, n(1))); sp = d.integer(forKey: "spalten"); if sp == 0 { sp = e < 0.75 ? 2 : 1 }; u = g > 0 ? CGFloat(g) / 100 : sp == 1 ? e : min(0.8, hoch / max(1, n(2))) }
+    func applicationDidFinishLaunching(_ n: Notification) {
+        d.register(defaults: ["deckkraft": 90, "groesse": 0, "spalten": 0, "vorn": false]); f = NSWindow(contentRect: .init(x: 0, y: 0, width: 400, height: 800), styleMask: .borderless, backing: .buffered, defer: false); f.isOpaque = false; f.backgroundColor = .clear; f.hasShadow = false; f.isMovableByWindowBackground = true; f.isReleasedWhenClosed = false; f.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]; f.delegate = self; f.title = "Systempanel"
+        h = Halter(rootView: ansicht(1, 1)); h.menue = { [unowned self] in menue() }; f.contentView = h; ebene(); baue(); if let p = d.string(forKey: "ort") { let q = NSPointFromString(p); f.setFrameTopLeftPoint(q); einpassen() } else { ort(links: true) }; f.orderFrontRegardless()
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.baue(); self?.einpassen() } }
+        let m = self.m; Thread.detachNewThread { while true { let w = m.s.hole(), l = m.s.langsam; DispatchQueue.main.async { MainActor.assumeIsolated { m.neu(w, l); self.pruefe() } }; Thread.sleep(forTimeInterval: 2) } } }
+    func pruefe() { let x = (m.w.volumes.count * 10 + m.w.volumes.filter { $0.ssd?.temp != nil }.count, m.w.akku != nil); if x != letztes { letztes = x; baue(); einpassen() } }
+    func baue() { mass(); h.rootView = ansicht(u, sp); let g = h.fittingSize, o = f.frame; f.setFrame(.init(x: o.minX, y: o.maxY - g.height, width: g.width, height: g.height), display: true) }
+    func ebene() { f.level = d.bool(forKey: "vorn") ? .floating : NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) + 1) }
+    func ort(links: Bool) { let s = schirm; f.setFrameTopLeftPoint(.init(x: links ? s.minX + 12 : s.maxX - f.frame.width - 12, y: s.maxY - 12)); merke() }
+    func einpassen() { guard !NSScreen.screens.contains(where: { $0.visibleFrame.insetBy(dx: -4, dy: -4).contains(f.frame) }) else { return }; let s = schirm; f.setFrameOrigin(.init(x: max(s.minX, min(f.frame.minX, s.maxX - f.frame.width)), y: max(s.minY, min(f.frame.minY, s.maxY - f.frame.height)))) }
+    func merke() { d.set(NSStringFromPoint(.init(x: f.frame.minX, y: f.frame.maxY)), forKey: "ort") }
+    func windowDidMove(_ n: Notification) { if NSEvent.pressedMouseButtons & 1 == 1 { merke() } }
+    func menue() -> NSMenu { let k = NSMenu(); func p(_ t: String, _ a: Selector, _ tag: Int = 0, _ an: Bool = false, in x: NSMenu? = nil) { let i = NSMenuItem(title: t, action: a, keyEquivalent: ""); i.target = self; i.tag = tag; i.state = an ? .on : .off; (x ?? k).addItem(i) }; func unter(_ t: String) -> NSMenu { let i = NSMenuItem(title: t, action: nil, keyEquivalent: ""), n = NSMenu(); i.submenu = n; k.addItem(i); return n }
+        p("Immer im Vordergrund", #selector(vorn), 0, d.bool(forKey: "vorn")); let a = unter("Aufteilung"); for (t, v) in [("Automatisch", 0), ("Eine Spalte", 1), ("Zwei Spalten", 2)] { p(t, #selector(spalten(_:)), v, d.integer(forKey: "spalten") == v, in: a) }; let g = unter("Größe"); for v in [0, 100, 85, 70, 55] { p(v == 0 ? "Passend zum Bildschirm" : "\(v) %", #selector(groesse(_:)), v, d.integer(forKey: "groesse") == v, in: g) }; let o = unter("Deckkraft"); for v in [100, 90, 75, 60, 40] { p("\(v) %", #selector(deck(_:)), v, d.integer(forKey: "deckkraft") == v, in: o) }
+        p("Nach oben links", #selector(links)); p("Nach oben rechts", #selector(rechts)); k.addItem(.separator()); p("Bei Anmeldung starten", #selector(auto), 0, FileManager.default.fileExists(atPath: agent.path)); p("Beenden", #selector(ende)); return k }
+    @objc func vorn() { d.set(!d.bool(forKey: "vorn"), forKey: "vorn"); ebene() }
+    @objc func spalten(_ i: NSMenuItem) { d.set(i.tag, forKey: "spalten"); baue(); einpassen() }
+    @objc func groesse(_ i: NSMenuItem) { d.set(i.tag, forKey: "groesse"); baue(); einpassen() }
+    @objc func deck(_ i: NSMenuItem) { d.set(i.tag, forKey: "deckkraft"); baue() }
+    @objc func links() { ort(links: true) }; @objc func rechts() { ort(links: false) }; @objc func ende() { NSApp.terminate(nil) }
+    @objc func auto() { if FileManager.default.fileExists(atPath: agent.path) { try? FileManager.default.removeItem(at: agent) } else { autostart() } }
+    func autostart() { let p: [String: Any] = ["Label": "de.laberpapa.systempanel", "ProgramArguments": [Bundle.main.executablePath!], "RunAtLoad": true, "ProcessType": "Interactive", "LimitLoadToSessionType": "Aqua"]; try? FileManager.default.createDirectory(at: agent.deletingLastPathComponent(), withIntermediateDirectories: true); (p as NSDictionary).write(to: agent, atomically: true) }
+}
+struct Symbol: View { var body: some View { ZStack { RoundedRectangle(cornerRadius: 185).fill(LinearGradient(colors: [Color(0x1E2836), Color(0x0B1017)], startPoint: .top, endPoint: .bottom)); ForEach(0..<3) { i in let d = [620.0, 430, 240][i]; ForEach(0..<2) { k in Circle().trim(from: 0, to: 0.75 * (k == 0 ? 1 : [0.8, 0.6, 0.42][i])).stroke(k == 0 ? .white.opacity(0.10) : [blau, gpuF, gelb][i], style: .init(lineWidth: 66, lineCap: .round)).rotationEffect(.degrees(135)).frame(width: d, height: d) } } }.frame(width: 824, height: 824).padding(100) } }
+@main struct Start { @MainActor static func main() {
+    let a = CommandLine.arguments; func png(_ v: some View, _ s: CGFloat, _ z: String) { let r = ImageRenderer(content: v); r.scale = s; if let c = r.cgImage { try? NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: z)) } }
+    if a.count >= 3, a[1] == "--symbol" { png(Symbol(), 1, a[2]); return }
+    if a.count >= 3, a[1] == "--bild" { _ = NSApplication.shared; let m = Modell(), bsp = a.contains("--beispiel")   // --beispiel: Beispieladressen (RFC 5737) statt der eigenen
+        for i in 0..<(bsp ? 61 : 5) { if i > 0 { Thread.sleep(forTimeInterval: bsp ? 2 : 1.5) }; var w = m.s.hole(), l = m.s.langsam; if bsp { w.ip = "192.0.2.10"; w.dns = "192.0.2.1"; l.oeffentlich = "203.0.113.45"; for k in w.volumes.indices.dropFirst() { w.volumes[k].name = k == 1 ? "Daten" : "Archiv \(k - 1)" } }; m.neu(w, l) }
+        png(PanelAnsicht(m: m, u: 1, spalten: a.dropFirst(3).compactMap { Int($0) }.first ?? 1, deck: 0.9), 2, a[2]); return }
+    if a.count == 2, a[1] == "--autostart" { App().autostart(); return }
+    let app = NSApplication.shared, x = App(); app.setActivationPolicy(.accessory); app.delegate = x; withExtendedLifetime(x) { app.run() } } }

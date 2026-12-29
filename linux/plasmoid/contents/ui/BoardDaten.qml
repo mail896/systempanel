@@ -1,0 +1,54 @@
+import QtQuick
+import org.kde.plasma.plasma5support as P5
+import org.kde.ksysguard.sensors as Sensors
+
+Item {
+    id: root
+    readonly property real lesen: zahl(sLesen.value)
+    readonly property real schreiben: zahl(sSchreiben.value)
+    property var laufwerke: []
+    property string brett: "Mainboard"
+    property real wandler: 0
+    property string board: "–"
+    property string batterie: "–"
+    property string ssd: "–"
+    property string watt: "–"
+    property string luefterCpu: "–"
+    property string luefterGehaeuse: "–"
+    readonly property color wandlerFarbe: wandler >= 110 ? "#ff5252" : wandler >= 95 ? "#ffb300" : "white"
+    readonly property string skript: "sh '" + Qt.resolvedUrl("../code/board.sh").toString().replace("file://", "") + "' "
+
+    function zahl(w) { const n = Number(w); return isNaN(n) ? 0 : n }
+    function gb(b) { return Math.round(b / 1e9).toLocaleString(Qt.locale("de_DE"), "f", 0) + " GB" }
+    function rate(b) { return b < 50000 ? "0 MB/s" : (b / 1e6).toLocaleString(Qt.locale("de_DE"), "f", b < 1e7 ? 1 : 0) + " MB/s" }
+    function grad(w) { return w ? Math.round(Number(w) / 1000) + " °C" : "–" }
+    function drehzahl(w) { return !w ? "–" : Number(w) === 0 ? "steht" : Number(w) + " U/min" }
+
+    Sensors.Sensor { id: sLesen; sensorId: "disk/all/read" }
+    Sensors.Sensor { id: sSchreiben; sensorId: "disk/all/write" }
+
+    // Mainboard, Lüfter und Verbrauch: siehe contents/code/board.sh
+    P5.DataSource {
+        engine: "executable"
+        interval: 3000
+        connectedSources: [root.skript + "werte"]
+        onNewData: (quelle, daten) => {
+            const w = {}
+            for (const z of (daten["stdout"] || "").split("\n")) { const i = z.indexOf("="); if (i > 0) w[z.slice(0, i)] = z.slice(i + 1).trim() }
+            root.brett = w.board || "Mainboard"; root.ssd = root.grad(w.ssd); root.watt = w.watt ? w.watt + " W" : "–"
+            root.luefterCpu = root.drehzahl(w.luefter_cpu); root.luefterGehaeuse = root.drehzahl(w.luefter_gehaeuse)
+            root.wandler = Math.round(root.zahl(w.wandler) / 1000)
+            root.board = w.platine ? w.platine.split(/\s+/).map(t => Math.round(Number(t) / 1000)).join(" / ") + " °C" : "–"
+            root.batterie = w.batterie ? (Number(w.batterie) / 1000).toLocaleString(Qt.locale("de_DE"), "f", 2) + " V" : "–"
+        }
+    }
+    P5.DataSource {
+        engine: "executable"
+        interval: 20000
+        connectedSources: [root.skript + "laufwerke"]
+        onNewData: (quelle, daten) => {
+            const l = (daten["stdout"] || "").split("\n").filter(z => z.startsWith("laufwerk=")).map(z => z.slice(9).split("\t"))
+            root.laufwerke = l.map(f => ({ name: f[0].charAt(0).toUpperCase() + f[0].slice(1), gesamt: Number(f[1]), frei: Number(f[2]), temp: f[3] ? root.grad(f[3]) : "" }))
+        }
+    }
+}

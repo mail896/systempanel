@@ -1,0 +1,16 @@
+[Unit]
+Description=Prozessorverbrauch fuer das Systempanel
+ConditionPathExists=/sys/class/powercap/intel-rapl:0/energy_uj
+
+[Service]
+ExecStart=/usr/local/lib/systempanel/leistung.sh
+RuntimeDirectory=systempanel
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

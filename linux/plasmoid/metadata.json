@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "de.laberpapa.rechner",
+        "Name": "Rechner im Blick",
+        "Description": "Prozessor, Arbeitsspeicher, Grafikkarte, Netzwerk, Laufwerke und Mainboard in einer Karte",
+        "Icon": "computer",
+        "Category": "System Information",
+        "Version": "1.2",
+        "Authors": [
+            {
+                "Name": "Marc Schulz"
+            }
+        ],
+        "License": "MIT",
+        "Website": "https://github.com/mail896/systempanel"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+# Windows-Dateien brauchen CRLF, auch im ZIP-Download von GitHub
+windows/**/*.bat -text
+windows/**/*.ps1 -text
+windows/**/*.txt -text
+windows/**/*.cs  -text
+*.bat -text
+*.png binary
+*.ico binary

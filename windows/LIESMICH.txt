@@ -1,0 +1,52 @@
+﻿SYSTEMPANEL FÜR WINDOWS
+
+Zeigt Prozessor, Grafikkarte, Netzwerk, Laufwerke und Mainboard auf dem Desktop.
+
+EINRICHTEN
+1. ZIP-Datei ganz entpacken (Rechtsklick, "Alle extrahieren").
+2. "INSTALLIEREN" doppelklicken und die Windows-Abfrage mit Ja bestätigen.
+   Falls Windows warnt: "Weitere Informationen", dann "Trotzdem ausführen".
+   Das Fenster bleibt am Ende offen und zeigt, ob es geklappt hat.
+3. Das Panel erscheint oben rechts und startet künftig bei der Anmeldung.
+
+TEMPERATUREN UND LÜFTER (über HWiNFO64, kostenlos von hwinfo.com)
+Ohne HWiNFO fehlen Prozessor-, Board- und Hot-Spot-Temperatur, Vcore,
+BIOS-Batterie und die Lüfter von Prozessor und Gehäuse. Alles andere geht so.
+1. HWiNFO64 starten, "Sensors only" (nur Sensoren).
+2. Im Sensorfenster unten auf das Zahnrad, dann Reiter "HWiNFO Gadget".
+3. "Enable reporting to Gadget" einschalten.
+4. Diese Werte anklicken und jeweils "Report value in Gadget" anhaken:
+   - Prozessor:   Core Max (deutsch: Kern-Maximum), bei AMD: CPU (Tctl/Tdie)
+   - Grafikkarte: GPU Hot Spot Temperature, GPU Fan1, GPU Fan2
+   - Mainboard:   Motherboard, Chipset, VRM, CPU (Lüfter), Chassis (Lüfter),
+                  Vcore, VBAT
+   Nicht jedes Board bietet alles an, was fehlt, zeigt das Panel als Strich.
+5. Mit OK bestätigen. HWiNFO muss im Hintergrund weiterlaufen, am besten in
+   seinen Einstellungen den Autostart einschalten.
+
+BEDIENUNG
+- Mit der Maus verschieben. Rechtsklick: Größe, Deckkraft, Vordergrund, Beenden.
+- Von Hand starten: Startmenü, "Systempanel".
+- Wieder loswerden: "ENTFERNEN" doppelklicken.
+
+WENN ETWAS NICHT LÄUFT
+Bleibt schon beim Doppelklick alles still: Rechtsklick auf die ZIP-Datei,
+"Eigenschaften", unten "Zulassen" anhaken, OK, danach neu entpacken.
+"protokoll-start.txt" im Ordner zeigt, wie weit der Start gekommen ist.
+
+Sonst "DIAGNOSE" doppelklicken und mit Ja bestätigen. Nach etwa 20 Sekunden liegt
+"Systempanel-Diagnose.txt" neben dieser Anleitung. Damit bitte ein Issue auf
+github.com/mail896/systempanel öffnen.
+Rechnername, Benutzername und IP-Adressen werden vorher unkenntlich gemacht.
+Die Diagnose ändert nichts und verschickt nichts von selbst.
+
+GUT ZU WISSEN
+- Die Einrichtung lädt nichts herunter und installiert keinen Treiber. Der
+  Quelltext liegt in "dateien" und wird auf dem PC selbst übersetzt.
+- Das Panel läuft mit Administratorrechten, sonst gibt Windows die
+  SSD-Temperaturen nicht heraus.
+- Alle 15 Sekunden geht ein Ping an den Router und an 9.9.9.9. Höchstens alle
+  10 Minuten fragt es bei Cloudflare (1.1.1.1) die öffentliche IP ab. Sonst
+  verschickt es nichts.
+- Achtung bei Screenshots: Die öffentliche IP steht im Bild.
+- Werte der Grafikkarte gibt es nur bei NVIDIA.

@@ -24,8 +24,8 @@ Item {
     property string luefter: "–"
     property string pcie: "–"
     property string stufe: "–"
-    property var verlaufLast: []
-    property var verlaufTemp: []
+    readonly property Verlauf verlaufLast: Verlauf {}
+    readonly property Verlauf verlaufTemp: Verlauf {}
 
     readonly property color tempFarbe: temperatur >= 80 ? "#ff5252" : temperatur >= 68 ? "#ffb300" : "#76b900"
 
@@ -61,8 +61,8 @@ Item {
         interval: 2000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
             if (root.temperatur <= 0) return
-            root.verlaufLast = root.verlaufLast.concat([root.auslastung]).slice(-60)
-            root.verlaufTemp = root.verlaufTemp.concat([root.temperatur]).slice(-60)
+            root.verlaufLast.neu(root.auslastung)
+            root.verlaufTemp.neu(root.temperatur)
         }
     }
 }

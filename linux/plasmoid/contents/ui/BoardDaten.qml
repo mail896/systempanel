@@ -48,7 +48,7 @@ Item {
         connectedSources: [root.skript + "laufwerke"]
         onNewData: (quelle, daten) => {
             const l = (daten["stdout"] || "").split("\n").filter(z => z.startsWith("laufwerk=")).map(z => z.slice(9).split("\t"))
-            root.laufwerke = l.map(f => ({ name: f[0].charAt(0).toUpperCase() + f[0].slice(1), gesamt: Number(f[1]), frei: Number(f[2]), temp: f[3] ? root.grad(f[3]) : "" }))
+            root.laufwerke = l.map(f => ({ name: f[0].charAt(0).toUpperCase() + f[0].slice(1), gesamt: Number(f[1]), frei: Number(f[2]), temp: f[3] ? root.grad(f[3]) : "", pfad: f[4] || "/" }))
         }
     }
 }

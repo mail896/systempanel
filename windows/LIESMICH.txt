@@ -21,11 +21,21 @@ BIOS-Batterie und die Lüfter von Prozessor und Gehäuse. Alles andere geht so.
    - Mainboard:   Motherboard, Chipset, VRM, CPU (Lüfter), Chassis (Lüfter),
                   Vcore, VBAT
    Nicht jedes Board bietet alles an, was fehlt, zeigt das Panel als Strich.
+   Chipset und Motherboard stehen oft in einem eigenen Block der Liste.
 5. Mit OK bestätigen. HWiNFO muss im Hintergrund weiterlaufen, am besten in
    seinen Einstellungen den Autostart einschalten.
 
 BEDIENUNG
-- Mit der Maus verschieben. Rechtsklick: Größe, Deckkraft, Vordergrund, Beenden.
+- Mit der Maus verschieben. Rechtsklick: Größe, Deckkraft, Vordergrund,
+  Adresse kopieren, Warnungen, Beenden.
+- Doppelklick öffnet das passende Programm: Task-Manager, Grafiktreiber,
+  Netzwerkverbindungen, HWiNFO oder das angeklickte Laufwerk.
+- Draufzeigen zeigt den kleinsten und größten Wert. Bei einem Strich steht dort,
+  welcher Haken in HWiNFO fehlt. Bei Prozessor und Grafikkarte erscheinen die
+  drei Programme mit der höchsten Last.
+- Ein Klick auf eine Kurve wechselt zwischen 2 Minuten, 1 und 24 Stunden.
+- Wird ein Bereich rot, ist etwas zu heiß, ein Lüfter steht oder ein Laufwerk
+  ist fast voll.
 - Von Hand starten: Startmenü, "Systempanel".
 - Wieder loswerden: "ENTFERNEN" doppelklicken.
 

@@ -14,6 +14,12 @@ PlasmoidItem {
     GpuDaten { id: gpuDaten; nummer: Plasmoid.configuration.grafikkarte }
     NetzDaten { id: netzDaten; verbergen: Plasmoid.configuration.adresseVerbergen }
     BoardDaten { id: boardDaten }
+    Bedienung { id: bedien; cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; melden: Plasmoid.configuration.melden }
+
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action { text: "IP-Adresse kopieren"; icon.name: "edit-copy"; enabled: netzDaten.geraet !== ""; onTriggered: bedien.kopiere(netzDaten.adresse) },
+        PlasmaCore.Action { text: "Kleinste und größte Werte zurücksetzen"; icon.name: "edit-reset"; onTriggered: bedien.nullen() }
+    ]
 
     compactRepresentation: MouseArea {
         Layout.minimumWidth: kurz.implicitWidth + 12
@@ -26,5 +32,5 @@ PlasmoidItem {
             font.pixelSize: Math.max(11, Math.min(parent.height * 0.42, 16)); font.bold: true
         }
     }
-    fullRepresentation: Karte { cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; deckkraft: Plasmoid.configuration.deckkraft / 100 }
+    fullRepresentation: Karte { cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; bedienung: bedien; deckkraft: Plasmoid.configuration.deckkraft / 100 }
 }

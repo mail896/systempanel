@@ -8,6 +8,7 @@ Item {
     property string wert: ""
     property string einheit: ""
     property string titel: ""
+    readonly property string zone: titel
     property real u: 1
     property real gezeigt: Math.max(0, Math.min(1, anteil))
     Behavior on gezeigt { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }

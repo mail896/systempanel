@@ -10,6 +10,21 @@
 
 IP addresses in the screenshots are examples or hidden.
 
+## New in 1.3
+
+<img src="images/neu-1.3.png" width="620" alt="Left: hover hint listing the busiest programs. Right: a warning about a high temperature">
+
+Left: the hover hint. Right: a warning (simulated for the picture).
+
+- **Double-click opens the matching program**, for example Task Manager for the CPU or exactly the drive you clicked.
+- **Hover for details:** lowest and highest value since the panel started. If a field shows a dash, the panel says what is missing, for example which HWiNFO box to tick on Windows.
+- **Busiest programs:** hover over CPU or GPU to see the three programs with the highest load.
+- **Warnings:** if something gets too hot, a fan stands still under load or a drive is almost full, the section turns red and you get a notification. You can turn that off.
+- **Longer history:** click a graph to switch between 2 minutes, 1 hour and 24 hours.
+- **Copy the IP address** from the right-click menu.
+- **macOS:** drag the panel with the mouse or send it to the next display.
+- **Linux:** the bottom is no longer cut off with three or more drives.
+
 ## What it shows
 
 | | Linux | macOS | Windows |
@@ -75,6 +90,23 @@ The script compiles the included source with the compiler that ships with Window
 ## Usage
 
 On macOS and Windows, drag the panel with the mouse; right-click for size, opacity, "always on top" and quit. On a Mac with several displays the menu also has "Auf den nächsten Bildschirm" (move to the next display). On Linux it behaves like any other Plasma widget.
+
+A **double-click** opens:
+
+| Section | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| CPU | System Monitor | Activity Monitor | Task Manager |
+| GPU | NVIDIA settings, otherwise display settings | Display settings | NVIDIA App or AMD Software, otherwise display settings |
+| Network | Network settings | Network settings | Network Connections |
+| Drive | that drive in Dolphin | that drive in Finder | that drive in Explorer |
+| Mainboard, fans | Info Center | – | HWiNFO |
+| Battery | – | Battery settings | – |
+
+On Windows these programs start with normal rights even though the panel itself runs elevated. The exceptions are Task Manager and HWiNFO, which always run elevated.
+
+**Warnings** start at 97 °C for the CPU (macOS: as soon as the system throttles), 88 °C for the GPU, 110 °C for the voltage regulators and 75 °C for an SSD, each after 30 seconds. A fan standing still while hot and drives that are 95 % full are reported too. The same warning appears at most every 30 minutes. Turn notifications off in the right-click menu, on Linux in the widget's settings. macOS asks on first start whether the panel may send notifications.
+
+History and lowest/highest values start over whenever the panel starts.
 
 ## Privacy
 

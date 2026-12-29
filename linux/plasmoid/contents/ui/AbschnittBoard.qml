@@ -5,10 +5,14 @@ ColumnLayout {
     id: ab
     property var daten
     property real u: 1
+    property var warnung: null
+    readonly property string ber: "board"
+    readonly property string zone: "Bereich"
     spacing: 9 * u
 
     component Platz: Column {
-        property string titel; property real frei; property real gesamt; property string temp
+        property string titel; property real frei; property real gesamt; property string temp; property string pfad
+        readonly property string zone: "Platz:" + pfad
         readonly property real anteil: gesamt > 0 ? 1 - frei / gesamt : 0
         Layout.fillWidth: true
         spacing: 5 * ab.u
@@ -28,16 +32,16 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 10 * ab.u
-        Rectangle { width: 5 * ab.u; height: 34 * ab.u; radius: width / 2; color: "#ffca4f" }
+        Rectangle { implicitWidth: 5 * ab.u; implicitHeight: 34 * ab.u; radius: width / 2; color: "#ffca4f" }
         Column {
             Layout.fillWidth: true
             Text { text: "Laufwerke und Mainboard"; color: "white"; font.pixelSize: 18 * ab.u; font.weight: Font.DemiBold }
-            Text { text: ab.daten.brett; color: "#93a0ad"; font.pixelSize: 12 * ab.u }
+            Text { text: ab.warnung ? "⚠ " + ab.warnung.kurz : ab.daten.brett; color: ab.warnung ? "#ff5252" : "#93a0ad"; font.weight: ab.warnung ? Font.DemiBold : Font.Normal; font.pixelSize: 12 * ab.u }
         }
     }
     Repeater {
         model: ab.daten.laufwerke
-        Platz { required property var modelData; titel: modelData.name; frei: modelData.frei; gesamt: modelData.gesamt; temp: modelData.temp }
+        Platz { required property var modelData; titel: modelData.name; frei: modelData.frei; gesamt: modelData.gesamt; temp: modelData.temp; pfad: modelData.pfad }
     }
     GridLayout {
         Layout.fillWidth: true

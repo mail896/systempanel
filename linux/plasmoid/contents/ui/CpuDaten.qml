@@ -22,8 +22,8 @@ Item {
     property string watt: "–"
     property string luefterCpu: "–"
     property string luefterGehaeuse: "–"
-    property var verlaufLast: []
-    property var verlaufRam: []
+    readonly property Verlauf verlaufLast: Verlauf {}
+    readonly property Verlauf verlaufRam: Verlauf {}
     readonly property color tempFarbe: temperatur >= 90 ? "#ff5252" : temperatur >= 78 ? "#ffb300" : "#76b900"
 
     function zahl(w) { const n = Number(w); return isNaN(n) ? 0 : n }
@@ -59,8 +59,8 @@ Item {
         interval: 2000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
             if (root.ramGenutzt <= 0) return
-            root.verlaufLast = root.verlaufLast.concat([root.auslastung]).slice(-60)
-            root.verlaufRam = root.verlaufRam.concat([root.ramAnteil * 100]).slice(-60)
+            root.verlaufLast.neu(root.auslastung)
+            root.verlaufRam.neu(root.ramAnteil * 100)
         }
     }
 }

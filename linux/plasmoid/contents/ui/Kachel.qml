@@ -6,6 +6,7 @@ Rectangle {
     property string wert: ""
     property real u: 1
     property color farbe: "white"
+    readonly property string zone: titel
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitHeight: 42 * u

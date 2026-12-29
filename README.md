@@ -10,6 +10,21 @@
 
 Die IP-Adressen in den Bildern sind Beispiele oder ausgeblendet.
 
+## Neu in 1.3
+
+<img src="images/neu-1.3.png" width="620" alt="Links ein Hinweis beim Draufzeigen mit den größten Verbrauchern, rechts eine Warnung bei zu hoher Temperatur">
+
+Links der Hinweis beim Draufzeigen, rechts eine Warnung (für das Bild simuliert).
+
+- **Doppelklick öffnet das passende Programm**, zum Beispiel den Task-Manager beim Prozessor oder genau das angeklickte Laufwerk.
+- **Draufzeigen erklärt den Wert:** kleinster und größter Wert seit dem Start. Steht dort ein Strich, sagt das Panel, was fehlt, unter Windows zum Beispiel, welcher Haken in HWiNFO.
+- **Größte Verbraucher:** Beim Draufzeigen auf Prozessor oder Grafik erscheinen die drei Programme mit der höchsten Last.
+- **Warnungen:** Wird etwas zu heiß, steht ein Lüfter unter Last oder ist ein Laufwerk fast voll, färbt sich der Bereich rot, und es kommt eine Meldung. Sie lässt sich abschalten.
+- **Längerer Verlauf:** Ein Klick auf die Kurve wechselt zwischen 2 Minuten, 1 Stunde und 24 Stunden.
+- **Adresse kopieren** per Rechtsklick.
+- **macOS:** Das Panel lässt sich mit der Maus ziehen und auf den nächsten Bildschirm setzen.
+- **Linux:** Ab drei Laufwerken wird unten nichts mehr abgeschnitten.
+
 ## Was angezeigt wird
 
 | | Linux | macOS | Windows |
@@ -75,6 +90,23 @@ Das Skript übersetzt den beiliegenden Quelltext mit dem Compiler, der in Window
 ## Bedienung
 
 Unter macOS und Windows: mit der Maus verschieben, Rechtsklick für Größe, Deckkraft, „Immer im Vordergrund“ und Beenden. Auf dem Mac steht dort bei mehreren Bildschirmen auch „Auf den nächsten Bildschirm“. Unter Linux gelten die üblichen Handgriffe für Plasma-Miniprogramme.
+
+Ein **Doppelklick** öffnet:
+
+| Bereich | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| Prozessor | Systemmonitor | Aktivitätsanzeige | Task-Manager |
+| Grafikkarte | NVIDIA-Einstellungen, sonst Anzeige | Bildschirmeinstellungen | NVIDIA App oder AMD Software, sonst Anzeige |
+| Netzwerk | Netzwerkeinstellungen | Netzwerkeinstellungen | Netzwerkverbindungen |
+| Laufwerk | dieses Laufwerk in Dolphin | dieses Laufwerk im Finder | dieses Laufwerk im Explorer |
+| Mainboard, Lüfter | Systeminformationen | – | HWiNFO |
+| Akku | – | Batterieeinstellungen | – |
+
+Unter Windows starten die Programme mit normalen Rechten, obwohl das Panel selbst Administratorrechte hat. Ausnahmen sind der Task-Manager und HWiNFO, die immer erhöht laufen.
+
+**Gewarnt wird** ab 97 °C am Prozessor (macOS: sobald das System drosselt), 88 °C an der Grafikkarte, 110 °C an den Spannungswandlern und 75 °C an einer SSD, jeweils wenn der Wert 30 Sekunden anhält. Dazu kommen ein stehender Lüfter bei Hitze und Laufwerke, die zu 95 % voll sind. Dieselbe Warnung meldet sich höchstens alle 30 Minuten. Abschalten geht per Rechtsklick, unter Linux in den Einstellungen des Miniprogramms. macOS fragt beim ersten Start, ob das Panel Mitteilungen schicken darf.
+
+Verlauf sowie kleinste und größte Werte beginnen mit jedem Start des Panels neu.
 
 ## Datenschutz
 

@@ -15,8 +15,8 @@ Item {
     readonly property real senden: zahl(sSenden.value)
     readonly property real geladen: zahl(sGeladen.value)
     readonly property real gesendet: zahl(sGesendet.value)
-    property var verlaufLaden: []
-    property var verlaufSenden: []
+    readonly property Verlauf verlaufLaden: Verlauf { spitzen: true }
+    readonly property Verlauf verlaufSenden: Verlauf { spitzen: true }
 
     function zahl(w) { const n = Number(w); return isNaN(n) ? 0 : n }
     function menge(b) {
@@ -48,8 +48,8 @@ Item {
     Timer {
         interval: 2000; running: true; repeat: true
         onTriggered: {
-            root.verlaufLaden = root.verlaufLaden.concat([root.laden]).slice(-60)
-            root.verlaufSenden = root.verlaufSenden.concat([root.senden]).slice(-60)
+            root.verlaufLaden.neu(root.laden)
+            root.verlaufSenden.neu(root.senden)
         }
     }
 }

@@ -103,4 +103,4 @@ Auf anderer Hardware können einzelne Werte fehlen. Rückmeldungen gern als [Iss
 
 ## Lizenz
 
-[MIT](LICENSE). Entstanden mit Unterstützung von Claude.
+[MIT](LICENSE).

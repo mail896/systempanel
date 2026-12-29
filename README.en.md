@@ -103,4 +103,4 @@ Some values may be missing on other hardware. Reports are welcome as an [issue](
 
 ## License
 
-[MIT](LICENSE). Built with help from Claude.
+[MIT](LICENSE).

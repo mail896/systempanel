@@ -7,10 +7,11 @@ Item {
     property int nummer: 0   // Nummer der Karte im KDE-Systemmonitor
 
     // Laufend aus dem KDE-Systemmonitor
-    readonly property real auslastung: zahl(sAuslastung.value)
+    readonly property real auslastung: intel ? intelLast : zahl(sAuslastung.value)
     readonly property real temperatur: zahl(sTemperatur.value)
     readonly property real leistung: zahl(sLeistung.value)
-    readonly property real takt: zahl(sTakt.value)
+    readonly property real takt: intel ? intelTakt : zahl(sTakt.value)
+    property bool intel: false; property bool nvidia: false; property real intelLast: 0; property real intelTakt: 0; property real rc6: -1; property real rc6Zeit: 0
     readonly property real speicherTakt: zahl(sSpeicherTakt.value)
 
     // Alle paar Sekunden von nvidia-smi
@@ -45,6 +46,7 @@ Item {
         onNewData: (quelle, daten) => {
             const f = (daten["stdout"] || "").trim().split("\n")[0].split(",").map(t => t.trim())
             if (f.length < 11) return
+            root.nvidia = true; root.intel = false
             root.kartenName = f[0].replace("NVIDIA ", "")
             root.treiber = f[1]
             root.leistungMax = Number(f[2]) || 200
@@ -57,10 +59,19 @@ Item {
         }
     }
 
+    // Ohne NVIDIA: Intel-Grafik im Prozessor
+    P5.DataSource { engine: "executable"; interval: 3000; connectedSources: root.nvidia ? [] : [root.skript + "intel"]
+        onNewData: (quelle, daten) => {
+            const w = {}; for (const z of (daten["stdout"] || "").split("\n")) { const i = z.indexOf("="); if (i > 0) w[z.slice(0, i)] = z.slice(i + 1).trim() }
+            if (!w.max || root.nvidia) return
+            root.intel = true; root.kartenName = "Intel " + (w.name || "Grafik").replace(/^Intel\s+/, ""); root.treiber = w.treiber || "–"; root.taktMax = Number(w.max); root.intelTakt = root.zahl(w.takt)
+            const dt = (Number(w.zeit) - root.rc6Zeit) * 1000, r = Number(w.rc6); if (w.rc6 && root.rc6 >= 0 && dt > 0 && dt < 30000) root.intelLast = Math.max(0, Math.min(100, 100 - (r - root.rc6) / dt * 100)); root.rc6 = w.rc6 ? r : -1; root.rc6Zeit = Number(w.zeit)
+        } }
+    readonly property string skript: "sh '" + Qt.resolvedUrl("../code/board.sh").toString().replace("file://", "") + "' "
     Timer {
         interval: 2000; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
-            if (root.temperatur <= 0) return
+            if (root.temperatur <= 0 && !root.intel) return
             root.verlaufLast.neu(root.auslastung)
             root.verlaufTemp.neu(root.temperatur)
         }

@@ -17,6 +17,21 @@ if [ "$1" = programme-gpu ]; then
   nvidia-smi pmon -c 1 -s u 2>/dev/null | awk '$1 ~ /^[0-9]+$/ && $4 ~ /^[0-9]+$/ { printf "%s\t%s\n", $4, $NF }' | drei; exit 0
 fi
 
+# Alle Sensoren des Kernels, für den Bereich "Übertakten": Chip, Name, Art, Rohwert
+if [ "$1" = oc ]; then
+  for h in /sys/class/hwmon/hwmon*; do n=$(lies "$h/name"); [ -n "$n" ] || continue
+    for e in "$h"/*_input "$h"/power*_average; do [ -r "$e" ] || continue; w=$(lies "$e"); [ -n "$w" ] || continue; b=${e##*/}; b=${b%_*}; s=$(lies "$h/${b}_label"); printf 's=%s\t%s\t%s\t%s\n' "$n" "${s:-$b}" "${b%%[0-9]*}" "$w"; done
+  done
+  echo "bremse=$(lies /sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count)"; echo "ram=$(lies /run/systempanel/ram)"
+  echo "nv=$(nvidia-smi --query-gpu=power.limit,power.max_limit,clocks_throttle_reasons.active,temperature.memory --format=csv,noheader,nounits 2>/dev/null | head -n 1)"; exit 0
+fi
+# Intel-Grafik: Name, Takt und Ruhezeit (daraus ergibt sich die Auslastung)
+if [ "$1" = intel ]; then
+  for g in /sys/class/drm/card*; do [ -r "$g/gt_max_freq_mhz" ] || continue
+    echo "name=$(lspci -mm -s "$(basename "$(readlink -f "$g/device")")" 2>/dev/null | awk -F'"' '{ print $6 }')"; echo "treiber=$(basename "$(readlink -f "$g/device/driver")")"
+    echo "takt=$(lies "$g/gt_act_freq_mhz")"; echo "max=$(lies "$g/gt_max_freq_mhz")"; echo "rc6=$(lies "$g/gt/gt0/rc6_residency_ms")"; read -r u _ < /proc/uptime; echo "zeit=$u"; break
+  done; exit 0
+fi
 if [ "$1" = laufwerke ]; then
   df -l -B1 --output=source,fstype,size,avail,target 2>/dev/null | awk 'NR > 1' | while read -r quelle art gesamt frei ziel; do
     case $quelle in /dev/*) ;; *) continue ;; esac
@@ -37,6 +52,12 @@ ssd=$(platte_temp "$(platte_zu "$(df --output=source / 2>/dev/null | tail -n 1)"
 [ -n "$ssd" ] || for n in /sys/block/nvme*; do ssd=$(platte_temp "${n##*/}"); [ -n "$ssd" ] && break; done
 echo "ssd=$ssd"
 echo "watt=$(lies /run/systempanel/watt)"
+for b in /sys/class/power_supply/BAT*; do [ "$(lies "$b/present")" = 1 ] || continue   # Ladung in mAh oder mWh, je nach Hersteller
+  a=charge; i=current; [ -r "$b/charge_full" ] || { a=energy; i=power; }
+  t=''; for h in "$b"/hwmon*/temp1_input; do [ -r "$h" ] && t=$(lies "$h"); done; [ -n "$t" ] || { t=$(lies "$b/temp"); [ -n "$t" ] && t=$((t * 100)); }
+  echo "akku=$(lies "$b/status")|$(lies "$b/${a}_now")|$(lies "$b/${a}_full")|$(lies "$b/${a}_full_design")|$(lies "$b/${i}_now")|$(lies "$b/voltage_now")|$(lies "$b/cycle_count")|$t|$a"; break
+done
+for s in /sys/devices/platform/applesmc.*; do [ -r "$s/fan1_input" ] || continue; l1=$(lies "$s/fan1_input"); l2=$(lies "$s/fan2_input"); [ "${l2:-0}" -gt "${l1:-0}" ] && l1=$l2; echo "luefter_cpu=$l1"; done   # Apple-Notebooks
 
 # Sensorchip des Mainboards: der erste bekannte mit Lüftereingängen
 for h in /sys/class/hwmon/hwmon*; do

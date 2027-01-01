@@ -7,4 +7,5 @@ ConfigModel {
     ConfigCategory { name: "Name und Logo"; icon: "computer"; source: "ConfigKopf.qml" }
     ConfigCategory { name: "Vollbild"; icon: "view-fullscreen"; source: "ConfigVollbild.qml" }
     ConfigCategory { name: "Warnungen"; icon: "dialog-warning"; source: "ConfigWarnungen.qml" }
+    ConfigCategory { name: "Fernanzeige"; icon: "network-connect"; source: "ConfigFern.qml" }
 }

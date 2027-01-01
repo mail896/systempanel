@@ -8,9 +8,9 @@ import "../code/teile.js" as Teile
 
 KCM.SimpleKCM {
     id: seite
-    property string cfg_farbeCpu; property string cfg_farbeGpu; property string cfg_farbeNetz; property string cfg_farbeBoard
-    readonly property var namen: ["cfg_farbeCpu", "cfg_farbeGpu", "cfg_farbeNetz", "cfg_farbeBoard"]
-    readonly property var jetzt: [cfg_farbeCpu, cfg_farbeGpu, cfg_farbeNetz, cfg_farbeBoard].map((f, i) => String(f || Teile.grund[Teile.bereiche[i]]).toLowerCase())
+    property string cfg_farbeOc; property string cfg_farbeAkku; property string cfg_farbeCpu; property string cfg_farbeGpu; property string cfg_farbeNetz; property string cfg_farbeBoard
+    readonly property var namen: ["cfg_farbeCpu", "cfg_farbeGpu", "cfg_farbeOc", "cfg_farbeNetz", "cfg_farbeBoard", "cfg_farbeAkku"]
+    readonly property var jetzt: [cfg_farbeCpu, cfg_farbeGpu, cfg_farbeOc, cfg_farbeNetz, cfg_farbeBoard, cfg_farbeAkku].map((f, i) => String(f || Teile.grund[Teile.bereiche[i]]).toLowerCase())
     footer: Fuss {}
     Kirigami.FormLayout {
         Flow {
@@ -18,7 +18,7 @@ KCM.SimpleKCM {
             Repeater { model: Teile.schemata; QQC2.Button { required property var modelData; text: modelData[0]; checkable: false; highlighted: modelData.slice(1).join() === seite.jetzt.join(); onClicked: seite.namen.forEach((n, i) => seite[n] = modelData[i + 1]) } }
         }
         Repeater {
-            model: 4
+            model: Teile.bereiche.length
             RowLayout {
                 id: zeile
                 required property int index

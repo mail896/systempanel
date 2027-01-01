@@ -50,7 +50,8 @@ Notebook neben dem Spiele-PC.
 Andere können nur zusehen. IP-Adressen werden nicht übertragen. Die Verbindung
 ist unverschlüsselt, also nur in vertrauten Netzen einschalten. Ab Werk ist sie
 aus; eingeschaltet wartet das Panel auf Port 47800 (TCP und UDP), die Firewall
-lässt nur das eigene Teilnetz zu.
+lässt nur private Netze zu. Die Suche reicht bis zum Router, in ein anderes
+Netz (WLAN statt Kabel) kommt man mit der Adresse.
 
 MIT DER MAUS
 - Doppelklick öffnet das passende Programm: Task-Manager, Grafiktreiber,

@@ -7,12 +7,20 @@ Item {
     property var k                 // Plasmoid.configuration
     property var laufwerke: []
     visible: false
-    readonly property var aus: k.aus ? Array.from(k.aus) : []
-    readonly property var da: Teile.bereiche.filter(b => sicht(b + "/Bereich"))
-    readonly property var farben: ({ cpu: f(k.farbeCpu, "cpu"), gpu: f(k.farbeGpu, "gpu"), netz: f(k.farbeNetz, "netz"), board: f(k.farbeBoard, "board") })
-    readonly property string name: !k.nameZeigen ? "" : k.rechnername || rechner
+    readonly property var aus: (k.aus ? Array.from(k.aus) : []).concat(fehlt)
+    property var fehlt: []         // was dieser Rechner nicht hat
+    property var frei: ({})        // Bereiche aus Abbild.qml: oc, akku
+    property var board; property var bedienung; property var wertVon: null
+    // Fernanzeige: gesetzt, solange ein anderer Rechner gezeigt wird
+    property bool fernAn: false; property var fern: null; property string fernStand: ""
+    readonly property var fernDa: fern ? fern.bereiche.map(b => String(b.id)) : []
+    readonly property var plan: fernAn ? fernDa : da
+    function freiBereich(ber) { return fernAn ? (fern ? fern.bereiche.find(b => String(b.id) === ber) : null) : frei[ber] }
+    readonly property var da: Teile.bereiche.filter(b => sicht(b + "/Bereich") && (b !== "oc" || k.ocAn) && (b !== "akku" || !!frei.akku))
+    readonly property var farben: ({ cpu: f(k.farbeCpu, "cpu"), gpu: f(k.farbeGpu, "gpu"), netz: f(k.farbeNetz, "netz"), board: f(k.farbeBoard, "board"), oc: f(k.farbeOc, "oc"), akku: f(k.farbeAkku, "akku") })
+    readonly property string name: fernAn ? [fern ? Teile.text(fern.rechner) : "", fernStand].filter(s => s).join("  ·  ") : !k.nameZeigen ? "" : k.rechnername || rechner
     property string rechner: "Mein PC"
-    readonly property int logoMax: k.nameZeigen ? 88 : 56   // höher würde das Logo Werte verdecken
+    readonly property int logoMax: name ? 88 : 56   // höher würde das Logo Werte verdecken
     readonly property bool logoDa: mess.status === Image.Ready
     readonly property real logoB: logoDa ? Math.min(160, Math.min(logoMax, k.logoHoehe) * mess.implicitWidth / mess.implicitHeight) : 0
     readonly property real logoH: logoDa ? logoB * mess.implicitHeight / mess.implicitWidth : 0
@@ -26,5 +34,9 @@ Item {
     function spalten(ber) { return Teile.spalten(kacheln(ber)) }
     function ringe(ber) { return sichtbar(ber, Teile.ringe[ber]) }
     readonly property var platten: laufwerke.filter(l => sicht("board/Platz:" + l.pfad))
-    function hoehe(ber) { return Teile.hoehe(ber, aus, platten.length) }
+    readonly property var grenzen: ({ "cpu/Temperatur": [78, 90], "gpu/Temperatur": [68, 80], "board/Spannungswandler": [95, 110], "board/SSD": [60, 70] })
+    // Ein großer Einzelwert als fertige Angabe
+    function gross(x) { const p = x[0].split("/"), w = wertVon ? wertVon(x[0]) : [NaN, 0], g = grenzen[x[0]] || [Infinity, Infinity]; return { titel: p[0] === "board" ? "Mainboard" : Teile.namen[p[0]], art: p[1], w: isNaN(w[0]) ? "–" : bedienung.komma(w[0], w[1]), e: x[1], f: farben[p[0]], fw: w[0] >= g[1] ? "#ff5252" : w[0] >= g[0] ? "#ffb300" : "#ffffff", rot: w[0] >= g[1] } }
+    readonly property var grosseFertig: { if (fernAn) return fern && Array.isArray(fern.gross) ? fern.gross.slice(0, 30) : []; if (bedienung) bedienung.takt; return grosse.filter(x => !fehlt.includes(x[0]) && (x[0].indexOf("akku") !== 0 || frei.akku)).map(x => gross(x)) }
+    function hoehe(ber) { if (fernAn || ber === "oc" || ber === "akku") return Teile.freiHoehe(freiBereich(ber)); return Teile.hoehe(ber, aus, platten.length) }
 }

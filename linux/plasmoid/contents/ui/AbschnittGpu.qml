@@ -62,5 +62,5 @@ ColumnLayout {
         Kachel { eltern: ab; u: ab.u; titel: "Leistungsstufe"; wert: ab.daten.stufe }
     }
 
-    Kurve { visible: ab.einst.sicht(ab.ber + "/Kurve"); u: ab.u; a: ab.daten.verlaufLast; b: ab.daten.verlaufTemp; farbeA: "#29b6f6"; farbeB: ab.farbe; legende: ["Auslastung", "Temperatur"] }
+    Kurve { visible: ab.einst.sicht(ab.ber + "/Kurve"); u: ab.u; a: ab.daten.verlaufLast; b: ab.daten.verlaufTemp; farbeA: "#29b6f6"; farbeB: ab.farbe; legende: ab.daten.intel ? ["Auslastung"] : ["Auslastung", "Temperatur"] }
 }

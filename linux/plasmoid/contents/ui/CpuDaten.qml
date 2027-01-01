@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.plasma.plasma5support as P5
 import org.kde.ksysguard.sensors as Sensors
+import QtQml
 
 Item {
     id: root
@@ -17,6 +18,9 @@ Item {
     readonly property real betrieb: zahl(sBetrieb.value)
 
     property string name: "Prozessor"
+    property bool kerneLesen: false   // Last je Kern für die Fernanzeige
+    property var last: []
+    Instantiator { id: kernSensoren; model: root.kerneLesen ? root.threads : 0; Sensors.Sensor { required property int index; sensorId: "cpu/cpu" + index + "/usage" } }
     property int kerne: 0
     property real taktMax: 0
     property string watt: "–"
@@ -60,6 +64,7 @@ Item {
         onTriggered: {
             if (root.ramGenutzt <= 0) return
             root.verlaufLast.neu(root.auslastung)
+            if (root.kerneLesen) { const l = []; for (let i = 0; i < kernSensoren.count; i++) l.push(Math.min(100, root.zahl(kernSensoren.objectAt(i)?.value))); root.last = l }
             root.verlaufRam.neu(root.ramAnteil * 100)
         }
     }

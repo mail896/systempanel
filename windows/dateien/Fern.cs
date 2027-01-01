@@ -13,13 +13,13 @@ static class Freigabe {
   public static void Schalte(bool an) {
     if (an == An) return; if (!an) { try { tcp.Stop(); } catch { } try { if (udp != null) udp.Close(); } catch { } tcp = null; udp = null; stand = ""; Log.Zeile("Fernanzeige aus"); ThreadPool.QueueUserWorkItem(x => { if (!An) Netsh("delete rule name=\"" + Regel + "\""); }); return; }
     try { var t = new TcpListener(IPAddress.Any, Port); t.Start(20); tcp = t; Fehler = ""; } catch (Exception x) { Fehler = "Port " + Port + " ist schon belegt."; Log.Fehler("Fernanzeige", x); return; }
-    string exe = System.Reflection.Assembly.GetExecutingAssembly().Location; ThreadPool.QueueUserWorkItem(x => { Netsh("delete rule name=\"" + Regel + "\""); if (!An) return; foreach (string p in new[] { "TCP", "UDP" }) Netsh("add rule name=\"" + Regel + "\" dir=in action=allow protocol=" + p + " localport=" + Port + " remoteip=localsubnet program=\"" + exe + "\""); });
+    string exe = System.Reflection.Assembly.GetExecutingAssembly().Location; ThreadPool.QueueUserWorkItem(x => { Netsh("delete rule name=\"" + Regel + "\""); if (!An) return; foreach (string p in new[] { "TCP", "UDP" }) Netsh("add rule name=\"" + Regel + "\" dir=in action=allow protocol=" + p + " localport=" + Port + " remoteip=localsubnet,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 program=\"" + exe + "\""); });
     var ich = tcp; var h = new Thread(() => { while (tcp == ich) { try { var c = ich.AcceptTcpClient(); if (Interlocked.Increment(ref offen) > 16) { Interlocked.Decrement(ref offen); c.Close(); continue; } ThreadPool.QueueUserWorkItem(y => { try { Antworte(c); } catch (IOException) { } catch (Exception z) { Log.Fehler("Fernanzeige Anfrage", z); } finally { Interlocked.Decrement(ref offen); try { c.Close(); } catch { } } }); } catch { if (tcp == ich) Thread.Sleep(200); } } }); h.IsBackground = true; h.Start();
     try { var u = new UdpClient(Port); udp = u; var s = new Thread(() => { while (udp == u) { try { var von = new IPEndPoint(IPAddress.Any, 0); var d = u.Receive(ref von); if (d.Length == 12 && Encoding.ASCII.GetString(d) == "SYSTEMPANEL?" && Nah(von.Address)) { var a = Encoding.UTF8.GetBytes("SYSTEMPANEL!" + Port + "|" + Name); u.Send(a, a.Length, von); } } catch { if (udp == u) Thread.Sleep(200); } } }); s.IsBackground = true; s.Start(); } catch (Exception x) { Log.Fehler("Fernanzeige Suche", x); }   // nur die Suche faellt weg
     Log.Zeile("Fernanzeige an");
   }
   public static string Name { get { return Einst.S("kopf.text") == "" ? Environment.MachineName : Einst.S("kopf.text"); } }
-  // Nur private Adressen; die Firewall-Regel laesst ohnehin nur das eigene Teilnetz zu
+  // Nur private Adressen, auch aus einem anderen Teilnetz (z. B. WLAN und Kabel getrennt)
   static bool Nah(IPAddress a) { var b = a.GetAddressBytes(); return b.Length == 4 && (b[0] == 10 || b[0] == 127 || b[0] == 192 && b[1] == 168 || b[0] == 172 && b[1] >= 16 && b[1] < 32 || b[0] == 169 && b[1] == 254); }
   static bool Gleich(string a, string b) { int u = a.Length ^ b.Length; for (int i = 0; i < a.Length && i < b.Length; i++) u |= a[i] ^ b[i]; return u == 0; }
   static void Antworte(TcpClient c) {

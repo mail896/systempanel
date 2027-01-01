@@ -15,8 +15,10 @@ Item {
     property var legende: []       // Namen von a und b
     property var alsText: null     // Funktion für die Angabe "Spitze"
     property int stufe: 0
+    property real grenze: 100      // oberer Rand, wenn er nicht frei ist
+    property string zusatz: ""
     readonly property string zone: "Kurve"
-    readonly property real spitze: { a.takt; return frei ? Math.max(125000, ...a.werte(stufe).concat(b.werte(stufe)).filter(v => !isNaN(v))) : 100 }
+    readonly property real spitze: { a.takt; return frei ? Math.max(125000, ...a.werte(stufe).concat(b.werte(stufe)).filter(v => !isNaN(v))) : grenze }
     function weiter() { stufe = (stufe + 1) % 3 }
     onStufeChanged: bild.requestPaint()
 
@@ -45,8 +47,8 @@ Item {
     }
     Row {
         spacing: 12 * kurve.u
-        Text { text: ["Letzte 2 Minuten", "Letzte Stunde", "Letzte 24 Stunden"][kurve.stufe]; color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
-        Repeater { model: kurve.legende; Text { required property var modelData; required property int index; text: "● " + modelData; color: index ? kurve.farbeB : kurve.farbeA; font.pixelSize: 11 * kurve.u } }
+        Text { textFormat: Text.PlainText; text: ["Letzte 2 Minuten", "Letzte Stunde", "Letzte 24 Stunden"][kurve.stufe]; color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
+        Repeater { model: kurve.legende; Text { textFormat: Text.PlainText; required property var modelData; required property int index; text: "● " + modelData; color: index ? kurve.farbeB : kurve.farbeA; font.pixelSize: 11 * kurve.u } }
     }
-    Text { anchors.right: parent.right; visible: kurve.frei && kurve.spitze > 125000; text: kurve.alsText ? "Spitze " + kurve.alsText(kurve.spitze) + "/s" : ""; color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
+    Text { textFormat: Text.PlainText; anchors.right: parent.right; visible: !!kurve.zusatz || kurve.frei && kurve.spitze > 125000; text: kurve.zusatz ? kurve.zusatz : kurve.alsText ? "Spitze " + kurve.alsText(kurve.spitze) + "/s" : ""; color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
 }

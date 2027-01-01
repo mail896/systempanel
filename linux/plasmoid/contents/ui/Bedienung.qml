@@ -17,7 +17,7 @@ Item {
     property var programme: null
     property int takt: 0              // zählt je Messung, damit ein offener Hinweis mitläuft
     readonly property string skript: "sh '" + Qt.resolvedUrl("../code/board.sh").toString().replace("file://", "") + "' "
-    readonly property var ziele: ({ cpu: ["Systemmonitor", "kstart plasma-systemmonitor"], gpu: ["NVIDIA-Einstellungen", "if command -v nvidia-settings; then kstart nvidia-settings; else kstart systemsettings kcm_kscreen; fi"],
+    readonly property var ziele: ({ oc: ["Systeminformationen", "kstart kinfocenter"], akku: ["Energieeinstellungen", "kstart systemsettings kcm_powerdevilprofilesconfig"], cpu: ["Systemmonitor", "kstart plasma-systemmonitor"], gpu: ["NVIDIA-Einstellungen", "if command -v nvidia-settings; then kstart nvidia-settings; else kstart systemsettings kcm_kscreen; fi"],
         netz: ["Netzwerkeinstellungen", "kstart systemsettings kcm_networkmanagement"], board: ["Systeminformationen", "kstart kinfocenter"] })
 
     function komma(v, n) { return Number(v).toLocaleString(Qt.locale("de_DE"), "f", n) }
@@ -36,6 +36,28 @@ Item {
         if (board.board !== "–") a("board/Mainboard", Math.max(...board.board.replace(" °C", "").split(" / ").map(Number)), c)
         for (const l of board.laufwerke) if (l.temp) a("board/Platz:" + l.pfad, zahl(l.temp), c)
     }
+    function grossWert(id) {
+        const z = zahl, q = { cpu: cpu, gpu: gpu }[id.split("/")[0]]
+        switch (id) {
+        case "cpu/Temperatur": case "gpu/Temperatur": return [q.temperatur > 0 ? q.temperatur : NaN, 0]
+        case "cpu/Auslastung": case "gpu/Auslastung": return [q.auslastung, 0]
+        case "cpu/Arbeitsspeicher": return [cpu.ramAnteil * 100, 0]
+        case "cpu/Verbrauch": return [z(cpu.watt), 0]
+        case "cpu/Takt": return [cpu.takt, 1]
+        case "cpu/CPU-Lüfter": return [z(cpu.luefterCpu), 0]
+        case "gpu/Leistung": return [gpu.leistung, 0]
+        case "gpu/Grafikspeicher": return [gpu.vramGenutzt, 1]
+        case "gpu/Takt": return [gpu.takt, 0]
+        case "netz/Herunterladen": return [netz.laden * 8 / 1e6, netz.laden < 1.25e6 ? 1 : 0]
+        case "netz/Hochladen": return [netz.senden * 8 / 1e6, netz.senden < 1.25e6 ? 1 : 0]
+        case "netz/Antwortzeit": return [z(netz.internet), 0]
+        case "board/Spannungswandler": return [board.wandler > 0 ? board.wandler : NaN, 0]
+        case "board/SSD": return [z(board.ssd), 0]
+        case "akku/Ladung": return [board.akku ? board.akku.ladung : NaN, 0]
+        case "akku/Leistung": return [board.akku ? board.akku.watt : NaN, 1]
+        }
+        return [NaN, 0]
+    }
     function nullen() { extrem = {} }
 
     // ---- Warnungen: erst nach mehreren Messungen (je 2 s), danach höchstens alle 30 Minuten eine Meldung ----
@@ -47,6 +69,7 @@ Item {
         if (gt >= einst.k.warnGpu) a("gpu", "gpu", "Zu heiß: " + gt + " °C", "Die Grafikkarte ist seit mindestens 30 Sekunden " + gt + " °C heiß.", 15)
         if (gpu.luefter === "steht" && gt >= 80) a("gpuluefter", "gpu", "Lüfter steht bei " + gt + " °C", "Der Lüfter der Grafikkarte steht, obwohl sie " + gt + " °C heiß ist.", 30)
         if (board.wandler >= einst.k.warnVrm) a("vrm", "board", "Spannungswandler: " + board.wandler + " °C", "Die Spannungswandler sind seit mindestens 30 Sekunden " + board.wandler + " °C heiß.", 15)
+        if (board.akku && board.akku.entlaedt && board.akku.ladung <= einst.k.warnAkku) a("akku", "akku", "Akku fast leer", "Der Akku hat nur noch " + Math.round(board.akku.ladung) + " %.", 1)
         for (const p of einst.platten) {
             if (p.gesamt > 0 && 1 - p.frei / p.gesamt >= einst.k.warnVoll / 100) a("voll" + p.pfad, "board", p.name + " ist fast voll", "Auf " + p.name + " sind nur noch " + netz.menge(p.frei) + " frei.", 1)
             if (p.temp && zahl(p.temp) >= einst.k.warnSsd) a("ssd" + p.pfad, "board", p.name + " ist zu heiß: " + p.temp, p.name + " ist " + p.temp + " heiß.", 15)
@@ -83,7 +106,7 @@ Item {
     function hinweis(zone) {
         const i = zone.indexOf("/"), ber = zone.slice(0, i), name = zone.slice(i + 1), l = laufwerk(zone)
         if (name === "Kurve") return ["Verlauf", "Klick wechselt zwischen 2 Minuten, 1 Stunde und 24 Stunden"]
-        const t = [l ? l.name : name === "Bereich" ? { cpu: "Prozessor", gpu: "Grafikkarte", netz: "Netzwerk", board: "Laufwerke und Mainboard" }[ber] : name]
+        const t = [l ? l.name : name === "Bereich" ? { cpu: "Prozessor", gpu: "Grafikkarte", netz: "Netzwerk", board: "Laufwerke und Mainboard", oc: "Übertakten", akku: "Akku" }[ber] : name]
         if (mitProgrammen(zone)) { if (!programme) t.push("Programme werden gemessen"); else if (!programme.length) t.push("Kein Programm braucht gerade nennenswert Leistung"); else t.push(...programme) }
         const w = warnung(ber), e = extrem[zone]; if (name === "Bereich" && w) t.push(w.text)
         if (e) { const a = e.text(e.min), b = e.text(e.max); t.push(a === b ? "Seit dem Start unverändert: " + a : "Seit dem Start: " + a + " bis " + b) }
@@ -95,8 +118,13 @@ Item {
     function fehlt(zone, l) {
         const chip = "Der Kernel kennt den Sensorchip dieses Mainboards nicht, oder sein Modul ist nicht geladen (sensors-detect hilft)."
         if (l) return l.temp ? "" : "Keine Temperatur. SATA-Platten brauchen das Kernelmodul drivetemp."
+        if (zone.startsWith("gpu/") && gpu.intel) return ""
         if (zone.startsWith("gpu/") && gpu.treiber === "–") return "nvidia-smi antwortet nicht. Vollständig sind die Werte nur bei NVIDIA."
         switch (zone) {
+        case "oc/RAM-Takt": case "oc/RAM-Spannung": return "Takt und Spannung kennt nur der Zusatzdienst: ./installieren.sh --mit-verbrauch (braucht dmidecode)."
+        case "oc/RAM-Temperatur": return "Kommt vom Kernelmodul spd5118 (DDR5) oder jc42. Die meisten DDR4-Riegel haben keinen Fühler."
+        case "oc/VRAM-Temperatur": return "Nur manche Grafikkarten melden das."
+        case "oc/Vcore": case "oc/+12 V": return "Steht hier ein Strich, nennt der Sensorchip keine Namen. Unter „Eigene Werte“ lässt sich jeder Sensor wählen."
         case "cpu/Verbrauch": return cpu.watt === "–" ? "Dafür braucht es den Zusatzdienst: ./installieren.sh --mit-verbrauch" : ""
         case "cpu/CPU-Lüfter": return cpu.luefterCpu === "–" ? chip : ""
         case "cpu/Gehäuselüfter": return cpu.luefterGehaeuse === "–" ? chip : ""

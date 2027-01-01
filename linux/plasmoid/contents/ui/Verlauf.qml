@@ -9,6 +9,7 @@ QtObject {
     property var fertig: [[], [], []]
     property var fach: [null, { nr: 0, summe: 0, zahl: 0, hoch: 0 }, { nr: 0, summe: 0, zahl: 0, hoch: 0 }]
 
+    function fest(w) { fertig = [w.map(v => v === null ? NaN : Number(v)).slice(-60), [], []]; takt++ }   // empfangene Werte der Fernanzeige
     function wert(f) { return spitzen ? f.hoch : f.summe / f.zahl }
     function neu(v, zeit) {
         if (zeit === undefined) zeit = Date.now() / 1000

@@ -26,5 +26,17 @@
     <entry name="warnVrm" type="Int"><default>110</default></entry>
     <entry name="warnSsd" type="Int"><default>75</default></entry>
     <entry name="warnVoll" type="Int"><default>95</default></entry>
+    <entry name="farbeOc" type="String"><default></default></entry>
+    <entry name="farbeAkku" type="String"><default></default></entry>
+    <entry name="ocAn" type="Bool"><default>false</default></entry>
+    <entry name="ocEigene" type="StringList"><default></default></entry>
+    <entry name="sensoren" type="StringList"><default></default></entry>
+    <entry name="warnAkku" type="Int"><default>5</default></entry>
+    <entry name="fernFrei" type="Bool"><default>false</default></entry>
+    <entry name="fernCode" type="String"><default></default></entry>
+    <entry name="fernFehler" type="String"><default></default></entry>
+    <entry name="fernZeigen" type="Bool"><default>false</default></entry>
+    <entry name="fernAdresse" type="String"><default></default></entry>
+    <entry name="fernFremdcode" type="String"><default></default></entry>
   </group>
 </kcfg>

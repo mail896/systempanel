@@ -12,12 +12,15 @@ PlasmoidItem {
     toolTipMainText: "Rechner im Blick"
     toolTipSubText: "CPU " + Math.round(cpuDaten.temperatur) + " °C · GPU " + Math.round(gpuDaten.temperatur) + " °C"
 
-    CpuDaten { id: cpuDaten; watt: boardDaten.watt; luefterCpu: boardDaten.luefterCpu; luefterGehaeuse: boardDaten.luefterGehaeuse }
+    CpuDaten { id: cpuDaten; kerneLesen: Plasmoid.configuration.fernFrei; watt: boardDaten.watt; luefterCpu: boardDaten.luefterCpu; luefterGehaeuse: boardDaten.luefterGehaeuse }
     GpuDaten { id: gpuDaten; nummer: Plasmoid.configuration.grafikkarte }
     NetzDaten { id: netzDaten; verbergen: Plasmoid.configuration.adresseVerbergen }
     BoardDaten { id: boardDaten }
     Bedienung { id: bedien; cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; melden: Plasmoid.configuration.melden; einst: einstellung }
-    Einst { id: einstellung; k: Plasmoid.configuration; laufwerke: boardDaten.laufwerke }
+    Einst { id: einstellung; k: Plasmoid.configuration; laufwerke: boardDaten.laufwerke; bedienung: bedien; wertVon: bedien.grossWert; frei: abbild.frei
+        fehlt: (gpuDaten.intel ? ["gpu/Temperatur", "gpu/Leistung", "gpu/Grafikspeicher", "gpu/Speichertakt", "gpu/Lüfter", "gpu/PCIe", "gpu/Leistungsstufe"] : []).concat(boardDaten.akku && boardDaten.gelesen && !boardDaten.chip ? ["cpu/Gehäuselüfter", "board/Spannungswandler", "board/Mainboard", "board/BIOS-Batterie"] : []) }
+    Abbild { id: abbild; cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; bedienung: bedien; einst: einstellung }
+    Binding { target: Plasmoid.configuration; property: "fernFehler"; value: abbild.fehler }
     // Für die Seite „Inhalt“: welche Laufwerke es gibt
     Connections { target: boardDaten; function onLaufwerkeChanged() { const l = boardDaten.laufwerke.map(p => p.pfad + "|" + p.name); if (l.length && l.join("\n") !== Array.from(Plasmoid.configuration.laufwerke || []).join("\n")) Plasmoid.configuration.laufwerke = l } }
     P5.DataSource { engine: "executable"; connectedSources: ["cat /etc/hostname"]; onNewData: (q, d) => { disconnectSource(q); einstellung.rechner = (d["stdout"] || "").trim() || "Mein PC" } }
@@ -31,6 +34,7 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: [
         PlasmaCore.Action { text: "Vollbild"; icon.name: "view-fullscreen"; onTriggered: root.vollbildAn() },
+        PlasmaCore.Action { text: einstellung.fernAn ? "Wieder diesen Rechner zeigen" : "Anderen Rechner zeigen"; icon.name: "network-connect"; visible: !!Plasmoid.configuration.fernAdresse; onTriggered: Plasmoid.configuration.fernZeigen = !Plasmoid.configuration.fernZeigen },
         PlasmaCore.Action { text: "IP-Adresse kopieren"; icon.name: "edit-copy"; enabled: netzDaten.geraet !== ""; onTriggered: bedien.kopiere(netzDaten.adresse) },
         PlasmaCore.Action { text: "Kleinste und größte Werte zurücksetzen"; icon.name: "edit-reset"; onTriggered: bedien.nullen() }
     ]

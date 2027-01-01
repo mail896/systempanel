@@ -12,6 +12,9 @@ Item {
     property string board: "–"
     property string batterie: "–"
     property string ssd: "–"
+    property var akku: null        // nur bei Notebooks
+    property real strom: 0
+    property bool chip: false; property bool gelesen: false
     property string watt: "–"
     property string luefterCpu: "–"
     property string luefterGehaeuse: "–"
@@ -37,6 +40,14 @@ Item {
             for (const z of (daten["stdout"] || "").split("\n")) { const i = z.indexOf("="); if (i > 0) w[z.slice(0, i)] = z.slice(i + 1).trim() }
             root.brett = w.board || "Mainboard"; root.ssd = root.grad(w.ssd); root.watt = w.watt ? w.watt + " W" : "–"
             root.luefterCpu = root.drehzahl(w.luefter_cpu); root.luefterGehaeuse = root.drehzahl(w.luefter_gehaeuse)
+            root.chip = w.platine !== undefined; root.gelesen = true
+            if (w.akku) {
+                const f = w.akku.split("|"), n = f.map(Number), i = Math.abs(n[4]), ent = f[0] === "Discharging", la = f[0] === "Charging"   // mAh und mA oder mWh und mW: die Restzeit rechnet sich gleich
+                root.strom = root.akku && root.akku.status === f[0] && root.strom > 0 ? root.strom * 0.85 + i * 0.15 : i
+                const h = root.strom < 20000 ? 0 : ent ? n[1] / root.strom : la ? (n[2] - n[1]) / root.strom : 0
+                root.akku = { status: f[0], entlaedt: ent, ladung: n[2] > 0 ? Math.min(100, n[1] / n[2] * 100) : 0, gesundheit: n[3] > 0 ? Math.min(100, n[2] / n[3] * 100) : 0, watt: f[8] === "charge" ? i * n[5] / 1e12 : i / 1e6, zyklen: n[6], temp: f[7] ? root.grad(f[7]) : "–",
+                    text: { Charging: "lädt", Discharging: "Akkubetrieb", Full: "voll, am Netzteil", "Not charging": "am Netzteil, lädt nicht" }[f[0]] || "am Netzteil", restzeit: h > 0 && h < 48 ? Math.floor(h) + " h " + Math.floor(h % 1 * 60) + " min" : "–" }
+            } else root.akku = null
             root.wandler = Math.round(root.zahl(w.wandler) / 1000)
             root.board = w.platine ? w.platine.split(/\s+/).map(t => Math.round(Number(t) / 1000)).join(" / ") + " °C" : "–"
             root.batterie = w.batterie ? (Number(w.batterie) / 1000).toLocaleString(Qt.locale("de_DE"), "f", 2) + " V" : "–"

@@ -13,6 +13,7 @@ extension View { func zone(_ id: String) -> some View { modifier(ZonenMelder(id:
 struct Reihe {
     static let punkte = [60, 120, 288], laenge = [2.0, 30, 300], namen = ["Letzte 2 Minuten", "Letzte Stunde", "Letzte 24 Stunden"]
     private var fertig = [[Double]](repeating: [], count: 3), summe = [0.0, 0, 0], anzahl = [0.0, 0, 0], hoch = [0.0, 0, 0], fach = [0, 0, 0]; let spitzen: Bool
+    init(fest: [Double]) { spitzen = false; fertig[0] = Array(fest.suffix(60)) }   // empfangene Werte der Fernanzeige
     init(spitzen: Bool = false) { self.spitzen = spitzen }   // Netzwerk: hoechster Wert je Abschnitt, sonst Mittelwert
     mutating func neu(_ v: Double, _ zeit: Double = Date().timeIntervalSince1970) {
         fertig[0] = Array((fertig[0] + [v]).suffix(60))

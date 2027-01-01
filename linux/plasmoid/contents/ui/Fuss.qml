@@ -7,7 +7,7 @@ import org.kde.kirigami as Kirigami
 RowLayout {
     spacing: Kirigami.Units.largeSpacing
     Image { source: "../images/laberpapa.png"; Layout.preferredWidth: 32; Layout.preferredHeight: 32; Layout.margins: Kirigami.Units.smallSpacing; mipmap: true }
-    QQC2.Label { text: "Systempanel 1.4   ·   Marc Schulz (aka LaberPapa) 2027   ·"; opacity: 0.75 }
+    QQC2.Label { text: "Systempanel 2.0   ·   Marc Schulz (aka LaberPapa) 2027   ·"; opacity: 0.75 }
     Kirigami.UrlButton { text: "GitHub"; url: "https://github.com/mail896/systempanel" }
     Item { Layout.fillWidth: true }
 }

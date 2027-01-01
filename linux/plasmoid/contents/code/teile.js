@@ -1,27 +1,37 @@
 .pragma library
 // Aufbau des Panels: gemeinsam für Anzeige und Einstellungen
-const bereiche = ["cpu", "gpu", "netz", "board"]
-const namen = { cpu: "Prozessor", gpu: "Grafikkarte", netz: "Netzwerk", board: "Laufwerke und Mainboard" }
-const grund = { cpu: "#29b6f6", gpu: "#8fd11f", netz: "#26c6a6", board: "#ffca4f" }
-const ringe = { cpu: ["Auslastung", "Temperatur", "Arbeitsspeicher"], gpu: ["Auslastung", "Temperatur", "Leistung"], netz: ["Herunterladen", "Hochladen"], board: [] }
-const kacheln = { cpu: ["RAM belegt", "Ausgelagert", "Verbrauch", "Takt", "CPU-Lüfter", "Gehäuselüfter"], gpu: ["Takt ", "Speichertakt", "Lüfter", "Max. Takt", "PCIe", "Leistungsstufe"].map(s => s.trim()), netz: ["IP-Adresse", "Verbindung", "Router", "Geladen", "Gesendet", "Internet"], board: ["Lesen", "Schreiben", "SSD", "Spannungswandler", "Mainboard", "BIOS-Batterie"] }
-const weitere = { cpu: [["Last je Kern", 28]], gpu: [["Grafikspeicher", 31]], netz: [], board: [] }
+const bereiche = ["cpu", "gpu", "oc", "netz", "board", "akku"]
+const namen = { oc: "Übertakten", akku: "Akku", cpu: "Prozessor", gpu: "Grafikkarte", netz: "Netzwerk", board: "Laufwerke und Mainboard" }
+const grund = { oc: "#ab7df6", akku: "#8fd11f", cpu: "#29b6f6", gpu: "#8fd11f", netz: "#26c6a6", board: "#ffca4f" }
+const ringe = { oc: [], akku: ["Ladung", "Leistung", "Zustand"], cpu: ["Auslastung", "Temperatur", "Arbeitsspeicher"], gpu: ["Auslastung", "Temperatur", "Leistung"], netz: ["Herunterladen", "Hochladen"], board: [] }
+const kacheln = { oc: ["RAM-Takt", "RAM-Temperatur", "RAM-Spannung", "Vcore", "VRAM-Temperatur", "GPU-Limit", "CPU gebremst", "GPU gebremst", "+12 V"], akku: ["Restzeit", "Ladezyklen", "Temperatur"], cpu: ["RAM belegt", "Ausgelagert", "Verbrauch", "Takt", "CPU-Lüfter", "Gehäuselüfter"], gpu: ["Takt ", "Speichertakt", "Lüfter", "Max. Takt", "PCIe", "Leistungsstufe"].map(s => s.trim()), netz: ["IP-Adresse", "Verbindung", "Router", "Geladen", "Gesendet", "Internet"], board: ["Lesen", "Schreiben", "SSD", "Spannungswandler", "Mainboard", "BIOS-Batterie"] }
+const weitere = { oc: [], akku: [], cpu: [["Last je Kern", 28]], gpu: [["Grafikspeicher", 31]], netz: [], board: [] }
 const palette = ["#29b6f6", "#5c8dff", "#ab7df6", "#f06bc0", "#ff6b6b", "#ff8a50", "#ffca4f", "#8fd11f", "#26c6a6", "#4dd0e1", "#b0bec5", "#ffffff"]
-const schemata = [["Standard", "#29b6f6", "#8fd11f", "#26c6a6", "#ffca4f"], ["Kühl", "#29b6f6", "#5c8dff", "#4dd0e1", "#ab7df6"], ["Warm", "#ff8a50", "#ffca4f", "#f06bc0", "#ff6b6b"], ["Einfarbig blau", "#29b6f6", "#29b6f6", "#29b6f6", "#29b6f6"], ["Neutral", "#b0bec5", "#b0bec5", "#b0bec5", "#b0bec5"]]
+const schemata = [["Standard", "#29b6f6", "#8fd11f", "#ab7df6", "#26c6a6", "#ffca4f", "#8fd11f"], ["Kühl", "#29b6f6", "#5c8dff", "#f06bc0", "#4dd0e1", "#ab7df6", "#26c6a6"], ["Warm", "#ff8a50", "#ffca4f", "#ab7df6", "#f06bc0", "#ff6b6b", "#ffca4f"], ["Einfarbig blau"].concat(Array(6).fill("#29b6f6")), ["Neutral"].concat(Array(6).fill("#b0bec5"))]
 // Große Einzelwerte im Vollbild: Kennung, Einheit, Vorgabe
 const werte = [["cpu/Temperatur", "°C", true], ["cpu/Auslastung", "%", true], ["cpu/Arbeitsspeicher", "%", true], ["cpu/Verbrauch", "W", false], ["cpu/Takt", "GHz", false], ["cpu/CPU-Lüfter", "U/min", false],
     ["gpu/Temperatur", "°C", true], ["gpu/Auslastung", "%", true], ["gpu/Leistung", "W", true], ["gpu/Grafikspeicher", "GB", false], ["gpu/Takt", "MHz", false],
-    ["netz/Herunterladen", "Mbit/s", false], ["netz/Hochladen", "Mbit/s", false], ["netz/Antwortzeit", "ms", false], ["board/Spannungswandler", "°C", false], ["board/SSD", "°C", false]]
+    ["netz/Herunterladen", "Mbit/s", false], ["netz/Hochladen", "Mbit/s", false], ["netz/Antwortzeit", "ms", false], ["board/Spannungswandler", "°C", false], ["board/SSD", "°C", false], ["akku/Ladung", "%", false], ["akku/Leistung", "W", false]]
 const vorgabe = werte.filter(w => w[2]).map(w => w[0])
-function teileVon(ber) { return ringe[ber].concat(weitere[ber].map(w => w[0]), kacheln[ber], ber === "board" ? [] : ["Kurve"]) }
+const ohneKurve = ["board", "oc", "akku"]
+// Empfangene Angaben: nur schlichter Text und gültige Farben
+function text(s) { return s === undefined || s === null ? "" : String(s).slice(0, 200) }
+function farbe(f) { return /^#[0-9a-fA-F]{6}$/.test(f) ? f : "#ffffff" }
+// Höhe eines Bereichs aus fertigen Angaben
+function freiHoehe(b) {
+    const h = [43]
+    for (const t of ((b && b.teile) || []).slice(0, 20)) { const d = Array.isArray(t.d) ? t.d : []; switch (t.typ) { case "ringe": h.push(119); break; case "kerne": h.push(28); break; case "raten": h.push(68); break; case "kurve": h.push(72); break; case "kacheln": { const n = Math.min(60, d.length), z = Math.ceil(n / spalten(n)); h.push(z * 42 + (z - 1) * 7); break } case "balken": h.push(d.slice(0, 30).reduce((a, x) => a + 29 + (x && x.u ? 21 : 0), 0) + 9 * Math.max(0, Math.min(30, d.length) - 1)); break } }
+    return h.reduce((a, b) => a + b, 0) + 9 * (h.length - 1)
+}
+function teileVon(ber) { return ringe[ber].concat(weitere[ber].map(w => w[0]), kacheln[ber], ohneKurve.includes(ber) ? [] : ["Kurve"]) }
 // Höhe eines Bereichs in Grundeinheiten (Breite 400), aus den sichtbaren Teilen
 function hoehe(ber, aus, laufwerke) {
-    const da = t => !aus.includes(ber + "/" + t), h = [38], k = kacheln[ber].filter(da).length
-    if (ringe[ber].some(da)) h.push(ber === "netz" ? 68 : 118)
+    const da = t => !aus.includes(ber + "/" + t), h = [43], k = kacheln[ber].filter(da).length
+    if (ringe[ber].some(da)) h.push(ber === "netz" ? 68 : 119)
     for (const w of weitere[ber]) if (da(w[0])) h.push(w[1])
     if (ber === "board") for (let i = 0; i < laufwerke; i++) h.push(29)
     if (k) { const z = Math.ceil(k / spalten(k)); h.push(z * 42 + (z - 1) * 7) }
-    if (ber !== "board" && da("Kurve")) h.push(72)
+    if (!ohneKurve.includes(ber) && da("Kurve")) h.push(72)
     return h.reduce((a, b) => a + b, 0) + 9 * (h.length - 1)
 }
 function spalten(n) { return n === 4 ? 2 : Math.max(1, Math.min(3, n)) }

@@ -5,8 +5,8 @@ set -e; cd "$(dirname "$0")"; B=build/Systempanel.app
 xcrun --find swiftc >/dev/null 2>&1 || { echo "Es fehlen die Xcode Command Line Tools. Einrichten mit: xcode-select --install"; exit 1; }
 rm -rf build; mkdir -p $B/Contents/MacOS $B/Contents/Resources build/s.iconset
 clang -O2 -w -c -mmacosx-version-min=14.0 sensoren.c -o build/sensoren.o
-swiftc -O -parse-as-library -target arm64-apple-macosx14.0 -import-objc-header sensoren.h Messen.swift Bedienen.swift Optionen.swift Panel.swift build/sensoren.o -framework IOKit -framework SystemConfiguration -o $B/Contents/MacOS/Systempanel
-cp laberpapa.png $B/Contents/Resources/
+swiftc -O -parse-as-library -target arm64-apple-macosx14.0 -import-objc-header sensoren.h Messen.swift Bedienen.swift Optionen.swift Fern.swift Panel.swift build/sensoren.o -framework IOKit -framework SystemConfiguration -o $B/Contents/MacOS/Systempanel
+cp laberpapa.png fern.html $B/Contents/Resources/
 $B/Contents/MacOS/Systempanel --symbol build/s.png
 for g in 16 32 128 256 512; do
   sips -z $g $g build/s.png --out build/s.iconset/icon_${g}x$g.png >/dev/null
@@ -22,12 +22,12 @@ cat > $B/Contents/Info.plist <<P
 <key>CFBundleExecutable</key><string>Systempanel</string>
 <key>CFBundleIconFile</key><string>Systempanel</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.4</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>2.0</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSLocalNetworkUsageDescription</key><string>Misst die Antwortzeit deines Routers.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Misst die Antwortzeit deines Routers und zeigt auf Wunsch andere Panels im eigenen Netz.</string>
 </dict></plist>
 P
 codesign --force --sign - $B; echo "Gebaut: $PWD/$B"

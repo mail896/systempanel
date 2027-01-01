@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 using System.Runtime.InteropServices; using System.Threading; using System.Windows; using System.Windows.Controls; using System.Windows.Input; using System.Windows.Interop; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Shapes;
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 [assembly: System.Reflection.AssemblyTitle("Systempanel")]
-[assembly: System.Reflection.AssemblyVersion("2.1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("2.1.2.0")]
 
 class Laufwerk { public string Pfad = "", Name; public double Frei, Gesamt; public Ssd Ssd; }
 class Eigen { public string Id, Titel, Sensor, Wert; }   // ein in HWiNFO Gadget freigegebener Wert

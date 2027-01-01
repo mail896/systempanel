@@ -86,7 +86,7 @@ Fields without a reading show a dash.
 **Debian and relatives with Plasma 6** (tested on Debian 13): get the DEB package from the [downloads](https://github.com/mail896/systempanel/releases/latest), install it and click **Systempanel** in the start menu. That puts the panel on the desktop.
 
 ```sh
-sudo apt install ./systempanel_2.1.1_all.deb
+sudo apt install ./systempanel_2.1.2_all.deb
 ```
 
 **Other systems, or without the package:**

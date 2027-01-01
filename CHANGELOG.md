@@ -2,7 +2,7 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
-## 2.1.1 – noch nicht veröffentlicht
+## [2.1.1](https://github.com/mail896/systempanel/releases/tag/v2.1.1) – 01.01.2027
 
 **Neu**
 - Das Vollbild nutzt den Bildschirm immer ganz aus, egal wie viele Werte ausgewählt sind und welches Format der Bildschirm hat.

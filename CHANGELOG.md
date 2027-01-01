@@ -7,6 +7,7 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 **Neu**
 - Ansicht im Browser: nutzt auf iPad und PC den ganzen Bildschirm, große Werte wie auch „Alles“. Auf dem Handy passen die großen Werte auf eine Seite.
 - Ansicht im Browser: die Uhrzeit steht neben dem Rechnernamen.
+- Vollbild und Browser: Daneben steht auch, wie lange der Rechner schon an ist. Im Vollbild abschaltbar.
 
 **Behoben**
 - Ansicht im Browser: Vierstellige Drehzahlen passen samt „U/min“ in die Kachel.

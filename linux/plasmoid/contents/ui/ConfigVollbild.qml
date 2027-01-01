@@ -13,6 +13,7 @@ KCM.SimpleKCM {
     property alias cfg_vollWach: wach.checked
     property alias cfg_vollWandern: wandern.checked
     property alias cfg_vollUhr: uhr.checked
+    property alias cfg_vollLaufzeit: lauf.checked
     property alias cfg_schonerAn: an.checked
     property alias cfg_schonerNach: nach.value
     property alias cfg_schonerEnde: ende.value
@@ -31,6 +32,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox { id: wach; Kirigami.FormData.label: "Verhalten:"; text: "Bildschirm eingeschaltet lassen" }
         QQC2.CheckBox { id: wandern; text: "Bild gegen Einbrennen leicht verschieben" }
         QQC2.CheckBox { id: uhr; text: "Uhrzeit neben dem Namen zeigen" }
+        QQC2.CheckBox { id: lauf; text: "Laufzeit daneben zeigen („an seit“)" }
         Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Als Bildschirmschoner" }
         QQC2.CheckBox { id: an; text: "Vollbild zeigen, wenn niemand etwas eingibt" }
         QQC2.SpinBox { id: nach; enabled: an.checked; Kirigami.FormData.label: "Nach Minuten:"; from: 1; to: 60 }

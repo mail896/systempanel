@@ -1,0 +1,40 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
+import org.kde.kcmutils as KCM
+import "../code/teile.js" as Teile
+
+KCM.SimpleKCM {
+    id: seite
+    property var cfg_aus: []
+    property var cfg_ausDefault: []
+    property var cfg_laufwerke: []
+    readonly property var aus: Array.from(cfg_aus || [])
+    function setze(id, an) { const a = aus.filter(x => x !== id); if (!an) a.push(id); cfg_aus = a }
+    function platten(b) { return b !== "board" ? [] : Array.from(cfg_laufwerke || []).map(s => { const i = s.indexOf("|"); return ["Platz:" + s.slice(0, i), s.slice(i + 1)] }) }
+    footer: Fuss {}
+    ColumnLayout {
+        spacing: Kirigami.Units.largeSpacing
+        Repeater {
+            model: Teile.bereiche
+            ColumnLayout {
+                id: b
+                required property string modelData
+                readonly property bool an: !seite.aus.includes(modelData + "/Bereich")
+                Layout.fillWidth: true
+                QQC2.Switch { text: Teile.namen[b.modelData]; font.bold: true; checked: b.an; enabled: !b.an || Teile.bereiche.filter(x => !seite.aus.includes(x + "/Bereich")).length > 1; onToggled: seite.setze(b.modelData + "/Bereich", checked) }
+                GridLayout {
+                    visible: b.an; columns: 3; Layout.leftMargin: Kirigami.Units.gridUnit * 2; Layout.fillWidth: true; columnSpacing: Kirigami.Units.gridUnit
+                    Repeater {
+                        model: seite.platten(b.modelData).concat(Teile.teileVon(b.modelData).map(t => [t, t === "Kurve" ? "Verlauf" : t]))
+                        QQC2.CheckBox { required property var modelData; Layout.fillWidth: true; Layout.preferredWidth: 1; text: modelData[1]; checked: !seite.aus.includes(b.modelData + "/" + modelData[0]); onToggled: seite.setze(b.modelData + "/" + modelData[0], checked) }
+                    }
+                }
+                Kirigami.Separator { Layout.fillWidth: true }
+            }
+        }
+        QQC2.Label { text: "Ausgeblendete Laufwerke lösen keine Warnung aus."; opacity: 0.7 }
+        QQC2.Button { text: "Alles zeigen"; icon.name: "view-visible"; onClicked: seite.cfg_aus = [] }
+    }
+}

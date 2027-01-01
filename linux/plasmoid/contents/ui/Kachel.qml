@@ -7,6 +7,8 @@ Rectangle {
     property real u: 1
     property color farbe: "white"
     readonly property string zone: titel
+    property var eltern: null   // der Bereich, zu dem die Kachel gehört
+    visible: !eltern || eltern.einst.sicht(eltern.ber + "/" + titel)
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitHeight: 42 * u

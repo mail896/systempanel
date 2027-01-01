@@ -6,5 +6,25 @@
     <entry name="grafikkarte" type="Int"><default>0</default><min>0</min><max>7</max></entry>
     <entry name="adresseVerbergen" type="Bool"><default>false</default></entry>
     <entry name="melden" type="Bool"><default>true</default></entry>
+    <entry name="aus" type="StringList"><default></default></entry>
+    <entry name="laufwerke" type="StringList"><default></default></entry>
+    <entry name="farbeCpu" type="String"><default></default></entry>
+    <entry name="farbeGpu" type="String"><default></default></entry>
+    <entry name="farbeNetz" type="String"><default></default></entry>
+    <entry name="farbeBoard" type="String"><default></default></entry>
+    <entry name="nameZeigen" type="Bool"><default>false</default></entry>
+    <entry name="rechnername" type="String"><default></default></entry>
+    <entry name="logo" type="String"><default></default></entry>
+    <entry name="logoHoehe" type="Int"><default>56</default></entry>
+    <entry name="vollGross" type="Bool"><default>false</default></entry>
+    <entry name="vollWerte" type="StringList"><default></default></entry>
+    <entry name="vollSchirm" type="Int"><default>0</default></entry>
+    <entry name="vollWach" type="Bool"><default>true</default></entry>
+    <entry name="vollWandern" type="Bool"><default>true</default></entry>
+    <entry name="warnCpu" type="Int"><default>97</default></entry>
+    <entry name="warnGpu" type="Int"><default>88</default></entry>
+    <entry name="warnVrm" type="Int"><default>110</default></entry>
+    <entry name="warnSsd" type="Int"><default>75</default></entry>
+    <entry name="warnVoll" type="Int"><default>95</default></entry>
   </group>
 </kcfg>

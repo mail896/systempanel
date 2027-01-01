@@ -6,7 +6,7 @@
         "Description": "Prozessor, Arbeitsspeicher, Grafikkarte, Netzwerk, Laufwerke und Mainboard in einer Karte",
         "Icon": "computer",
         "Category": "System Information",
-        "Version": "1.3",
+        "Version": "1.4",
         "Authors": [
             {
                 "Name": "Marc Schulz"

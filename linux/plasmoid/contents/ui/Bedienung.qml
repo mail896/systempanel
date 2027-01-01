@@ -10,6 +10,7 @@ Item {
     property var netz
     property var board
     property bool melden: true
+    property var einst
     property var extrem: ({})
     property var aktiv: ({})          // laufende Warnungen je Kennung
     property string messen: ""        // "cpu" oder "gpu", solange der Zeiger darauf steht
@@ -41,14 +42,14 @@ Item {
     property var da: ({}); property var aus: ({}); property var gemeldet: ({}); property int runden: 0
     function zustaende() {
         const l = [], a = (id, ber, kurz, text, noetig) => l.push({ id: id, ber: ber, kurz: kurz, text: text, noetig: noetig }), ct = Math.round(cpu.temperatur), gt = Math.round(gpu.temperatur)
-        if (ct >= 97) a("cpu", "cpu", "Zu heiß: " + ct + " °C", "Der Prozessor ist seit mindestens 30 Sekunden " + ct + " °C heiß.", 15)
+        if (ct >= einst.k.warnCpu) a("cpu", "cpu", "Zu heiß: " + ct + " °C", "Der Prozessor ist seit mindestens 30 Sekunden " + ct + " °C heiß.", 15)
         if (cpu.luefterCpu === "steht" && ct >= 80) a("luefter", "cpu", "CPU-Lüfter steht bei " + ct + " °C", "Der CPU-Lüfter steht, obwohl der Prozessor " + ct + " °C heiß ist.", 30)
-        if (gt >= 88) a("gpu", "gpu", "Zu heiß: " + gt + " °C", "Die Grafikkarte ist seit mindestens 30 Sekunden " + gt + " °C heiß.", 15)
+        if (gt >= einst.k.warnGpu) a("gpu", "gpu", "Zu heiß: " + gt + " °C", "Die Grafikkarte ist seit mindestens 30 Sekunden " + gt + " °C heiß.", 15)
         if (gpu.luefter === "steht" && gt >= 80) a("gpuluefter", "gpu", "Lüfter steht bei " + gt + " °C", "Der Lüfter der Grafikkarte steht, obwohl sie " + gt + " °C heiß ist.", 30)
-        if (board.wandler >= 110) a("vrm", "board", "Spannungswandler: " + board.wandler + " °C", "Die Spannungswandler sind seit mindestens 30 Sekunden " + board.wandler + " °C heiß.", 15)
-        for (const p of board.laufwerke) {
-            if (p.gesamt > 0 && 1 - p.frei / p.gesamt >= 0.95) a("voll" + p.pfad, "board", p.name + " ist fast voll", "Auf " + p.name + " sind nur noch " + netz.menge(p.frei) + " frei.", 1)
-            if (p.temp && zahl(p.temp) >= 75) a("ssd" + p.pfad, "board", p.name + " ist zu heiß: " + p.temp, p.name + " ist " + p.temp + " heiß.", 15)
+        if (board.wandler >= einst.k.warnVrm) a("vrm", "board", "Spannungswandler: " + board.wandler + " °C", "Die Spannungswandler sind seit mindestens 30 Sekunden " + board.wandler + " °C heiß.", 15)
+        for (const p of einst.platten) {
+            if (p.gesamt > 0 && 1 - p.frei / p.gesamt >= einst.k.warnVoll / 100) a("voll" + p.pfad, "board", p.name + " ist fast voll", "Auf " + p.name + " sind nur noch " + netz.menge(p.frei) + " frei.", 1)
+            if (p.temp && zahl(p.temp) >= einst.k.warnSsd) a("ssd" + p.pfad, "board", p.name + " ist zu heiß: " + p.temp, p.name + " ist " + p.temp + " heiß.", 15)
         }
         return l
     }

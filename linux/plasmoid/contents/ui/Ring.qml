@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Shapes
 
 Item {
@@ -9,6 +10,9 @@ Item {
     property string einheit: ""
     property string titel: ""
     readonly property string zone: titel
+    property var eltern: null
+    visible: !eltern || eltern.einst.sicht(eltern.ber + "/" + titel)
+    Layout.alignment: Qt.AlignHCenter
     property real u: 1
     property real gezeigt: Math.max(0, Math.min(1, anteil))
     Behavior on gezeigt { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }

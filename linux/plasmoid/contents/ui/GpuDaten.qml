@@ -51,7 +51,7 @@ Item {
             root.treiber = f[1]
             root.leistungMax = Number(f[2]) || 200
             root.taktMax = Number(f[3]) || 2100
-            root.luefter = Number(f[4]) === 0 ? "steht" : f[4] + " %"
+            root.luefter = isNaN(Number(f[4])) ? "–" : f[4] + " %"
             root.pcie = "Gen " + f[5] + "/" + f[8] + " x" + f[6]
             root.stufe = f[7]
             root.vramGenutzt = Number(f[9]) / 1024

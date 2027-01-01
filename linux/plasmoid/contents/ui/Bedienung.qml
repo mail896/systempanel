@@ -21,16 +21,16 @@ Item {
         netz: ["Netzwerkeinstellungen", "kstart systemsettings kcm_networkmanagement"], board: ["Systeminformationen", "kstart kinfocenter"] })
 
     function komma(v, n) { return Number(v).toLocaleString(Qt.locale("de_DE"), "f", n) }
-    function zahl(s) { return s === "steht" ? 0 : parseFloat(String(s).replace(/[^0-9.,]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", ".")) }
+    function zahl(s) { return parseFloat(String(s).replace(/[^0-9.,]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", ".")) }
     function warnung(ber) { return Object.values(aktiv).filter(w => w.ber === ber).sort((a, b) => a.id < b.id ? -1 : 1)[0] || null }
 
     // ---- Kleinster und größter Wert ----
     function merke() {
         const e = extrem, a = (k, v, text) => { if (v === undefined || v === null || isNaN(v)) return; const x = e[k]; e[k] = { min: x ? Math.min(x.min, v) : v, max: x ? Math.max(x.max, v) : v, text: text } }
-        const pz = v => komma(v, 0) + " %", c = v => komma(v, 0) + " °C", gb = v => komma(v, 1) + " GB", mhz = v => komma(v, 0) + " MHz", w = v => komma(v, 0) + " W", u = v => v < 1 ? "steht" : komma(v, 0) + " U/min", ms = v => komma(v, v < 10 ? 1 : 0) + " ms", ra = v => netz.menge(v) + "/s", ab = v => v > 0 ? v : NaN
+        const pz = v => komma(v, 0) + " %", c = v => komma(v, 0) + " °C", gb = v => komma(v, 1) + " GB", mhz = v => komma(v, 0) + " MHz", w = v => komma(v, 0) + " W", u = v => komma(v, 0) + " U/min", ms = v => komma(v, v < 10 ? 1 : 0) + " ms", ra = v => netz.menge(v) + "/s", ab = v => v > 0 ? v : NaN
         a("cpu/Auslastung", cpu.auslastung, pz); a("cpu/Temperatur", ab(cpu.temperatur), c); a("cpu/Arbeitsspeicher", cpu.ramAnteil * 100, pz); a("cpu/RAM belegt", ab(cpu.ramGenutzt), gb); a("cpu/Ausgelagert", cpu.swapGenutzt, gb)
         a("cpu/Verbrauch", zahl(cpu.watt), w); a("cpu/Takt", ab(cpu.takt), v => komma(v, 1) + " GHz"); a("cpu/CPU-Lüfter", zahl(cpu.luefterCpu), u); a("cpu/Gehäuselüfter", zahl(cpu.luefterGehaeuse), u)
-        if (gpu.temperatur > 0) { a("gpu/Auslastung", gpu.auslastung, pz); a("gpu/Temperatur", gpu.temperatur, c); a("gpu/Leistung", gpu.leistung, w); a("gpu/Takt", gpu.takt, mhz); a("gpu/Speichertakt", gpu.speicherTakt, mhz); a("gpu/Lüfter", zahl(gpu.luefter), v => v < 1 ? "steht" : pz(v)); a("gpu/Grafikspeicher", ab(gpu.vramGenutzt), gb) }
+        if (gpu.temperatur > 0) { a("gpu/Auslastung", gpu.auslastung, pz); a("gpu/Temperatur", gpu.temperatur, c); a("gpu/Leistung", gpu.leistung, w); a("gpu/Takt", gpu.takt, mhz); a("gpu/Speichertakt", gpu.speicherTakt, mhz); a("gpu/Lüfter", zahl(gpu.luefter), v => pz(v)); a("gpu/Grafikspeicher", ab(gpu.vramGenutzt), gb) }
         a("netz/Herunterladen", netz.laden, ra); a("netz/Hochladen", netz.senden, ra); a("netz/Router", zahl(netz.router), ms); a("netz/Internet", zahl(netz.internet), ms)
         a("board/Lesen", board.lesen, board.rate); a("board/Schreiben", board.schreiben, board.rate); a("board/SSD", zahl(board.ssd), c); a("board/Spannungswandler", ab(board.wandler), c); a("board/BIOS-Batterie", zahl(board.batterie), v => komma(v, 2) + " V")
         if (board.board !== "–") a("board/Mainboard", Math.max(...board.board.replace(" °C", "").split(" / ").map(Number)), c)
@@ -67,9 +67,9 @@ Item {
     function zustaende() {
         const l = [], a = (id, ber, kurz, text, noetig) => l.push({ id: id, ber: ber, kurz: kurz, text: text, noetig: noetig }), ct = Math.round(cpu.temperatur), gt = Math.round(gpu.temperatur)
         if (ct >= einst.k.warnCpu) a("cpu", "cpu", "Zu heiß: " + ct + " °C", "Der Prozessor ist seit mindestens 30 Sekunden " + ct + " °C heiß.", 15)
-        if (cpu.luefterCpu === "steht" && ct >= 80) a("luefter", "cpu", "CPU-Lüfter steht bei " + ct + " °C", "Der CPU-Lüfter steht, obwohl der Prozessor " + ct + " °C heiß ist.", 30)
+        if (zahl(cpu.luefterCpu) === 0 && ct >= 80) a("luefter", "cpu", "CPU-Lüfter steht bei " + ct + " °C", "Der CPU-Lüfter steht, obwohl der Prozessor " + ct + " °C heiß ist.", 30)
         if (gt >= einst.k.warnGpu) a("gpu", "gpu", "Zu heiß: " + gt + " °C", "Die Grafikkarte ist seit mindestens 30 Sekunden " + gt + " °C heiß.", 15)
-        if (gpu.luefter === "steht" && gt >= 80) a("gpuluefter", "gpu", "Lüfter steht bei " + gt + " °C", "Der Lüfter der Grafikkarte steht, obwohl sie " + gt + " °C heiß ist.", 30)
+        if (zahl(gpu.luefter) === 0 && gt >= 80) a("gpuluefter", "gpu", "Lüfter steht bei " + gt + " °C", "Der Lüfter der Grafikkarte steht, obwohl sie " + gt + " °C heiß ist.", 30)
         if (board.wandler >= einst.k.warnVrm) a("vrm", "board", "Spannungswandler: " + board.wandler + " °C", "Die Spannungswandler sind seit mindestens 30 Sekunden " + board.wandler + " °C heiß.", 15)
         if (board.akku && board.akku.entlaedt && board.akku.ladung <= einst.k.warnAkku) a("akku", "akku", "Akku fast leer", "Der Akku hat nur noch " + Math.round(board.akku.ladung) + " %.", 1)
         for (const p of einst.platten) {

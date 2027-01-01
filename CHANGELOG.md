@@ -5,12 +5,14 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 ## 2.1.1 – noch nicht veröffentlicht
 
 **Neu**
-- Windows und Linux: Gehäuselüfter und Lüfter der Grafikkarte als große Werte im Vollbild.
+- Das Vollbild nutzt den Bildschirm immer ganz aus, egal wie viele Werte ausgewählt sind und welches Format der Bildschirm hat.
+- Windows und Linux: Gehäuselüfter und Lüfter der Grafikkarte als große Werte.
+- Linux: Hängt das Notebook am Netzteil und lädt nicht, steht beim Akku „Netzteil“ statt 0,0 W.
 
-**Behoben**
-- Steht ein Lüfter, zeigen auch die großen Werte „steht“ statt 0.
+**Geändert**
+- Ein ruhender Lüfter zeigt überall „0 U/min“ statt „steht“.
 
-*Case and GPU fans as large values on Windows and Linux. A resting fan is shown as "steht" (stopped) instead of 0.*
+*Full screen always fills the whole display. Case and GPU fans as large values. On Linux the battery section shows "Netzteil" (mains) instead of 0.0 W. Resting fans show 0 rpm.*
 
 ## [2.1.0](https://github.com/mail896/systempanel/releases/tag/v2.1.0) – 01.01.2027
 

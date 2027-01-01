@@ -25,7 +25,7 @@ Item {
     function gb(b) { return Math.round(b / 1e9).toLocaleString(Qt.locale("de_DE"), "f", 0) + " GB" }
     function rate(b) { return b < 50000 ? "0 MB/s" : (b / 1e6).toLocaleString(Qt.locale("de_DE"), "f", b < 1e7 ? 1 : 0) + " MB/s" }
     function grad(w) { return w ? Math.round(Number(w) / 1000) + " °C" : "–" }
-    function drehzahl(w) { return !w ? "–" : Number(w) === 0 ? "steht" : Number(w) + " U/min" }
+    function drehzahl(w) { return !w ? "–" : Number(w) + " U/min" }
 
     Sensors.Sensor { id: sLesen; sensorId: "disk/all/read"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sSchreiben; sensorId: "disk/all/write"; updateRateLimit: 2000 }
@@ -45,7 +45,9 @@ Item {
                 const f = w.akku.split("|"), n = f.map(Number), i = Math.abs(n[4]), ent = f[0] === "Discharging", la = f[0] === "Charging"   // mAh und mA oder mWh und mW: die Restzeit rechnet sich gleich
                 root.strom = root.akku && root.akku.status === f[0] && root.strom > 0 ? root.strom * 0.85 + i * 0.15 : i
                 const h = root.strom < 20000 ? 0 : ent ? n[1] / root.strom : la ? (n[2] - n[1]) / root.strom : 0
-                root.akku = { status: f[0], entlaedt: ent, ladung: n[2] > 0 ? Math.min(100, n[1] / n[2] * 100) : 0, gesundheit: n[3] > 0 ? Math.min(100, n[2] / n[3] * 100) : 0, watt: f[8] === "charge" ? i * n[5] / 1e12 : i / 1e6, zyklen: n[6], temp: f[7] ? root.grad(f[7]) : "–",
+                const watt = f[8] === "charge" ? i * n[5] / 1e12 : i / 1e6
+                root.akku = { status: f[0], entlaedt: ent, netz: !ent && watt < 0.5,   // weder laden noch entladen: der Strom kommt aus dem Netzteil
+                    ladung: n[2] > 0 ? Math.min(100, n[1] / n[2] * 100) : 0, gesundheit: n[3] > 0 ? Math.min(100, n[2] / n[3] * 100) : 0, watt: watt, zyklen: n[6], temp: f[7] ? root.grad(f[7]) : "–",
                     text: { Charging: "lädt", Discharging: "Akkubetrieb", Full: "voll, am Netzteil", "Not charging": "am Netzteil, lädt nicht" }[f[0]] || "am Netzteil", restzeit: h > 0 && h < 48 ? Math.floor(h) + " h " + Math.floor(h % 1 * 60) + " min" : "–" }
             } else root.akku = null
             root.wandler = Math.round(root.zahl(w.wandler) / 1000)

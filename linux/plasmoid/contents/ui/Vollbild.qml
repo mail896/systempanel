@@ -42,8 +42,10 @@ Window {
             visible: !voll.gross
             readonly property var v: Teile.verteile(voll.einst.plan, voll.einst.plan.map(b => voll.einst.hoehe(b)), voll.width * 0.97, voll.height * 0.96, voll.kopfH)
             readonly property real u: v.u
-            readonly property real spalteH: Math.max(...v.plan.map(s => s.reduce((a, b) => a + voll.einst.hoehe(b) + 23, 10 * (s.length - 1)))) * u
-            width: (v.plan.length * 390 - 10) * u; height: spalteH + voll.kopfH * u; anchors.centerIn: parent
+            readonly property real natur: Math.max(...v.plan.map(s => s.reduce((a, b) => a + voll.einst.hoehe(b) + 23, 10 * (s.length - 1))))
+            readonly property real spalteH: Math.max(natur, voll.height * 0.96 / u - voll.kopfH) * u
+            readonly property real b: Math.max(380, (voll.width * 0.97 / u + 10) / Math.max(1, v.plan.length) - 10)   // Höhe ausnutzen
+            width: (v.plan.length * (b + 10) - 10) * u; height: spalteH + voll.kopfH * u; anchors.centerIn: parent
             Kopfname { x: 5 * alles.u; u: alles.u; einst: voll.einst; zeit: voll.zeit; breite: parent.width - (20 + voll.einst.logoB) * alles.u }
             Row {
                 y: voll.kopfH * alles.u; spacing: 10 * alles.u
@@ -53,7 +55,7 @@ Window {
                         id: sp
                         required property var modelData
                         required property int index
-                        width: 380 * alles.u; height: alles.spalteH; spacing: 10 * alles.u
+                        width: alles.b * alles.u; height: alles.spalteH; spacing: 10 * alles.u
                         Repeater {
                             model: sp.modelData
                             Feld {
@@ -61,7 +63,8 @@ Window {
                                 required property string modelData
                                 required property int index
                                 readonly property string ber: modelData
-                                Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: (voll.einst.hoehe(ber) + 23) * alles.u; Layout.preferredHeight: Layout.minimumHeight
+                                readonly property bool dehnbar: generisch ? !!(fb && (fb.teile || []).some(t => t.typ === "kurve")) : ber !== "board" && voll.einst.sicht(ber + "/Kurve")
+                                Layout.fillWidth: true; Layout.fillHeight: dehnbar; Layout.minimumHeight: (voll.einst.hoehe(ber) + 23) * alles.u; Layout.preferredHeight: Layout.minimumHeight
                                 u: alles.u; readonly property var fb: voll.einst.freiBereich(ber); readonly property bool generisch: voll.einst.fernAn || ber === "oc" || ber === "akku"
                                 farbe: generisch ? Teile.farbe(fb ? fb.farbe : "") : voll.einst.farben[ber]; warnt: generisch ? !!(fb && fb.warn) : !!voll.bedienung.warnung(ber)
                                 Loader {
@@ -71,7 +74,7 @@ Window {
                                 }
                             }
                         }
-                        Item { Layout.fillHeight: true; Layout.preferredHeight: 0; visible: voll.einst.fernAn || !sp.modelData.some(b => !Teile.ohneKurve.includes(b) && voll.einst.sicht(b + "/Kurve")) }
+                        Item { Layout.fillHeight: true; Layout.preferredHeight: 0; visible: voll.einst.fernAn ? !sp.modelData.some(b => ((voll.einst.freiBereich(b) || {}).teile || []).some(t => t.typ === "kurve")) : !sp.modelData.some(b => !Teile.ohneKurve.includes(b) && voll.einst.sicht(b + "/Kurve")) }
                     }
                 }
             }
@@ -85,21 +88,27 @@ Window {
             readonly property var liste: voll.einst.grosseFertig
             readonly property var m: { const n = Math.max(1, liste.length); let best = 0, k = 1; for (let i = 1; i <= n; i++) { const u = Math.min(voll.width * 0.97 / (i * 312 - 12), voll.height * 0.96 / (Math.ceil(n / i) * 202 - 12 + voll.kopfH)); if (u > best + 0.001) { best = u; k = i } } return { u: best, k: k } }
             readonly property real u: m.u
-            width: (m.k * 312 - 12) * u; height: (Math.ceil(liste.length / m.k) * 202 - 12 + voll.kopfH) * u; anchors.centerIn: parent
+            readonly property real ganz: voll.width * 0.97 / u
+            function breit(i) { const z = Math.floor(i / m.k); return (ganz + 12) / Math.min(m.k, liste.length - z * m.k) - 12 }   // jede Reihe nutzt die volle Breite, auch die letzte
+            readonly property int zeilen: Math.ceil(Math.max(1, liste.length) / m.k)
+            readonly property real h: Math.max(190, (voll.height * 0.96 / u - voll.kopfH + 12) / zeilen - 12)   // Kacheln wachsen in die Höhe
+            width: ganz * u; height: (zeilen * (h + 12) - 12 + voll.kopfH) * u; anchors.centerIn: parent
             Kopfname { x: 5 * gr.u; u: gr.u; einst: voll.einst; zeit: voll.zeit; breite: parent.width - (20 + voll.einst.logoB) * gr.u }
-            Grid {
-                y: voll.kopfH * gr.u; columns: gr.m.k; spacing: 12 * gr.u
+            Item {
+                y: voll.kopfH * gr.u
                 Repeater {
                     model: gr.liste.length
                     Feld {
                         id: k
                         required property int index
                         readonly property var w: gr.liste[index] || ({})
-                        width: 300 * gr.u; height: 190 * gr.u; radius: 16 * gr.u; u: gr.u; farbe: Teile.farbe(w.f); warnt: !!w.rot
-                        Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: 118 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : [] }
+                        readonly property real b: gr.breit(index)
+                        x: index % gr.m.k * (b + 12) * gr.u; y: Math.floor(index / gr.m.k) * (gr.h + 12) * gr.u
+                        width: b * gr.u; height: gr.h * gr.u; radius: 16 * gr.u; u: gr.u; farbe: Teile.farbe(w.f); warnt: !!w.rot
+                        Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: gr.h * 0.62 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : [] }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Teile.text(k.w.titel); color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 39 * gr.u; text: Teile.text(k.w.art); color: "#d5dce4"; font.pixelSize: 19 * gr.u }
-                        Text { textFormat: Text.PlainText; id: zahl; x: 20 * gr.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 2 * gr.u; width: Math.min(implicitWidth, 264 * gr.u - einheit.width - 9 * gr.u); text: Teile.text(k.w.w); color: Teile.farbe(k.w.fw); font.pixelSize: 88 * gr.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20 }
+                        Text { textFormat: Text.PlainText; id: zahl; x: 20 * gr.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 2 * gr.u; width: Math.min(implicitWidth, (k.b - 36) * gr.u - einheit.width - 9 * gr.u); text: Teile.text(k.w.w); color: Teile.farbe(k.w.fw); font.pixelSize: 88 * gr.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20 }
                         Text { textFormat: Text.PlainText; id: einheit; anchors.left: zahl.right; anchors.leftMargin: 9 * gr.u; anchors.baseline: zahl.baseline; text: Teile.text(k.w.e); color: "#a9b4c0"; font.pixelSize: 30 * gr.u }
                     }
                 }

@@ -33,7 +33,7 @@ Item {
     }
     Column {
         x: 0; width: ring.width; y: ring.width / 2 - height / 2
-        Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: ring.wert; color: "white"; font.pixelSize: 30 * ring.u; font.weight: Font.DemiBold }
+        Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: ring.wert; color: "white"; width: Math.min(implicitWidth, ring.width * 0.7); horizontalAlignment: Text.AlignHCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 6; font.pixelSize: 30 * ring.u; font.weight: Font.DemiBold }
         Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: ring.einheit; color: "#a9b4c0"; font.pixelSize: 12 * ring.u }
     }
     Text { textFormat: Text.PlainText

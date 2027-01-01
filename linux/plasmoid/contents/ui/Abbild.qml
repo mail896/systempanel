@@ -34,7 +34,7 @@ Item {
     // ---- Akku ----
     readonly property var akku: {
         const a = board.akku; if (!a) return null
-        const w = bedienung.warnung("akku"), da = t => einst.sicht("akku/" + t), ri = [["Ladung", "%", Math.round(a.ladung), a.ladung / 100, a.ladung <= 15 ? "#ff5252" : a.ladung <= 30 ? "#ffb300" : "#76b900"], [a.entlaedt ? "Verbrauch" : "Ladeleistung", "W", komma(a.watt, a.watt < 10 ? 1 : 0), a.watt / 60, "#ffb300"], ["Zustand", "%", a.gesundheit ? Math.round(a.gesundheit) : "–", a.gesundheit / 100, "#ab7df6"]].filter((x, i) => da(["Ladung", "Leistung", "Zustand"][i])).map(x => ({ t: x[0], e: x[1], w: String(x[2]), a: x[3], f: x[4] }))
+        const w = bedienung.warnung("akku"), da = t => einst.sicht("akku/" + t), ri = [["Ladung", "%", Math.round(a.ladung), a.ladung / 100, a.ladung <= 15 ? "#ff5252" : a.ladung <= 30 ? "#ffb300" : "#76b900"], a.netz ? ["Stromquelle", "", "Netzteil", 1, "#76b900"] : [a.entlaedt ? "Verbrauch" : "Ladeleistung", "W", komma(a.watt, a.watt < 10 ? 1 : 0), a.watt / 60, "#ffb300"], ["Zustand", "%", a.gesundheit ? Math.round(a.gesundheit) : "–", a.gesundheit / 100, "#ab7df6"]].filter((x, i) => da(["Ladung", "Leistung", "Zustand"][i])).map(x => ({ t: x[0], e: x[1], w: String(x[2]), a: x[3], f: x[4] }))
         return { id: "akku", titel: "Akku", unter: w ? "⚠ " + w.kurz : a.text, farbe: einst.farben.akku, warn: !!w, teile: (ri.length ? [{ typ: "ringe", d: ri }] : []).concat(kacheln("akku", [["Restzeit", a.restzeit], ["Ladezyklen", a.zyklen || "–"], ["Temperatur", a.temp]])) }
     }
 

@@ -15,6 +15,7 @@ extension EnvironmentValues { var u: CGFloat { get { self[UKey.self] } set { sel
 private struct FKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues { var fuellen: Bool { get { self[FKey.self] } set { self[FKey.self] = newValue } } }   // Verlauf darf wachsen, damit zwei Spalten gleich hoch werden
 // Schriftgroesse so waehlen, dass der ganze Text in die Breite passt; nie mit Auslassungspunkten kuerzen
+func breiteVon(_ s: String, _ g: CGFloat) -> CGFloat { (s as NSString).size(withAttributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: g, weight: .semibold)]).width * 1.02 }
 func passt(_ s: String, _ g: CGFloat, _ fett: Bool, _ breite: CGFloat) -> CGFloat { let b = (s as NSString).size(withAttributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: g, weight: fett ? .semibold : .regular)]).width * 1.02; return b <= breite ? g : g * breite / b }
 struct T: View { @Environment(\.u) var u; let s: String, g: CGFloat, f: Color; var fett = false; init(_ s: String, _ g: CGFloat, _ f: Color, fett: Bool = false) { self.s = s; self.g = g; self.f = f; self.fett = fett }; var body: some View { Text(s).font(.system(size: g * u, weight: fett ? .semibold : .regular)).monospacedDigit().foregroundStyle(f).lineLimit(1) } }
 

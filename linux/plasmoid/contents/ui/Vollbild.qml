@@ -111,9 +111,9 @@ Window {
                         Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: gr.h * 0.62 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : [] }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Teile.text(k.w.titel); color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 39 * gr.u; text: Teile.text(k.w.art); color: "#d5dce4"; font.pixelSize: 19 * gr.u }
-                        // Drehzahlen: immer Platz für vier Stellen, sonst springt die Schriftgröße
-                        TextMetrics { id: mass; text: Teile.text(k.w.e) === "U/min" && Teile.text(k.w.w).length < 5 ? "8.888" : Teile.text(k.w.w); font.pixelSize: 88; font.weight: Font.DemiBold }
-                        Text { textFormat: Text.PlainText; id: zahl; x: 20 * gr.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 2 * gr.u; text: Teile.text(k.w.w); color: Teile.farbe(k.w.fw); font.pixelSize: Math.max(20, 88 * Math.min(gr.u, ((k.b - 36) * gr.u - einheit.width - 9 * gr.u) / Math.max(1, mass.advanceWidth * 1.02))); font.weight: Font.DemiBold }
+                        // Fester Platz für die Zahl (Drehzahlen vier Stellen, sonst zwei), rechtsbündig: Größe und Einheit bleiben stehen
+                        TextMetrics { id: mass; text: Teile.text(k.w.e) === "U/min" && Teile.text(k.w.w).length < 6 ? "8.888" : Teile.text(k.w.w).length < 2 ? "88" : Teile.text(k.w.w); font.pixelSize: 88; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; id: zahl; width: Math.max(implicitWidth, mass.advanceWidth * 1.02 * font.pixelSize / 88); horizontalAlignment: Text.AlignRight; x: 20 * gr.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 2 * gr.u; text: Teile.text(k.w.w); color: Teile.farbe(k.w.fw); font.pixelSize: Math.max(20, 88 * Math.min(gr.u, ((k.b - 36) * gr.u - einheit.width - 9 * gr.u) / Math.max(1, mass.advanceWidth * 1.02))); font.weight: Font.DemiBold }
                         Text { textFormat: Text.PlainText; id: einheit; anchors.left: zahl.right; anchors.leftMargin: 9 * gr.u; anchors.baseline: zahl.baseline; text: Teile.text(k.w.e); color: "#a9b4c0"; font.pixelSize: 30 * gr.u }
                     }
                 }

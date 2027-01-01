@@ -10,7 +10,7 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 - Vollbild und Browser: Daneben steht auch, wie lange der Rechner schon an ist. Im Vollbild abschaltbar.
 
 **Behoben**
-- Vollbild und Browser: Die Schriftgröße springt nicht mehr, wenn ein Lüfter zwischen 999 und 1.001 U/min schwankt.
+- Vollbild und Browser: Große Werte stehen ruhig. Schriftgröße und Einheit springen nicht mehr, wenn ein Lüfter zwischen 999 und 1.001 U/min schwankt oder ein Wert von 9 auf 10 steigt.
 - Ansicht im Browser: Vierstellige Drehzahlen passen samt „U/min“ in die Kachel.
 - iPad und iPhone: keine helle Leiste mehr über der dunklen Seite.
 - iPad und iPhone: Als Verknüpfung auf dem Home-Bildschirm liegt die Kopfzeile tiefer, damit sie nicht verschwimmt.

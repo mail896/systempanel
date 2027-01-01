@@ -29,7 +29,7 @@ final class Sammler: @unchecked Sendable {
     init() { _ = smc_start(); energie = energie_start(); gpuKerne = (registry("IOAccelerator")?["gpu-core-count"] as? Int) ?? 0
         Thread.detachNewThread { [weak self] in var letzteIP = 0.0, alt = "-", akkuZeit = -1e9; while let s = self { s.sperre.lock(); let r = s._router; s.sperre.unlock()
             let ro = r.isEmpty ? "–" : s.ping(r), i = s.ping("9.9.9.9"); let jetzt = ProcessInfo.processInfo.systemUptime; var o: String?
-            if r != alt || jetzt - letzteIP > 600 || s.langsam.oeffentlich == "–" { o = s.oeffentlich(); letzteIP = jetzt; alt = r }   // hoechstens alle 10 Minuten oder nach Netzwechsel
+            if !Einst.sicht("netz/Bereich") || !Einst.sicht("netz/Öffentliche IP") { o = "–"; letzteIP = 0 } else if r != alt || jetzt - letzteIP > 600 || s.langsam.oeffentlich == "–" { o = s.oeffentlich(); letzteIP = jetzt; alt = r }   // hoechstens alle 10 Minuten oder nach Netzwechsel
             if jetzt - akkuZeit > 21600, registry("AppleSmartBattery") != nil { akkuZeit = jetzt; let q = lauf("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"])   // dieselbe Angabe wie in den Systemeinstellungen
                 if let r = q.range(of: "maximum_capacity\" : \""), let p = Int(q[r.upperBound...].prefix { $0.isNumber }) { s.sperre.lock(); s._langsam.gesundheit = p; s.sperre.unlock() } }
             s.sperre.lock(); s._langsam.router = ro; s._langsam.internet = i; if let o { s._langsam.oeffentlich = o }; s.sperre.unlock(); Thread.sleep(forTimeInterval: r.isEmpty ? 2 : 15) } } }

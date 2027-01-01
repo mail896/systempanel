@@ -44,9 +44,9 @@ func warnungen(_ w: Werte) -> [(Warnung, Int)] {
     var l = [(Warnung, Int)](); let t = max(w.cpuTemp ?? 0, w.gpuTemp ?? 0)
     if w.waerme == "hoch" || w.waerme == "kritisch" { l.append((.init(id: "heiss", ber: "cpu", kurz: "Zu heiß, macOS drosselt", text: "Der Mac ist zu heiß (\(Z(t, 0)) °C) und wird gebremst."), 5)) }
     if let x = w.luefter.max(), x < 1, t >= 100 { l.append((.init(id: "luefter", ber: "cpu", kurz: "Lüfter steht bei \(Z(t, 0)) °C", text: "Der Lüfter steht, obwohl der Chip \(Z(t, 0)) °C heiß ist."), 30)) }
-    for v in w.volumes { if v.gesamt > 0, 1 - v.frei / v.gesamt >= 0.95 { l.append((.init(id: "voll" + v.id, ber: "board", kurz: "\(v.name) ist fast voll", text: "Auf \(v.name) sind nur noch \(menge(v.frei)) frei."), 1)) }
-        if let c = v.ssd?.temp, c >= 75 { l.append((.init(id: "ssd" + v.id, ber: "board", kurz: "\(v.name) ist zu heiß: \(c) °C", text: "\(v.name) ist \(c) °C heiß."), 15)) } }
-    if let a = w.akku, !a.netzteil, a.prozent <= 5 { l.append((.init(id: "akku", ber: "board", kurz: "Akku fast leer", text: "Der Akku hat nur noch \(a.prozent) %."), 1)) }
+    for v in w.volumes where Einst.sicht("board/Platz:" + v.id) { if v.gesamt > 0, 1 - v.frei / v.gesamt >= Double(Einst.zahl("warn.voll")) / 100 { l.append((.init(id: "voll" + v.id, ber: "board", kurz: "\(v.name) ist fast voll", text: "Auf \(v.name) sind nur noch \(menge(v.frei)) frei."), 1)) }
+        if let c = v.ssd?.temp, c >= Einst.zahl("warn.ssd") { l.append((.init(id: "ssd" + v.id, ber: "board", kurz: "\(v.name) ist zu heiß: \(c) °C", text: "\(v.name) ist \(c) °C heiß."), 15)) } }
+    if let a = w.akku, !a.netzteil, a.prozent <= Einst.zahl("warn.akku") { l.append((.init(id: "akku", ber: "board", kurz: "Akku fast leer", text: "Der Akku hat nur noch \(a.prozent) %."), 1)) }
     return l }
 final class Melder: NSObject, UNUserNotificationCenterDelegate {
     static let einer = Melder()

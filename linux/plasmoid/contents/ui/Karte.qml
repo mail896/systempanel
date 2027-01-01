@@ -56,6 +56,7 @@ Item {
         const suche = (teil, px, py) => { for (let i = teil.children.length - 1; i >= 0; i--) { const k = teil.children[i], q = k.mapFromItem(teil, px, py); if (!k.visible || k === maus || !k.contains(q)) continue; if (k.ber) ber = k.ber; if (k.zone) zone = k.zone; suche(k, q.x, q.y); if (zone) return } }
         suche(karte, x, y); return ber && zone ? ber + "/" + zone : ""
     }
+    function hinweisWeg() { maus.weg() }
     function kurveVon(zone) { const s = { cpu: aCpu, gpu: aGpu, netz: aNetz }[zone.split("/")[0]]; for (const k of s.children) if (k.zone === "Kurve") return k }
     MouseArea {
         id: maus

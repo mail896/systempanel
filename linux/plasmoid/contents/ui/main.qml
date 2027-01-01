@@ -24,6 +24,8 @@ PlasmoidItem {
     // Für die Seite „Inhalt“: welche Laufwerke es gibt
     Connections { target: boardDaten; function onLaufwerkeChanged() { const l = boardDaten.laufwerke.map(p => p.pfad + "|" + p.name); if (l.length && l.join("\n") !== Array.from(Plasmoid.configuration.laufwerke || []).join("\n")) Plasmoid.configuration.laufwerke = l } }
     P5.DataSource { engine: "executable"; connectedSources: ["cat /etc/hostname"]; onNewData: (q, d) => { disconnectSource(q); einstellung.rechner = (d["stdout"] || "").trim() || "Mein PC" } }
+    // Kein Hinweis über dem Rechtsklick-Menü
+    Connections { target: Plasmoid; function onContextualActionsAboutToShow() { if (root.fullRepresentationItem) root.fullRepresentationItem.hinweisWeg() } }
     property var vollbild: null
     Component { id: vollVorlage; Vollbild { cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; bedienung: bedien; einst: einstellung } }
     function vollbildAn() {

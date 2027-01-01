@@ -11,6 +11,7 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 **Behoben**
 - Ansicht im Browser: Vierstellige Drehzahlen passen samt „U/min“ in die Kachel.
 - iPad und iPhone: keine helle Leiste mehr über der dunklen Seite.
+- iPad und iPhone: Als Verknüpfung auf dem Home-Bildschirm liegt die Kopfzeile tiefer, damit sie nicht verschwimmt.
 
 *The browser view now fills the whole screen on tablets and PCs, shows the time, and four-digit fan speeds fit their tiles.*
 

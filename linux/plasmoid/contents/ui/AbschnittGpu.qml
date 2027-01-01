@@ -41,7 +41,6 @@ ColumnLayout {
             Rectangle {
                 height: parent.height; radius: height / 2
                 width: Math.max(height, parent.width * Math.min(1, ab.daten.vramGenutzt / ab.daten.vramGesamt))
-                Behavior on width { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
                 gradient: Gradient { orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: Qt.darker(ab.farbe, 1.6) }
                     GradientStop { position: 1; color: ab.farbe } }

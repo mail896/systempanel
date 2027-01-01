@@ -15,7 +15,6 @@ Item {
     Layout.alignment: Qt.AlignHCenter
     property real u: 1
     property real gezeigt: Math.max(0, Math.min(1, anteil))
-    Behavior on gezeigt { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
     readonly property real r: width / 2 - 6 * u
 
     implicitHeight: width + 22 * u

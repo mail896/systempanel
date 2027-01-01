@@ -26,10 +26,10 @@ Item {
     }
     function mbit(b) { const m = b * 8 / 1000000; return m.toLocaleString(Qt.locale("de_DE"), "f", m < 10 ? 1 : 0) + " Mbit/s" }
 
-    Sensors.Sensor { id: sLaden; sensorId: root.geraet ? "network/" + root.geraet + "/download" : "" }
-    Sensors.Sensor { id: sSenden; sensorId: root.geraet ? "network/" + root.geraet + "/upload" : "" }
-    Sensors.Sensor { id: sGeladen; sensorId: root.geraet ? "network/" + root.geraet + "/totalDownload" : "" }
-    Sensors.Sensor { id: sGesendet; sensorId: root.geraet ? "network/" + root.geraet + "/totalUpload" : "" }
+    Sensors.Sensor { id: sLaden; sensorId: root.geraet ? "network/" + root.geraet + "/download" : ""; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sSenden; sensorId: root.geraet ? "network/" + root.geraet + "/upload" : ""; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sGeladen; sensorId: root.geraet ? "network/" + root.geraet + "/totalDownload" : ""; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sGesendet; sensorId: root.geraet ? "network/" + root.geraet + "/totalUpload" : ""; updateRateLimit: 2000 }
 
     // Gerät, Adresse, Tempo und Antwortzeiten: Router alle 15 s, Internet mit je einem Ping an 9.9.9.9
     P5.DataSource {

@@ -33,11 +33,11 @@ Item {
     function zahl(w) { const n = Number(w); return isNaN(n) ? 0 : n }
 
 
-    Sensors.Sensor { id: sAuslastung; sensorId: "gpu/gpu" + root.nummer + "/usage" }
-    Sensors.Sensor { id: sTemperatur; sensorId: "gpu/gpu" + root.nummer + "/temperature" }
-    Sensors.Sensor { id: sLeistung; sensorId: "gpu/gpu" + root.nummer + "/power" }
-    Sensors.Sensor { id: sTakt; sensorId: "gpu/gpu" + root.nummer + "/coreFrequency" }
-    Sensors.Sensor { id: sSpeicherTakt; sensorId: "gpu/gpu" + root.nummer + "/memoryFrequency" }
+    Sensors.Sensor { id: sAuslastung; sensorId: "gpu/gpu" + root.nummer + "/usage"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sTemperatur; sensorId: "gpu/gpu" + root.nummer + "/temperature"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sLeistung; sensorId: "gpu/gpu" + root.nummer + "/power"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sTakt; sensorId: "gpu/gpu" + root.nummer + "/coreFrequency"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sSpeicherTakt; sensorId: "gpu/gpu" + root.nummer + "/memoryFrequency"; updateRateLimit: 2000 }
 
     P5.DataSource {
         engine: "executable"

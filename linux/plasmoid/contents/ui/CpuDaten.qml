@@ -20,7 +20,7 @@ Item {
     property string name: "Prozessor"
     property bool kerneLesen: false   // Last je Kern für die Fernanzeige
     property var last: []
-    Instantiator { id: kernSensoren; model: root.kerneLesen ? root.threads : 0; Sensors.Sensor { required property int index; sensorId: "cpu/cpu" + index + "/usage" } }
+    Instantiator { id: kernSensoren; model: root.kerneLesen ? root.threads : 0; Sensors.Sensor { required property int index; sensorId: "cpu/cpu" + index + "/usage"; updateRateLimit: 2000 } }
     property int kerne: 0
     property real taktMax: 0
     property string watt: "–"
@@ -35,15 +35,15 @@ Item {
     function dauer(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h >= 24 ? Math.floor(h / 24) + " T " + h % 24 + " h" : h + " h " + m + " min" }
 
 
-    Sensors.Sensor { id: sLast; sensorId: "cpu/all/usage" }
-    Sensors.Sensor { id: sTemp; sensorId: "cpu/all/maximumTemperature" }
-    Sensors.Sensor { id: sTakt; sensorId: "cpu/all/maximumFrequency" }
-    Sensors.Sensor { id: sThreads; sensorId: "cpu/all/coreCount" }
-    Sensors.Sensor { id: sRam; sensorId: "memory/physical/used" }
-    Sensors.Sensor { id: sRamGesamt; sensorId: "memory/physical/total" }
-    Sensors.Sensor { id: sCache; sensorId: "memory/physical/cache" }
-    Sensors.Sensor { id: sSwap; sensorId: "memory/swap/used" }
-    Sensors.Sensor { id: sBetrieb; sensorId: "os/system/uptime" }
+    Sensors.Sensor { id: sLast; sensorId: "cpu/all/usage"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sTemp; sensorId: "cpu/all/maximumTemperature"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sTakt; sensorId: "cpu/all/maximumFrequency"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sThreads; sensorId: "cpu/all/coreCount"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sRam; sensorId: "memory/physical/used"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sRamGesamt; sensorId: "memory/physical/total"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sCache; sensorId: "memory/physical/cache"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sSwap; sensorId: "memory/swap/used"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sBetrieb; sensorId: "os/system/uptime"; updateRateLimit: 2000 }
 
     // Name, Kernzahl und Höchsttakt ändern sich nicht: einmal lesen
     P5.DataSource {

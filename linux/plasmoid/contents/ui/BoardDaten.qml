@@ -27,8 +27,8 @@ Item {
     function grad(w) { return w ? Math.round(Number(w) / 1000) + " °C" : "–" }
     function drehzahl(w) { return !w ? "–" : Number(w) === 0 ? "steht" : Number(w) + " U/min" }
 
-    Sensors.Sensor { id: sLesen; sensorId: "disk/all/read" }
-    Sensors.Sensor { id: sSchreiben; sensorId: "disk/all/write" }
+    Sensors.Sensor { id: sLesen; sensorId: "disk/all/read"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sSchreiben; sensorId: "disk/all/write"; updateRateLimit: 2000 }
 
     // Mainboard, Lüfter und Verbrauch: siehe contents/code/board.sh
     P5.DataSource {

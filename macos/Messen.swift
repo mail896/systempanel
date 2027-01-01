@@ -37,12 +37,15 @@ final class Sammler: @unchecked Sendable {
     // Eigene Adresse bei Cloudflare erfragen; ohne Kennung, nur ein normaler Seitenaufruf
     private func oeffentlich() -> String { var o = "–"; let s = DispatchSemaphore(value: 0); var q = URLRequest(url: URL(string: "https://1.1.1.1/cdn-cgi/trace")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5); q.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
         URLSession(configuration: .ephemeral).dataTask(with: q) { d, _, _ in if let d, let z = String(decoding: d, as: UTF8.self).split(separator: "\n").first(where: { $0.hasPrefix("ip=") }) { o = String(z.dropFirst(3)) }; s.signal() }.resume(); _ = s.wait(timeout: .now() + 6); return o }
+    // Im Leerlauf schaltet der Mac die Grafik ab, ihre Fuehler liefern dann nichts. Bis zum naechsten Wert gilt der letzte, hoechstens fuenf Minuten.
+    private var grafikGrad: (wert: Double, zeit: Double)?
+    private func grafik(_ jetzt: Double) -> Double? { if let x = smc(["Tg0H", "Tg0L", "Tg0D", "Tg0P", "Tg0V", "Tg0Y", "Tg0e", "Tg0k", "Tg0n"]) { grafikGrad = (x, jetzt); return x }; guard let g = grafikGrad, jetzt - g.zeit < 300 else { return nil }; return g.wert }
     private func smc(_ k: [String]) -> Double? { var m: Double?; for x in k { var v = 0.0; if smc_lies(x, &v), v > 5, v < 130 { m = max(m ?? 0, v) } }; return m }
 
     func hole() -> Werte {
         var w = Werte(); let jetzt = ProcessInfo.processInfo.systemUptime, s = max(0.1, jetzt - zeit); let erst = zeit == 0; zeit = jetzt
         var b = [UInt64](repeating: 0, count: 64), g = b; let n = Int(cpu_ticks(&b, &g, 64)); if vb.count == n { var sb = 0.0, sg = 0.0; for i in 0..<n { let x = Double(b[i] &- vb[i]), y = Double(g[i] &- vg[i]); w.kerne.append(y > 0 ? min(100, x / y * 100) : 0); sb += x; sg += y }; w.cpuLast = sg > 0 ? min(100, sb / sg * 100) : 0 } else { w.kerne = Array(repeating: 0, count: n) }; vb = Array(b.prefix(n)); vg = Array(g.prefix(n))
-        w.cpuTemp = smc(["Tp01", "Tp05", "Tp09", "Tp0D", "Tp0V", "Tp0Y", "Tp0b", "Tp0e", "Te05", "Te09", "Te0H", "Te0S"]) ?? smc(["TCMb"]); w.gpuTemp = smc(["Tg0H", "Tg0L", "Tg0D", "Tg0P", "Tg0V", "Tg0Y", "Tg0e", "Tg0k", "Tg0n"]); var v = 0.0; if smc_lies("PSTR", &v), v > 0 { w.systemWatt = v }
+        w.cpuTemp = smc(["Tp01", "Tp05", "Tp09", "Tp0D", "Tp0V", "Tp0Y", "Tp0b", "Tp0e", "Te05", "Te09", "Te0H", "Te0S"]) ?? smc(["TCMb"]); w.gpuTemp = grafik(jetzt); var v = 0.0; if smc_lies("PSTR", &v), v > 0 { w.systemWatt = v }
         if smc_lies("FNum", &v) { for i in 0..<min(4, Int(v)) { var d = 0.0; if smc_lies("F\(i)Ac", &d) { w.luefter.append(d) } } }
         if energie { let e = energie_lies(); if e.ok { w.pGHz = e.pMHz / 1000; w.eGHz = e.eMHz / 1000; w.gpuWatt = e.gpuWatt; w.gpuMHz = e.gpuMHz; w.gpuMax = e.gpuMax } }
         var dr: Int32 = 0; ram_lies(&w.ramBelegt, &w.ramGesamt, &w.ausgelagert, &dr); w.druck = Int(dr)

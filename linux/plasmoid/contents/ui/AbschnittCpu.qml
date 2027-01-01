@@ -41,12 +41,11 @@ ColumnLayout {
                     readonly property real wert: Math.min(100, ab.daten.zahl(kern.value))
                     width: (balken.width - (ab.daten.threads - 1) * balken.spacing) / ab.daten.threads
                     height: balken.height; radius: Math.min(3 * ab.u, width / 2); color: Qt.rgba(1, 1, 1, 0.08)
-                    Sensors.Sensor { id: kern; sensorId: "cpu/cpu" + saeule.index + "/usage" }
+                    Sensors.Sensor { id: kern; sensorId: "cpu/cpu" + saeule.index + "/usage"; updateRateLimit: 2000 }
                     Rectangle {
                         anchors.bottom: parent.bottom; width: parent.width; radius: parent.radius
                         height: Math.max(3 * ab.u, parent.height * saeule.wert / 100)
                         color: saeule.wert >= 90 ? "#ff5252" : saeule.wert >= 60 ? "#ffb300" : ab.farbe
-                        Behavior on height { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
                     }
                 }
             }

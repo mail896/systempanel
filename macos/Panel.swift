@@ -44,7 +44,7 @@ final class Modell: ObservableObject {
         l.append("Doppelklick öffnet: " + (name == "Platz:Akku" ? "Batterieeinstellungen" : name.hasPrefix("Platz:") ? "\(titel) im Finder" : Oeffnen.ziel(ber, w))); return (titel, l) }
     // Warum steht hier ein Strich?
     func fehlt(_ z: String) -> String? {
-        switch z { case "cpu/Temperatur" where w.cpuTemp == nil, "gpu/Temperatur" where w.gpuTemp == nil: return "Den Temperatursensor dieses Macs kennt das Panel noch nicht."
+        switch z { case "gpu/Temperatur" where w.gpuTemp == nil: return "Die Grafik schläft gerade, oder das Panel kennt ihren Fühler noch nicht."; case "cpu/Temperatur" where w.cpuTemp == nil: return "Den Temperatursensor dieses Macs kennt das Panel noch nicht."
         case "cpu/Lüfter" where w.luefter.isEmpty: return "Dieser Mac hat keinen Lüfter."; case "cpu/Verbrauch gesamt" where w.systemWatt == nil: return "Dieser Mac meldet seinen Verbrauch nicht."
         case "board/Interne SSD" where w.volumes.first?.ssd?.temp == nil: return "Die SSD meldet keine Temperatur."; case "board/SSD beschrieben" where w.volumes.first?.ssd?.geschrieben == nil: return "Die SSD meldet nicht, wie viel geschrieben wurde."
         case "netz/IP-Adresse" where w.ip == "–", "netz/Verbindung" where w.geraet.isEmpty, "netz/Router" where w.geraet.isEmpty, "netz/DNS-Server" where w.dns == "–": return "Es besteht keine Netzwerkverbindung."

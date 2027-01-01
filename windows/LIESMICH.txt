@@ -18,6 +18,8 @@ EINRICHTEN MIT DER ZIP-DATEI
 TEMPERATUREN UND LÜFTER (über HWiNFO64, kostenlos von hwinfo.com)
 Ohne HWiNFO fehlen Prozessor-, Board- und Hot-Spot-Temperatur, Vcore,
 BIOS-Batterie und die Lüfter von Prozessor und Gehäuse. Alles andere geht so.
+Am einfachsten: Optionen, "Sensoren". Dort lässt sich HWiNFO über winget
+installieren und mit einem Klick passend einstellen. Oder von Hand:
 1. HWiNFO64 starten, "Sensors only" (nur Sensoren).
 2. Im Sensorfenster unten auf das Zahnrad, dann Reiter "HWiNFO Gadget".
 3. "Enable reporting to Gadget" einschalten.
@@ -86,4 +88,6 @@ GUT ZU WISSEN
   verschickt es nichts.
 - Achtung bei Screenshots: Die öffentliche IP steht im Bild. Unter Optionen,
   "Inhalt" lässt sie sich ausblenden, dann wird sie auch nicht abgefragt.
-- Werte der Grafikkarte gibt es nur bei NVIDIA.
+- Werte der Grafikkarte gibt es bei NVIDIA und AMD, direkt vom Treiber.
+- Läuft etwas nicht: Optionen, "Hilfe", "Fehlerbericht erstellen". Die ZIP liegt
+  dann auf dem Desktop, Namen und IP-Adressen sind unkenntlich.

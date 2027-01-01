@@ -8,7 +8,7 @@ try{$sid=(New-Object Security.Principal.NTAccount $Konto).Translate([Security.Pr
 if(-not (Test-Path "$n\csc.exe")){Ende 'Der .NET-Compiler von Windows fehlt.'}
 Write-Host "  Systempanel wird fuer $Konto eingerichtet ..."
 Get-Process Systempanel -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1; New-Item -ItemType Directory -Force $z | Out-Null
-$a=& "$n\csc.exe" /nologo /nowarn:618 /codepage:65001 /optimize+ /platform:x64 /target:winexe "/win32icon:$PSScriptRoot\Systempanel.ico" "/resource:$PSScriptRoot\laberpapa.png,laberpapa.png" "/out:$exe" "/lib:$n\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Web.Extensions.dll "/resource:$PSScriptRoot\fern.html,fern.html" "$PSScriptRoot\Systempanel.cs" "$PSScriptRoot\Optionen.cs" "$PSScriptRoot\Fern.cs"
+$a=& "$n\csc.exe" /nologo /nowarn:618 /codepage:65001 /optimize+ /platform:x64 /target:winexe "/win32icon:$PSScriptRoot\Systempanel.ico" "/resource:$PSScriptRoot\laberpapa.png,laberpapa.png" "/out:$exe" "/lib:$n\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:Microsoft.CSharp.dll "/resource:$PSScriptRoot\fern.html,fern.html" "$PSScriptRoot\Systempanel.cs" "$PSScriptRoot\Optionen.cs" "$PSScriptRoot\Fern.cs" "$PSScriptRoot\Hilfen.cs"
 if($LASTEXITCODE){$a; Ende 'Das Programm konnte nicht uebersetzt werden.'}
 try{
   $tr=New-ScheduledTaskTrigger -AtLogOn -User $Konto; $tr.Delay='PT10S'

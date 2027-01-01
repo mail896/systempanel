@@ -4,3 +4,4 @@ build/
 protokoll*.txt
 Systempanel-Diagnose.txt
 *-Setup.exe
+*.deb

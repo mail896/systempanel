@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Systempanel
+GenericName=System panel
+GenericName[de]=Systemwerte auf dem Desktop
+Comment=Puts the system panel on the Plasma desktop
+Comment[de]=Legt das Panel auf den Plasma-Desktop
+Exec=systempanel
+Icon=systempanel
+Categories=System;Monitor;
+OnlyShowIn=KDE;

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Legt das Systempanel auf den Desktop, falls es dort noch nicht liegt.
+ID=de.laberpapa.rechner; EIGEN="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/plasmoids/$ID"
+sag() { if command -v notify-send >/dev/null; then notify-send -i systempanel Systempanel "$1"; else echo "$1"; fi; }
+if [ "${XDG_CURRENT_DESKTOP#*KDE}" = "${XDG_CURRENT_DESKTOP:-}" ]; then sag "Das Systempanel braucht den Desktop KDE Plasma 6."; exit 1; fi
+skript() { busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1" 2>&1; }
+# Eine frühere Installation im eigenen Benutzerordner hätte Vorrang vor dem Paket
+if [ -d "$EIGEN" ] && [ -d "/usr/share/plasma/plasmoids/$ID" ]; then
+  kpackagetool6 -t Plasma/Applet -r "$ID" >/dev/null 2>&1 && { systemctl --user restart plasma-plasmashell; sleep 4; }
+fi
+A=$(skript '
+  let da = 0; for (const d of desktops()) da += d.widgets("'$ID'").length
+  if (!da) { const d = desktops().find(x => x.screen === 0) || desktops()[0], g = screenGeometry(d.screen), h = Math.min(1384, g.height - 110), b = Math.round(h * 400 / 1384) + 16; d.addWidget("'$ID'", g.width - b - 16, 16, b, h); print("neu") } else print("da")')
+case $A in
+  *neu*) sag "Das Panel liegt jetzt oben rechts auf dem Desktop. Einstellungen: Rechtsklick darauf." ;;
+  *da*) sag "Das Panel liegt schon auf dem Desktop. Einstellungen: Rechtsklick darauf." ;;
+  *) sag "Das hat nicht geklappt. Von Hand: Rechtsklick auf den Desktop, „Miniprogramme hinzufügen“, „Rechner im Blick“."; echo "$A" >&2; exit 1 ;;
+esac

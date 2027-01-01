@@ -5,12 +5,13 @@ import UniformTypeIdentifiers
 
 // ---------- Einstellungen: liegen in den Benutzervorgaben, jede Aenderung wirkt sofort ----------
 final class Einst: ObservableObject {
-    static let e = Einst(); static let d = UserDefaults.standard; var geaendert: (() -> Void)?; var logo: NSImage? = nil
+    static let e = Einst(), d: UserDefaults = { let u = UserDefaults.standard; u.register(defaults: vorgaben); return u }()   // Vorgaben gelten ab dem ersten Zugriff
+    static var beispiel = false; var geaendert: (() -> Void)?; var logo: NSImage? = nil
     static let vorgaben: [String: Any] = ["deckkraft": 90, "groesse": 0, "spalten": 0, "vorn": false, "melden": true, "kopf.name": false, "kopf.text": "", "kopf.hoehe": 56, "voll.gross": false, "voll.wach": true, "voll.wandern": true, "voll.start": false, "voll.schirm": 0, "fern.frei": false, "fern.zeigen": false, "warn.ssd": 75, "warn.voll": 95, "warn.akku": 5]
     static let grund = ["cpu": "#29B6F6", "gpu": "#8FD11F", "netz": "#26C6A6", "board": "#FFCA4F"], bereiche = ["cpu", "gpu", "netz", "board"]
     static let namen = ["cpu": "Prozessor", "gpu": "Grafik", "netz": "Netzwerk", "board": "Laufwerke und System"]
     static let logoOrt = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Systempanel/logo.png")
-    init() { Self.d.register(defaults: Self.vorgaben); logo = NSImage(contentsOf: Self.logoOrt) }
+    init() { logo = NSImage(contentsOf: Self.logoOrt) }
     static func zahl(_ k: String) -> Int { d.integer(forKey: k) }; static func an(_ k: String) -> Bool { d.bool(forKey: k) }
     func setze(_ k: String, _ v: Any?) { objectWillChange.send(); if let v { Self.d.set(v, forKey: k) } else { Self.d.removeObject(forKey: k) }; DispatchQueue.main.async { self.geaendert?() } }
     var aus: Set<String> { Set(Self.d.stringArray(forKey: "aus") ?? []) }
@@ -20,7 +21,7 @@ final class Einst: ObservableObject {
     func farbe(_ b: String) -> Color { Self.ausHex(hex(b)) }
     static func ausHex(_ s: String) -> Color { Color(UInt32(s.dropFirst(), radix: 16) ?? 0xFFFFFF) }
     static func zuHex(_ c: Color) -> String { let n = NSColor(c).usingColorSpace(.sRGB) ?? .white; func z(_ x: CGFloat) -> Int { Int((max(0, min(1, x)) * 255).rounded()) }; return String(format: "#%02X%02X%02X", z(n.redComponent), z(n.greenComponent), z(n.blueComponent)) }
-    var name: String { guard Self.an("kopf.name") else { return "" }; let t = Self.d.string(forKey: "kopf.text") ?? ""; return t.isEmpty ? Host.current().localizedName ?? "Mac" : t }
+    var name: String { guard !Self.beispiel, Self.an("kopf.name") else { return "" }; let t = Self.d.string(forKey: "kopf.text") ?? ""; return t.isEmpty ? Host.current().localizedName ?? "Mac" : t }
     var logoMax: Int { Self.an("kopf.name") ? 88 : 56 }   // hoeher wuerde das Logo Werte verdecken
     var logoMass: CGSize { guard let g = logo?.size, g.height > 0, g.width > 0 else { return .zero }; let v = g.width / g.height, h = min(CGFloat(min(logoMax, max(20, Self.zahl("kopf.hoehe")))), 160 / v); return .init(width: h * v, height: h) }
     // Eigene, verkleinerte Kopie, damit das Logo auch ohne die urspruengliche Datei bleibt

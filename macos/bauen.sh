@@ -22,7 +22,7 @@ cat > $B/Contents/Info.plist <<P
 <key>CFBundleExecutable</key><string>Systempanel</string>
 <key>CFBundleIconFile</key><string>Systempanel</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>2.0</string>
+<key>CFBundleShortVersionString</key><string>2.0.3</string>
 <key>CFBundleVersion</key><string>6</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>

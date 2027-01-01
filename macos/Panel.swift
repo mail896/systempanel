@@ -196,7 +196,7 @@ struct Symbol: View { var body: some View { ZStack { RoundedRectangle(cornerRadi
 @main struct Start { @MainActor static func main() {
     let a = CommandLine.arguments; func png(_ v: some View, _ s: CGFloat, _ z: String) { let r = ImageRenderer(content: v); r.scale = s; if let c = r.cgImage { try? NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: z)) } }
     if a.count >= 3, a[1] == "--symbol" { png(Symbol(), 1, a[2]); return }
-    if a.count >= 3, a[1] == "--bild" { _ = NSApplication.shared; let m = Modell(), bsp = a.contains("--beispiel")   // --beispiel: Beispieladressen (RFC 5737) statt der eigenen
+    if a.count >= 3, a[1] == "--bild" { _ = NSApplication.shared; let m = Modell(), bsp = a.contains("--beispiel"); if bsp { Einst.beispiel = true; Einst.e.logo = nil }   // --beispiel: Beispieladressen (RFC 5737) statt der eigenen
         for i in 0..<(bsp ? 61 : 5) { if i > 0 { Thread.sleep(forTimeInterval: bsp ? 2 : 1.5) }; var w = m.s.hole(), l = m.s.langsam; if bsp { w.ip = "192.0.2.10"; w.dns = "192.0.2.1"; l.oeffentlich = "203.0.113.45"; for k in w.volumes.indices.dropFirst() { w.volumes[k].name = k == 1 ? "Daten" : "Archiv \(k - 1)" } }; m.neu(w, l) }
         png(PanelAnsicht(m: m, u: 1, aufbau: PanelAnsicht.verteilt(a.dropFirst(3).compactMap { Int($0) }.first ?? 1), deck: 0.9), 2, a[2]); return }
     if a.count == 2, a[1] == "--autostart" { App().autostart(); return }

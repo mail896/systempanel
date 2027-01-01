@@ -78,7 +78,7 @@ final class VollFenster: NSWindow { var taste: ((UInt16) -> Void)?, weg: (() -> 
     func ende() { uhr?.invalidate(); if wach != 0 { IOPMAssertionRelease(wach); wach = 0 }; f.orderOut(nil); f.close(); zu?() } }
 
 // ---------- Optionsfenster ----------
-final class OptFenster: NSWindow { override func cancelOperation(_ sender: Any?) { close() } }
+final class OptFenster: NSWindow { override func sendEvent(_ e: NSEvent) { if e.type == .keyDown, e.keyCode == 53 { close() } else { super.sendEvent(e) } } }
 struct Karte<I: View>: View { var titel = "", f = Color.white; @ViewBuilder let inhalt: I; var body: some View { VStack(alignment: .leading, spacing: 9) { if !titel.isEmpty { Text(titel).font(.system(size: 15, weight: .semibold)).foregroundStyle(f) }; inhalt }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(.white.opacity(0.045), in: .rect(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.08))) } }
 struct Zeile: View { let t: String, an: Binding<Bool>; var f = textF, fett = false; var body: some View { HStack { Text(t).font(.system(size: fett ? 15 : 13, weight: fett ? .semibold : .regular)).foregroundStyle(f); Spacer(); Toggle("", isOn: an).toggleStyle(.switch).labelsHidden().controlSize(.small) } } }
 struct Schieber: View { let t: String, k: String, von: Double, bis: Double, schritt: Double, e: String; @ObservedObject var x = Einst.e; var body: some View { VStack(spacing: 2) { HStack { Text(t); Spacer(); Text("\(min(Int(bis), Einst.zahl(k)))" + e).fontWeight(.semibold).foregroundStyle(.white) }; Slider(value: x.regler(k, schritt), in: von...bis).labelsHidden() } } }

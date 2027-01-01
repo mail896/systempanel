@@ -26,7 +26,9 @@ Right-click the panel and choose **Optionen**. Hide sections, single values and 
 | :---: | :---: |
 | <img src="images/vollbild.png" width="420" alt="Full screen with all sections side by side"> | <img src="images/vollbild-gross.png" width="420" alt="Full screen with six very large values"> |
 
-The space bar switches the view, Esc or a double-click leaves it. You choose the large values in the options. The display stays on, and the picture moves slightly to avoid burn-in.
+The space bar switches the view, Esc or a double-click leaves it. You choose the large values in the options. The display stays on, and the picture moves slightly to avoid burn-in. Since 2.1 the time is shown next to the computer name, and a faint history line sits behind the large values.
+
+**As a screen saver** (since 2.1): if you like, the full screen view appears after a while without input. Mouse or keyboard ends it, and it does not start during videos. It does not lock the computer. On Linux it needs Wayland.
 
 ### Remote display: the gaming PC on the notebook next to it
 
@@ -84,7 +86,7 @@ Fields without a reading show a dash.
 **Debian and relatives with Plasma 6** (tested on Debian 13): get the DEB package from the [downloads](https://github.com/mail896/systempanel/releases/latest), install it and click **Systempanel** in the start menu. That puts the panel on the desktop.
 
 ```sh
-sudo apt install ./systempanel_2.0.4_all.deb
+sudo apt install ./systempanel_2.1.0_all.deb
 ```
 
 **Other systems, or without the package:**
@@ -170,6 +172,7 @@ There is no telemetry. The panel makes only these connections:
 
 - a ping to your router and to `9.9.9.9` (Quad9) every 15 seconds, for the latency fields
 - macOS and Windows only: a request to Cloudflare (`https://1.1.1.1/cdn-cgi/trace`) at most every 10 minutes or after a network change, for the public IP. Hiding that tile stops the request
+- only if you turn it on: one request a day to GitHub to check for a new version
 - only with [remote display](#remote-display) turned on: connections in your own network
 
 **Mind your screenshots:** on macOS and Windows the panel shows your public IP. `Systempanel --bild file.png --beispiel` renders an image with example addresses; it takes two minutes.

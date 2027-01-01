@@ -26,7 +26,9 @@ Rechtsklick auf das Panel, dann **Optionen**. Bereiche, einzelne Werte und Laufw
 | :---: | :---: |
 | <img src="images/vollbild.png" width="420" alt="Vollbild mit allen Bereichen nebeneinander"> | <img src="images/vollbild-gross.png" width="420" alt="Vollbild mit sechs sehr großen Werten"> |
 
-Die Leertaste wechselt die Ansicht, Esc oder Doppelklick beendet. Welche großen Werte erscheinen, legst du in den Optionen fest. Der Bildschirm bleibt an, und das Bild wandert leicht, damit nichts einbrennt.
+Die Leertaste wechselt die Ansicht, Esc oder Doppelklick beendet. Welche großen Werte erscheinen, legst du in den Optionen fest. Der Bildschirm bleibt an, und das Bild wandert leicht, damit nichts einbrennt. Seit 2.1 stehen die Uhrzeit neben dem Rechnernamen und der Verlauf zart hinter den großen Werten.
+
+**Als Bildschirmschoner** (seit 2.1): Auf Wunsch erscheint das Vollbild, wenn eine Weile niemand etwas eingibt. Maus oder Taste beendet es, bei Videos startet es nicht. Den Rechner sperrt es nicht. Unter Linux nur mit Wayland.
 
 ### Fernanzeige: der Spiele-PC auf dem Notebook daneben
 
@@ -84,7 +86,7 @@ Felder ohne Messwert zeigen einen Strich.
 **Debian und Verwandte mit Plasma 6** (getestet unter Debian 13): das DEB-Paket aus den [Downloads](https://github.com/mail896/systempanel/releases/latest) laden und installieren, danach im Startmenü **Systempanel** anklicken. Das legt das Panel auf den Desktop.
 
 ```sh
-sudo apt install ./systempanel_2.0.4_all.deb
+sudo apt install ./systempanel_2.1.0_all.deb
 ```
 
 **Andere Systeme oder ohne Paket:**
@@ -170,6 +172,7 @@ Es gibt keine Telemetrie. Das Panel nimmt nur diese Verbindungen auf:
 
 - alle 15 Sekunden ein Ping an den Router und an `9.9.9.9` (Quad9), für die Antwortzeiten
 - nur macOS und Windows: höchstens alle 10 Minuten oder nach einem Netzwechsel eine Abfrage bei Cloudflare (`https://1.1.1.1/cdn-cgi/trace`), für die öffentliche IP. Blendest du die Kachel aus, entfällt auch die Abfrage
+- nur wenn du es einschaltest: einmal am Tag eine Anfrage bei GitHub, ob es eine neue Version gibt
 - nur mit eingeschalteter [Fernanzeige](#fernanzeige): Verbindungen im eigenen Netz
 
 **Achtung bei Bildschirmfotos:** Unter macOS und Windows steht die öffentliche IP im Panel. Für Bilder mit Beispieladressen gibt es dort `Systempanel --bild datei.png --beispiel`, das dauert zwei Minuten.

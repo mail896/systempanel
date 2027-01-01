@@ -67,3 +67,26 @@ static class Bericht {
     using (var a = System.IO.Compression.ZipFile.Open(ziel, System.IO.Compression.ZipArchiveMode.Create)) { Action<string, string> rein = (n, t) => { using (var q = new StreamWriter(a.CreateEntry(n).Open(), new UTF8Encoding(true))) q.Write(Sauber(t)); }; rein("bericht.txt", z.ToString()); foreach (string n in new[] { "protokoll.txt", "protokoll-vorher.txt" }) { string f = System.IO.Path.Combine(Einst.Ordner, n); if (File.Exists(f)) rein(n, File.ReadAllText(f)); } }
     Log.Zeile("Fehlerbericht erstellt"); return ziel; }
 }
+
+// Zeigt das Vollbild, wenn eine Weile niemand etwas eingibt; jede Eingabe beendet es
+static class Schoner {
+  [StructLayout(LayoutKind.Sequential)] struct Eingabe { public uint Groesse, Zeit; }
+  [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Eingabe e); [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int s); [DllImport("powrprof.dll")] static extern int CallNtPowerInformation(int art, IntPtr ein, int einL, out uint aus, int ausL);
+  public static bool Aktiv, Gesperrt; static uint fertigBei;   // fertigBei: letzte Eingabe, nach der das Vollbild schon einmal abgelaufen ist
+  public static uint Letzte { get { var e = new Eingabe(); e.Groesse = 8; GetLastInputInfo(ref e); return e.Zeit; } }
+  public static int Minuten { get { return Einst.I("schoner.nach", 5, 1, 120); } } public static int Ende { get { return Einst.I("schoner.ende", 0, 0, 240); } }
+  // Spiel, Praesentation oder ein Programm, das den Bildschirm wachhaelt (Video)
+  static bool Beschaeftigt() { int s; if (SHQueryUserNotificationState(out s) == 0 && s >= 2 && s <= 4) return true; uint f; return CallNtPowerInformation(16, IntPtr.Zero, 0, out f, 4) == 0 && (f & 2) != 0; }
+  public static bool Jetzt() { if (Gesperrt || !Einst.B("schoner.an", false)) return false; uint l = Letzte; return l != fertigBei && unchecked((uint)Environment.TickCount - l) >= Minuten * 60000u && !Beschaeftigt(); }
+  public static void Abgelaufen() { fertigBei = Letzte; }
+}
+
+// Fragt auf Wunsch bei GitHub nach der neuesten Version; installiert wird nichts
+static class Neuigkeit {
+  public const string Seite = "https://github.com/mail896/systempanel/releases/latest"; const string Frage = "https://api.github.com/repos/mail896/systempanel/releases/latest"; public static volatile string Neu = "", Stand = ""; static volatile bool laeuft; static DateTime zuletzt = DateTime.MinValue;
+  static Version Ich { get { var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version; return new Version(v.Major, v.Minor, v.Build); } }
+  public static bool Faellig { get { return Einst.B("neu.pruefen", false) && (DateTime.UtcNow - zuletzt).TotalHours >= 24; } }
+  public static void Pruefe(Action fertig) { if (laeuft) return; laeuft = true; zuletzt = DateTime.UtcNow; Stand = "Wird geprüft"; ThreadPool.QueueUserWorkItem(x => { try { System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12; var q = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(Frage); q.Timeout = q.ReadWriteTimeout = 8000; q.UserAgent = "Systempanel"; q.Accept = "application/vnd.github+json"; string t; using (var a = q.GetResponse()) using (var r = new StreamReader(a.GetResponseStream())) { var b = new char[200000]; t = new string(b, 0, r.ReadBlock(b, 0, b.Length)); }
+      var m = Regex.Match(t, "\"tag_name\"\\s*:\\s*\"v(\\d{1,4}\\.\\d{1,4}(?:\\.\\d{1,4})?)\""); if (!m.Success) throw new InvalidDataException("keine Version in der Antwort"); string n = m.Groups[1].Value; var v = new Version(n.Split('.').Length == 2 ? n + ".0" : n); Neu = v > Ich ? n : ""; Stand = Neu != "" ? "Version " + n + " ist da" : "Du hast die neueste Version"; }
+    catch (Exception y) { Log.Fehler("Versionspruefung", y); Stand = "GitHub ist gerade nicht erreichbar"; zuletzt = DateTime.UtcNow.AddHours(-23); } finally { laeuft = false; fertig(); } }); }
+}

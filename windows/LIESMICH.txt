@@ -39,7 +39,8 @@ BEDIENUNG
 - Optionen: was gezeigt wird, Farben, Größe, Name und Logo, Vollbild, ab wann
   gewarnt wird, Fernanzeige.
 - Vollbild: Esc oder Doppelklick beendet, die Leertaste wechselt zwischen allem
-  und wenigen großen Werten.
+  und wenigen großen Werten. Auf Wunsch erscheint es als Bildschirmschoner, wenn
+  eine Weile niemand etwas eingibt (Optionen, "Vollbild"). Es sperrt den PC nicht.
 - "Übertakten" (Optionen, Inhalt): RAM-Takt, Spannungen, was gerade bremst, und
   jeder Wert, der in HWiNFO Gadget angehakt ist. Ab Werk ausgeblendet.
 
@@ -84,8 +85,9 @@ GUT ZU WISSEN
 - Das Panel läuft mit Administratorrechten, sonst gibt Windows die
   SSD-Temperaturen nicht heraus.
 - Alle 15 Sekunden geht ein Ping an den Router und an 9.9.9.9. Höchstens alle
-  10 Minuten fragt es bei Cloudflare (1.1.1.1) die öffentliche IP ab. Sonst
-  verschickt es nichts.
+  10 Minuten fragt es bei Cloudflare (1.1.1.1) die öffentliche IP ab. Nur wenn
+  du es unter Optionen, "Hilfe" einschaltest, sieht es einmal am Tag auf GitHub
+  nach einer neuen Version. Sonst verschickt es nichts.
 - Achtung bei Screenshots: Die öffentliche IP steht im Bild. Unter Optionen,
   "Inhalt" lässt sie sich ausblenden, dann wird sie auch nicht abgefragt.
 - Werte der Grafikkarte gibt es bei NVIDIA und AMD, direkt vom Treiber.

@@ -8,14 +8,23 @@ import "../code/teile.js" as Teile
 Window {
     id: voll
     property var cpu; property var gpu; property var netz; property var board; property var bedienung; property var einst
-    readonly property bool gross: einst.k.vollGross
-    readonly property real kopfH: einst.name ? 34 : 0
+    property bool schoner: false   // als Bildschirmschoner gestartet: jede Eingabe beendet ihn
+    signal abgelaufen()
+    readonly property bool gross: schoner ? einst.k.schonerGross : einst.k.vollGross
+    property string zeit: ""
+    readonly property real kopfH: einst.name || zeit ? 34 : 0
+    function stelle() { zeit = einst.k.vollUhr ? Qt.formatTime(new Date(), "HH:mm") : "" }
+    Component.onCompleted: stelle()
+    Timer { interval: 1000; running: voll.visible; repeat: true; onTriggered: voll.stelle() }
+    Timer { interval: voll.einst.k.schonerEnde * 60000; running: voll.schoner && voll.einst.k.schonerEnde > 0; onTriggered: { voll.abgelaufen(); voll.close() } }
     signal zu()
     title: "Systempanel Vollbild"; color: "#090d13"; flags: Qt.Window | Qt.FramelessWindowHint
     onClosing: zu()
     function wechseln() { einst.k.vollGross = !gross }
-    // Der Bildschirm bleibt an, solange das Vollbild offen ist
-    P5.DataSource { engine: "executable"; connectedSources: voll.visible && voll.einst.k.vollWach ? ["kde-inhibit --power --screenSaver sh -c 'while [ \"$(ps -o comm= -p " + "$PPID" + ")\" = kde-inhibit ]; do sleep 5; done'"] : [] }
+    // Der Bildschirm bleibt an, solange das Vollbild offen ist: je eine Minute, damit nach dem Schließen nichts übrig bleibt
+    property int wachNr: 1
+    Timer { interval: 55000; running: voll.visible && voll.einst.k.vollWach; repeat: true; onTriggered: voll.wachNr++ }
+    P5.DataSource { engine: "executable"; connectedSources: voll.visible && voll.einst.k.vollWach ? ["kde-inhibit --power --screenSaver sleep 65 # " + voll.wachNr] : []; onNewData: q => disconnectSource(q) }
 
     Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#121923" } GradientStop { position: 1; color: "#05080c" } } }
     Item {
@@ -23,7 +32,7 @@ Window {
         property int minute: 0
         focus: true
         anchors.fill: parent
-        Keys.onPressed: e => { if (e.key === Qt.Key_Escape || e.key === Qt.Key_F11) voll.close(); else if (e.key === Qt.Key_Space) voll.wechseln() }
+        Keys.onPressed: e => { if (voll.schoner) voll.close(); else if (e.key === Qt.Key_Escape || e.key === Qt.Key_F11) voll.close(); else if (e.key === Qt.Key_Space) voll.wechseln() }
         Timer { interval: 60000; running: voll.visible && voll.einst.k.vollWandern; repeat: true; onTriggered: blatt.minute = (blatt.minute + 1) % 8 }
         transform: Translate { x: voll.einst.k.vollWandern ? [0, 6, 8, 6, 0, -6, -8, -6][blatt.minute] : 0; y: voll.einst.k.vollWandern ? [-6, -4, 0, 4, 6, 4, 0, -4][blatt.minute] : 0 }   // gegen Einbrennen
 
@@ -35,7 +44,7 @@ Window {
             readonly property real u: v.u
             readonly property real spalteH: Math.max(...v.plan.map(s => s.reduce((a, b) => a + voll.einst.hoehe(b) + 23, 10 * (s.length - 1)))) * u
             width: (v.plan.length * 390 - 10) * u; height: spalteH + voll.kopfH * u; anchors.centerIn: parent
-            Kopfname { x: 5 * alles.u; u: alles.u; einst: voll.einst; breite: parent.width - (20 + voll.einst.logoB) * alles.u }
+            Kopfname { x: 5 * alles.u; u: alles.u; einst: voll.einst; zeit: voll.zeit; breite: parent.width - (20 + voll.einst.logoB) * alles.u }
             Row {
                 y: voll.kopfH * alles.u; spacing: 10 * alles.u
                 Repeater {
@@ -77,7 +86,7 @@ Window {
             readonly property var m: { const n = Math.max(1, liste.length); let best = 0, k = 1; for (let i = 1; i <= n; i++) { const u = Math.min(voll.width * 0.97 / (i * 312 - 12), voll.height * 0.96 / (Math.ceil(n / i) * 202 - 12 + voll.kopfH)); if (u > best + 0.001) { best = u; k = i } } return { u: best, k: k } }
             readonly property real u: m.u
             width: (m.k * 312 - 12) * u; height: (Math.ceil(liste.length / m.k) * 202 - 12 + voll.kopfH) * u; anchors.centerIn: parent
-            Kopfname { x: 5 * gr.u; u: gr.u; einst: voll.einst; breite: parent.width - (20 + voll.einst.logoB) * gr.u }
+            Kopfname { x: 5 * gr.u; u: gr.u; einst: voll.einst; zeit: voll.zeit; breite: parent.width - (20 + voll.einst.logoB) * gr.u }
             Grid {
                 y: voll.kopfH * gr.u; columns: gr.m.k; spacing: 12 * gr.u
                 Repeater {
@@ -87,6 +96,7 @@ Window {
                         required property int index
                         readonly property var w: gr.liste[index] || ({})
                         width: 300 * gr.u; height: 190 * gr.u; radius: 16 * gr.u; u: gr.u; farbe: Teile.farbe(w.f); warnt: !!w.rot
+                        Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: 118 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : [] }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Teile.text(k.w.titel); color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 39 * gr.u; text: Teile.text(k.w.art); color: "#d5dce4"; font.pixelSize: 19 * gr.u }
                         Text { textFormat: Text.PlainText; id: zahl; x: 20 * gr.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 2 * gr.u; width: Math.min(implicitWidth, 264 * gr.u - einheit.width - 9 * gr.u); text: Teile.text(k.w.w); color: Teile.farbe(k.w.fw); font.pixelSize: 88 * gr.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20 }
@@ -99,14 +109,18 @@ Window {
     }
     Rectangle {
         id: hilfe
+        visible: !voll.schoner
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 24
         width: text.width + 36; height: text.height + 20; radius: 10; color: "#f01a212c"
         Text { textFormat: Text.PlainText; id: text; anchors.centerIn: parent; text: "Esc beendet das Vollbild   ·   Leertaste wechselt die Ansicht"; color: "#d5dce4"; font.pixelSize: 20 }
         Timer { interval: 5000; running: voll.visible; onTriggered: hilfe.visible = false }
     }
     MouseArea {
-        anchors.fill: parent; hoverEnabled: true; cursorShape: ruhe.running ? Qt.ArrowCursor : Qt.BlankCursor
-        onPositionChanged: ruhe.restart()
+        anchors.fill: parent; hoverEnabled: true; cursorShape: !voll.schoner && ruhe.running ? Qt.ArrowCursor : Qt.BlankCursor
+        property point erst: Qt.point(-1, -1)
+        onPositionChanged: m => { if (voll.schoner) { if (erst.x < 0) erst = Qt.point(m.x, m.y); else if (Math.abs(m.x - erst.x) + Math.abs(m.y - erst.y) > 4) voll.close() } else ruhe.restart() }
+        onPressed: if (voll.schoner) voll.close()
+        onWheel: w => { if (voll.schoner) voll.close(); else w.accepted = false }
         onDoubleClicked: voll.close()
         Timer { id: ruhe; interval: 3000; running: true }
     }

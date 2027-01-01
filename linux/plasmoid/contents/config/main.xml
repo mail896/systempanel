@@ -38,5 +38,12 @@
     <entry name="fernZeigen" type="Bool"><default>false</default></entry>
     <entry name="fernAdresse" type="String"><default></default></entry>
     <entry name="fernFremdcode" type="String"><default></default></entry>
+    <entry name="vollUhr" type="Bool"><default>true</default></entry>
+    <entry name="schonerAn" type="Bool"><default>false</default></entry>
+    <entry name="schonerNach" type="Int"><default>5</default></entry>
+    <entry name="schonerEnde" type="Int"><default>0</default></entry>
+    <entry name="schonerGross" type="Bool"><default>true</default></entry>
+    <entry name="neuPruefen" type="Bool"><default>false</default></entry>
+    <entry name="neuGemeldet" type="String"><default></default></entry>
   </group>
 </kcfg>

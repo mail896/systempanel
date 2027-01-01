@@ -11,6 +11,7 @@ KCM.SimpleKCM {
     property int cfg_grafikkarteDefault: 0
     property alias cfg_adresseVerbergen: verbergen.checked
     property bool cfg_adresseVerbergenDefault: false
+    property alias cfg_neuPruefen: neu.checked
     footer: Fuss {}
     Kirigami.FormLayout {
         RowLayout {
@@ -21,5 +22,7 @@ KCM.SimpleKCM {
         QQC2.Label { text: "0 % = durchsichtig, 100 % = deckend. Schrift und Anzeigen bleiben immer voll sichtbar."; opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
         QQC2.SpinBox { id: karte; Kirigami.FormData.label: "Grafikkarte Nummer:"; from: 0; to: 7 }
         QQC2.CheckBox { id: verbergen; Kirigami.FormData.label: "Netzwerk:"; text: "IP-Adresse verbergen" }
+        QQC2.CheckBox { id: neu; Kirigami.FormData.label: "Neue Versionen:"; text: "Einmal am Tag auf GitHub nachsehen" }
+        QQC2.Label { text: "Gibt es eine neue Version, steht sie im Rechtsklick-Menü. Übertragen werden keine Angaben über diesen Rechner, installiert wird nichts von allein."; opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
     }
 }

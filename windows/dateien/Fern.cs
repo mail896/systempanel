@@ -51,6 +51,7 @@ static class FernBau {
   public static double D(object o, string k) { var d = o as Dictionary<string, object>; object v; return d != null && d.TryGetValue(k, out v) ? Zahl(v) : 0; }
   static double Zahl(object v) { if (v == null) return double.NaN; double x; return double.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out x) && !double.IsInfinity(x) ? x : double.NaN; }
   public static IEnumerable<object> L(object o, string k) { var d = o as Dictionary<string, object>; object v; var l = d != null && d.TryGetValue(k, out v) ? v as IEnumerable : null; return l == null || l is string ? new object[0] : l.Cast<object>().Take(300); }
+  public static List<double> Zahlen(object o, string k) { return L(o, k).Select(Zahl).Take(60).ToList(); }
   public static string Hex(object o, string k, string sonst = "#FFFFFF") { string s = S(o, k); return System.Text.RegularExpressions.Regex.IsMatch(s, "^#[0-9A-Fa-f]{6}$") ? s : sonst; }
   static Viewbox Klein(TextBlock t, HorizontalAlignment h) { t.TextTrimming = TextTrimming.None; return new Viewbox { Child = t, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = h }; }
   public static StackPanel Bereich(object b, double rand) {

@@ -12,6 +12,11 @@ KCM.SimpleKCM {
     property int cfg_vollSchirm
     property alias cfg_vollWach: wach.checked
     property alias cfg_vollWandern: wandern.checked
+    property alias cfg_vollUhr: uhr.checked
+    property alias cfg_schonerAn: an.checked
+    property alias cfg_schonerNach: nach.value
+    property alias cfg_schonerEnde: ende.value
+    property alias cfg_schonerGross: sgross.checked
     readonly property var werte: cfg_vollWerte && cfg_vollWerte.length ? Array.from(cfg_vollWerte) : Teile.vorgabe
     footer: Fuss {}
     Kirigami.FormLayout {
@@ -25,5 +30,12 @@ KCM.SimpleKCM {
         QQC2.ComboBox { visible: Qt.application.screens.length > 1; Kirigami.FormData.label: "Bildschirm:"; model: ["Wo das Panel liegt"].concat(Array.from(Qt.application.screens).map(s => s.name)); currentIndex: Math.min(seite.cfg_vollSchirm, count - 1); onActivated: i => seite.cfg_vollSchirm = i }
         QQC2.CheckBox { id: wach; Kirigami.FormData.label: "Verhalten:"; text: "Bildschirm eingeschaltet lassen" }
         QQC2.CheckBox { id: wandern; text: "Bild gegen Einbrennen leicht verschieben" }
+        QQC2.CheckBox { id: uhr; text: "Uhrzeit neben dem Namen zeigen" }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Als Bildschirmschoner" }
+        QQC2.CheckBox { id: an; text: "Vollbild zeigen, wenn niemand etwas eingibt" }
+        QQC2.SpinBox { id: nach; enabled: an.checked; Kirigami.FormData.label: "Nach Minuten:"; from: 1; to: 60 }
+        QQC2.SpinBox { id: ende; enabled: an.checked; Kirigami.FormData.label: "Wieder beenden nach Minuten (0 = nie):"; from: 0; to: 240; stepSize: 5 }
+        QQC2.CheckBox { id: sgross; enabled: an.checked; text: "Nur die wichtigsten Werte zeigen" }
+        QQC2.Label { text: "Maus oder Taste beendet es. Bei Videos startet es nicht. Es sperrt den Rechner nicht: Sperre und Abschalten des Bildschirms stellst du weiter in den Systemeinstellungen ein, die Wartezeit hier sollte kürzer sein. Nur unter Wayland."; opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 24 }
     }
 }

@@ -1,0 +1,62 @@
+# Änderungen
+
+Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
+
+## [2.1.0](https://github.com/mail896/systempanel/releases/tag/v2.1.0) – 01.01.2027
+
+**Neu**
+- Vollbild als Bildschirmschoner: erscheint auf Wunsch, wenn eine Weile niemand etwas eingibt. Ab Werk aus, unter Linux nur mit Wayland.
+- Uhrzeit im Vollbild neben dem Rechnernamen.
+- Verlauf der letzten zwei Minuten hinter den großen Werten, auch in der Fernanzeige und im Browser.
+- Prüfung auf neue Versionen, einmal am Tag. Ab Werk aus, installiert wird nichts von allein.
+
+**Behoben**
+- Linux: Nach dem Schließen des Vollbilds konnte der Bildschirm weiter wach gehalten werden.
+
+*Full screen view as a screen saver, clock and two-minute history in full screen, optional check for new versions. Linux: closing full screen no longer keeps the display awake.*
+
+## [2.0.4](https://github.com/mail896/systempanel/releases/tag/v2.0.4) – 01.01.2027
+
+Nur Linux und macOS, die Windows-Dateien sind dieselben wie in 2.0.3.
+
+**Behoben**
+- Linux: Weiche Bewegungen ließen Plasma ununterbrochen neu zeichnen. Auf einem Notebook mit Intel-Grafik sank die Grafiklast von rund 90 % auf 5 %.
+- macOS: Die Grafiktemperatur verschwindet nicht mehr, wenn der Mac die Grafik im Leerlauf abschaltet.
+- macOS und Linux: Hinweise legen sich nicht mehr über das Rechtsklick-Menü.
+
+*Linux: much lower GPU load. macOS: GPU temperature stays visible while the GPU sleeps. Hover hints no longer cover the right-click menu.*
+
+## [2.0.3](https://github.com/mail896/systempanel/releases/tag/v2.0.3) – 01.01.2027
+
+Die erste veröffentlichte Fassung von 2.0.
+
+**Neu**
+- Optionen: Bereiche, Werte und Laufwerke ausblenden, Farben je Bereich, Größe, Rechnername, eigenes Logo und Warngrenzen.
+- Vollbild mit allen Bereichen oder wenigen, sehr großen Werten.
+- Fernanzeige: das Panel eines anderen Rechners ansehen, quer über alle Systeme oder im Browser. Nur lesend, mit Code, ab Werk aus.
+- Übertakten (Windows, Linux): Speichertakt, Spannungen, Powerlimit, was gerade bremst, und eigene Sensoren.
+- Windows: Setup in einer Datei, Werte von AMD-Grafikkarten, Hilfe beim Einrichten von HWiNFO, Fehlerbericht ohne Namen und IP-Adressen.
+- Linux: DEB-Paket, Akku-Bereich, Intel-Grafik und farbige Bereiche.
+
+*Options, full screen, read-only remote display, overclocking section, Windows setup program, AMD graphics on Windows, DEB package, battery and Intel graphics on Linux.*
+
+## [1.3.0](https://github.com/mail896/systempanel/releases/tag/v1.3.0) – 29.12.2026
+
+**Neu**
+- Doppelklick öffnet das passende Programm oder das angeklickte Laufwerk.
+- Draufzeigen zeigt kleinsten und größten Wert, die drei größten Verbraucher und was bei einem Strich fehlt.
+- Warnungen bei Hitze, stehendem Lüfter unter Last und fast vollen Laufwerken.
+- Längerer Verlauf: Ein Klick auf die Kurve wechselt zwischen 2 Minuten, 1 Stunde und 24 Stunden.
+- Adresse kopieren per Rechtsklick.
+- macOS: Panel mit der Maus ziehen und auf den nächsten Bildschirm setzen.
+
+**Behoben**
+- Linux: Ab drei Laufwerken wird unten nichts mehr abgeschnitten.
+
+*Double-click opens the matching program, hover hints, warnings, longer history, copy the IP address.*
+
+## [1.2.0](https://github.com/mail896/systempanel/releases/tag/v1.2.0) – 29.12.2026
+
+Erste öffentliche Fassung für Linux (KDE Plasma 6), macOS (Apple-Chip) und Windows 10/11.
+
+*First public release.*

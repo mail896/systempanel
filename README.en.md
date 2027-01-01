@@ -1,6 +1,6 @@
 # Systempanel
 
-[Deutsche Version](README.md) · [Downloads](https://github.com/mail896/systempanel/releases/latest)
+[Deutsche Version](README.md) · [Downloads](https://github.com/mail896/systempanel/releases/latest) · [Changelog](CHANGELOG.md)
 
 **CPU, GPU, network and drives at a glance, right on your desktop.** One look for Linux (KDE Plasma 6), macOS and Windows. Each version is native and relies on what the system already provides: no Electron, no kernel driver of its own, no account. New in 2.0: options for everything, full screen, remote display and a setup program. The user interface is in German.
 

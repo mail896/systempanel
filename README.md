@@ -1,6 +1,6 @@
 # Systempanel
 
-[English version](README.en.md) · [Downloads](https://github.com/mail896/systempanel/releases/latest)
+[English version](README.en.md) · [Downloads](https://github.com/mail896/systempanel/releases/latest) · [Änderungen](CHANGELOG.md)
 
 **Prozessor, Grafikkarte, Netzwerk und Laufwerke auf einen Blick, direkt auf dem Desktop.** Ein Panel im gleichen Aussehen für Linux (KDE Plasma 6), macOS und Windows. Jede Fassung ist nativ geschrieben und nutzt, was das System mitbringt: kein Electron, kein eigener Kernel-Treiber, kein Konto. Neu in 2.0: Optionen für alles, Vollbild, Fernanzeige und ein Setup. Die Oberfläche ist deutsch.
 

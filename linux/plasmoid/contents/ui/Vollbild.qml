@@ -35,7 +35,7 @@ Window {
             readonly property real u: v.u
             readonly property real spalteH: Math.max(...v.plan.map(s => s.reduce((a, b) => a + voll.einst.hoehe(b) + 23, 10 * (s.length - 1)))) * u
             width: (v.plan.length * 390 - 10) * u; height: spalteH + voll.kopfH * u; anchors.centerIn: parent
-            Text { textFormat: Text.PlainText; visible: !!voll.einst.name; text: voll.einst.name; color: "white"; x: 5 * alles.u; font.pixelSize: 20 * alles.u; font.weight: Font.DemiBold }
+            Kopfname { x: 5 * alles.u; u: alles.u; einst: voll.einst; breite: parent.width - (20 + voll.einst.logoB) * alles.u }
             Row {
                 y: voll.kopfH * alles.u; spacing: 10 * alles.u
                 Repeater {
@@ -77,7 +77,7 @@ Window {
             readonly property var m: { const n = Math.max(1, liste.length); let best = 0, k = 1; for (let i = 1; i <= n; i++) { const u = Math.min(voll.width * 0.97 / (i * 312 - 12), voll.height * 0.96 / (Math.ceil(n / i) * 202 - 12 + voll.kopfH)); if (u > best + 0.001) { best = u; k = i } } return { u: best, k: k } }
             readonly property real u: m.u
             width: (m.k * 312 - 12) * u; height: (Math.ceil(liste.length / m.k) * 202 - 12 + voll.kopfH) * u; anchors.centerIn: parent
-            Text { textFormat: Text.PlainText; visible: !!voll.einst.name; text: voll.einst.name; color: "white"; x: 5 * gr.u; font.pixelSize: 20 * gr.u; font.weight: Font.DemiBold }
+            Kopfname { x: 5 * gr.u; u: gr.u; einst: voll.einst; breite: parent.width - (20 + voll.einst.logoB) * gr.u }
             Grid {
                 y: voll.kopfH * gr.u; columns: gr.m.k; spacing: 12 * gr.u
                 Repeater {

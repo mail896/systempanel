@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 using System.Runtime.InteropServices; using System.Threading; using System.Windows; using System.Windows.Controls; using System.Windows.Input; using System.Windows.Interop; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Shapes;
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 [assembly: System.Reflection.AssemblyTitle("Systempanel")]
-[assembly: System.Reflection.AssemblyVersion("2.0.1.0")]
+[assembly: System.Reflection.AssemblyVersion("2.0.2.0")]
 
 class Laufwerk { public string Pfad = "", Name; public double Frei, Gesamt; public Ssd Ssd; }
 class Eigen { public string Id, Titel, Sensor, Wert; }   // ein in HWiNFO Gadget freigegebener Wert
@@ -343,7 +343,7 @@ class Panel : Window {
     FernStand = "Verbindung wird aufgebaut"; HinweisWeg(); foreach (var x in flaechen) { eigenes[x.Key] = x.Value.Child; x.Value.Child = null; } Empfang e = null; e = empfang = new Empfang(Einst.S("fern.adresse"), Einst.S("fern.fremdcode"), (j, f) => Dispatcher.BeginInvoke(new Action(() => { if (empfang != e || e == null) return; if (j != null) Fern = j; bool anders = FernStand != f; FernStand = f; haupt.Opacity = f == "" ? 1 : .45; FernZeigen(); if (anders && opt != null) opt.FernNeu(); })));
   }
   void FernZeigen() {
-    if (empfang == null) return; kopfName.Text = (Fern == null ? "" : FernBau.S(Fern, "rechner")) + (FernStand == "" ? "" : (Fern == null ? "" : "  ·  ") + FernStand); kopf.Visibility = Visibility.Visible; var da = FernBau.L(Fern, "bereiche").ToDictionaryErst(x => FernBau.S(x, "id")); bool erster = true;
+    if (empfang == null) return; string fn = (Fern == null ? "" : FernBau.S(Fern, "rechner")) + (FernStand == "" ? "" : (Fern == null ? "" : "  ·  ") + FernStand); kopfName.Inlines.Clear(); kopfName.Inlines.Add(new System.Windows.Documents.Run("Remote") { Foreground = F.Rot, FontWeight = FontWeights.Bold }); kopfName.Inlines.Add("   " + fn); kopf.Visibility = Visibility.Visible; var da = FernBau.L(Fern, "bereiche").ToDictionaryErst(x => FernBau.S(x, "id")); bool erster = true;
     foreach (string b in flaechen.Keys) { object o; var fl = flaechen[b]; if (!da.TryGetValue(b, out o)) { fl.Visibility = Visibility.Collapsed; fl.Child = null; continue; } double br = logo != null && (voll == null ? erster : fl == unterLogoFeld) ? kopfLogo.Width + 6 : 0; erster = false; fl.Visibility = Visibility.Visible; fl.Child = FernBau.Bereich(o, br); farbenFern(fl, FernBau.Hex(o, "farbe"), FernBau.S(o, "warn") == "True"); }
     if (voll != null) voll.FernNeu(); else { Stapeln(); Nachmessen(); } }
   static void farbenFern(Border fl, string f, bool rot) { if (rot) f = "#FF5252"; fl.Background = new LinearGradientBrush(F.B(f, rot ? .30 : .13).Color, F.B(f, rot ? .14 : .045).Color, 90); fl.BorderBrush = F.B(f, rot ? .75 : .22); }

@@ -33,7 +33,7 @@ Item {
         component Grund: Feld { property Item ziel; visible: ziel.visible; u: karte.u; farbe: ziel.farbe; warnt: !!ziel.warnung; x: spalte.x + ziel.x - 10 * karte.u; y: spalte.y + ziel.y - 8 * karte.u; width: ziel.width + 20 * karte.u; height: ziel.height + 15 * karte.u }
         Grund { ziel: aCpu } Grund { ziel: aGpu } Grund { ziel: aNetz } Grund { ziel: aBoard } Grund { ziel: aOc } Grund { ziel: aAkku }
         Repeater { id: fernGrund; model: karte.einst.fernAn ? karte.da.length : 0; Grund { required property int index; ziel: fernSpalte.itemAt(index) || aBoard; visible: !!fernSpalte.itemAt(index) } }
-        Text { textFormat: Text.PlainText; visible: !!karte.einst.name; x: 15 * karte.u; y: 10 * karte.u; width: parent.width - (30 + karte.einst.logoB) * karte.u; text: karte.einst.name; color: "white"; font.pixelSize: 20 * karte.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 7 }
+        Kopfname { x: 15 * karte.u; y: 10 * karte.u; u: karte.u; einst: karte.einst; breite: parent.width - (30 + karte.einst.logoB) * karte.u }
         ColumnLayout {
             id: spalte
             anchors.fill: parent; anchors.margins: 18 * karte.u; anchors.topMargin: (18 + karte.kopfH) * karte.u

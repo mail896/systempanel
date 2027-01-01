@@ -45,6 +45,8 @@ Item {
         case "cpu/Verbrauch": return [z(cpu.watt), 0]
         case "cpu/Takt": return [cpu.takt, 1]
         case "cpu/CPU-Lüfter": return [z(cpu.luefterCpu), 0]
+        case "cpu/Gehäuselüfter": return [z(cpu.luefterGehaeuse), 0]
+        case "gpu/Lüfter": return [z(gpu.luefter), 0]
         case "gpu/Leistung": return [gpu.leistung, 0]
         case "gpu/Grafikspeicher": return [gpu.vramGenutzt, 1]
         case "gpu/Takt": return [gpu.takt, 0]

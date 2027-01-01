@@ -9,8 +9,8 @@ const weitere = { oc: [], akku: [], cpu: [["Last je Kern", 28]], gpu: [["Grafiks
 const palette = ["#29b6f6", "#5c8dff", "#ab7df6", "#f06bc0", "#ff6b6b", "#ff8a50", "#ffca4f", "#8fd11f", "#26c6a6", "#4dd0e1", "#b0bec5", "#ffffff"]
 const schemata = [["Standard", "#29b6f6", "#8fd11f", "#ab7df6", "#26c6a6", "#ffca4f", "#8fd11f"], ["Kühl", "#29b6f6", "#5c8dff", "#f06bc0", "#4dd0e1", "#ab7df6", "#26c6a6"], ["Warm", "#ff8a50", "#ffca4f", "#ab7df6", "#f06bc0", "#ff6b6b", "#ffca4f"], ["Einfarbig blau"].concat(Array(6).fill("#29b6f6")), ["Neutral"].concat(Array(6).fill("#b0bec5"))]
 // Große Einzelwerte im Vollbild: Kennung, Einheit, Vorgabe
-const werte = [["cpu/Temperatur", "°C", true], ["cpu/Auslastung", "%", true], ["cpu/Arbeitsspeicher", "%", true], ["cpu/Verbrauch", "W", false], ["cpu/Takt", "GHz", false], ["cpu/CPU-Lüfter", "U/min", false],
-    ["gpu/Temperatur", "°C", true], ["gpu/Auslastung", "%", true], ["gpu/Leistung", "W", true], ["gpu/Grafikspeicher", "GB", false], ["gpu/Takt", "MHz", false],
+const werte = [["cpu/Temperatur", "°C", true], ["cpu/Auslastung", "%", true], ["cpu/Arbeitsspeicher", "%", true], ["cpu/Verbrauch", "W", false], ["cpu/Takt", "GHz", false], ["cpu/CPU-Lüfter", "U/min", false], ["cpu/Gehäuselüfter", "U/min", false],
+    ["gpu/Temperatur", "°C", true], ["gpu/Auslastung", "%", true], ["gpu/Leistung", "W", true], ["gpu/Grafikspeicher", "GB", false], ["gpu/Takt", "MHz", false], ["gpu/Lüfter", "%", false],
     ["netz/Herunterladen", "Mbit/s", false], ["netz/Hochladen", "Mbit/s", false], ["netz/Antwortzeit", "ms", false], ["board/Spannungswandler", "°C", false], ["board/SSD", "°C", false], ["akku/Ladung", "%", false], ["akku/Leistung", "W", false]]
 const vorgabe = werte.filter(w => w[2]).map(w => w[0])
 const ohneKurve = ["board", "oc", "akku"]

@@ -2,6 +2,16 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
+## 2.1.1 – noch nicht veröffentlicht
+
+**Neu**
+- Windows und Linux: Gehäuselüfter und Lüfter der Grafikkarte als große Werte im Vollbild.
+
+**Behoben**
+- Steht ein Lüfter, zeigen auch die großen Werte „steht“ statt 0.
+
+*Case and GPU fans as large values on Windows and Linux. A resting fan is shown as "steht" (stopped) instead of 0.*
+
 ## [2.1.0](https://github.com/mail896/systempanel/releases/tag/v2.1.0) – 01.01.2027
 
 **Neu**

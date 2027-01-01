@@ -86,7 +86,7 @@ Felder ohne Messwert zeigen einen Strich.
 **Debian und Verwandte mit Plasma 6** (getestet unter Debian 13): das DEB-Paket aus den [Downloads](https://github.com/mail896/systempanel/releases/latest) laden und installieren, danach im Startmenü **Systempanel** anklicken. Das legt das Panel auf den Desktop.
 
 ```sh
-sudo apt install ./systempanel_2.1.0_all.deb
+sudo apt install ./systempanel_2.1.1_all.deb
 ```
 
 **Andere Systeme oder ohne Paket:**

@@ -3,7 +3,7 @@
 using System; using System.Diagnostics; using System.IO; using System.Linq; using System.Reflection; using System.Runtime.InteropServices; using System.Security.Principal; using System.Threading;
 using System.Windows; using System.Windows.Controls; using System.Windows.Documents; using System.Windows.Media; using System.Windows.Media.Imaging; using Microsoft.Win32;
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-[assembly: AssemblyTitle("Systempanel Setup")] [assembly: AssemblyProduct("Systempanel")] [assembly: AssemblyCompany("Marc Schulz (aka LaberPapa)")] [assembly: AssemblyCopyright("Marc Schulz (aka LaberPapa) 2027, MIT")] [assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyTitle("Systempanel Setup")] [assembly: AssemblyProduct("Systempanel")] [assembly: AssemblyCompany("Marc Schulz (aka LaberPapa)")] [assembly: AssemblyCopyright("Marc Schulz (aka LaberPapa) 2027, MIT")] [assembly: AssemblyVersion("2.1.1.0")]
 
 static class Arbeit {
   const string Name = "Systempanel", Deinst = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Systempanel", Seite = "https://github.com/mail896/systempanel";

@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 using System.Runtime.InteropServices; using System.Threading; using System.Windows; using System.Windows.Controls; using System.Windows.Input; using System.Windows.Interop; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Shapes;
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 [assembly: System.Reflection.AssemblyTitle("Systempanel")]
-[assembly: System.Reflection.AssemblyVersion("2.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.1.1.0")]
 
 class Laufwerk { public string Pfad = "", Name; public double Frei, Gesamt; public Ssd Ssd; }
 class Eigen { public string Id, Titel, Sensor, Wert; }   // ein in HWiNFO Gadget freigegebener Wert
@@ -336,7 +336,7 @@ class Panel : Window {
       var ids = teile.Where(x => x.Id.StartsWith(b) && k.ContainsKey(x.Id) && Einst.Sicht(x.Id) && !geheim.Contains(x.Id)).Select(x => new[] { x.Id, x.Titel }).ToList(); if (b == "o") ids.AddRange(k.Keys.Where(x => x.StartsWith("oE:")).Select(x => new[] { x, x.Substring(x.LastIndexOf('/') + 1) })); var ka = ids.Select(x => J("t", x[1], "w", k[x[0]].Text, "f", Hex(k[x[0]].Foreground))).ToList(); if (ka.Count > 0) te.Add(J("typ", "kacheln", "d", ka));
       var ku = b == "c" ? cK : b == "g" ? gK : b == "n" ? nK : null; if (ku != null && da("Kurve")) { Func<Reihe, object[]> re = r => r.Werte(0).Select(x => double.IsNaN(x) ? null : (object)Math.Round(x, 1)).ToArray(); var l1 = ku.A.Werte(0).Concat(ku.B.Werte(0)).Where(x => !double.IsNaN(x)).DefaultIfEmpty(0).Max(); double max = b == "n" ? Math.Max(125000, l1) : 100; te.Add(J("typ", "kurve", "a", re(ku.A), "b", re(ku.B), "fa", ku.HexA, "fb", ku.HexB, "na", b == "c" ? "Prozessor" : b == "g" ? "Auslastung" : "", "nb", b == "c" ? "Arbeitsspeicher" : b == "g" ? "Temperatur" : "", "max", max, "text", b == "n" && max > 125000 ? "Spitze " + F.Menge(max) + "/s" : "")); }
       string ti = titelText[b].Text; be.Add(J("id", b, "titel", ti, "unter", unterText[b].Text, "farbe", farben[b], "warn", wache.Fuer(b) != null, "teile", te)); }
-    return J("v", 1, "rechner", Freigabe.Name, "system", "Windows", "bereiche", be, "gross", Messwert.Alle.Where(x => x.An).OrderBy(x => "cgonb".IndexOf(x.Ber[0])).Select(x => { var f = x.Farbe(w); return J("titel", x.Titel, "art", x.Art, "w", x.Wert(w), "e", x.Einheit, "f", Einst.Farbe(x.Ber), "fw", Hex(f), "rot", f == F.Rot, "v", x.Verlauf().Select(y => double.IsNaN(y) ? null : (object)Math.Round(y, 3)).ToArray()); }).ToList()); }
+    return J("v", 1, "rechner", Freigabe.Name, "system", "Windows", "bereiche", be, "gross", Messwert.Alle.Where(x => x.An).OrderBy(x => "cgonb".IndexOf(x.Ber[0])).Select(x => { var f = x.Farbe(w); return J("titel", x.Titel, "art", x.Art, "w", x.Wert(w), "e", x.EinheitZu(x.Wert(w)), "f", Einst.Farbe(x.Ber), "fw", Hex(f), "rot", f == F.Rot, "v", x.Verlauf().Select(y => double.IsNaN(y) ? null : (object)Math.Round(y, 3)).ToArray()); }).ToList()); }
   // ---- Fernanzeige: einen anderen Rechner zeigen; die eigenen Inhalte werden solange beiseitegelegt ----
   Empfang empfang; readonly Dictionary<string, UIElement> eigenes = new Dictionary<string, UIElement>(); string fernZiel = ""; public Dictionary<string, object> Fern; public bool FernAn { get { return empfang != null; } } public string FernStand = "";
   void FernSchalten() {

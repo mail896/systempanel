@@ -46,20 +46,22 @@ class Teil { public string Id, Titel; public FrameworkElement[] Stuecke; }
 class Messwert {
   public string Id, Ber, Titel, Art, Einheit; public Func<Werte, string> Wert; public Func<Werte, Brush> Farbe; public bool Vorgabe;
   static string N(double? v, int n) { return v == null ? "–" : F.Z(v.Value, n); }
+  static string Dreh(double? v) { return v < 1 ? "steht" : N(v, 0); }
+  public string EinheitZu(string wert) { return wert == "steht" ? "" : Einheit; }
   static Brush Stufe(double? v, double o, double r) { return v >= r ? F.Rot : v >= o ? F.Orange : F.Weiss; }
   static Messwert M(string id, string titel, string art, string einheit, bool vorgabe, Func<Werte, string> wert, Func<Werte, Brush> farbe = null) { return new Messwert { Id = id, Ber = id.Substring(0, 1), Titel = titel, Art = art, Einheit = einheit, Vorgabe = vorgabe, Wert = wert, Farbe = farbe ?? (w => F.Weiss) }; }
   static Func<Werte, string> G(Func<Werte, string> f) { return w => w.Gpu ? f(w) : "–"; }
   public static readonly Messwert[] Alle = {
     M("cTemperatur", "Prozessor", "Temperatur", "°C", true, w => N(w.CpuTemp, 0), w => Stufe(w.CpuTemp, 78, 90)), M("cAuslastung", "Prozessor", "Auslastung", "%", true, w => N(w.CpuLast, 0)), M("cRam", "Prozessor", "Arbeitsspeicher", "%", true, w => N(w.RamBelegt / w.RamGesamt * 100, 0)),
     M("gTemperatur", "Grafikkarte", "Temperatur", "°C", true, G(w => N(w.GpuTemp, 0)), w => Stufe(w.GpuTemp, 68, 80)), M("gAuslastung", "Grafikkarte", "Auslastung", "%", true, G(w => N(w.GpuLast, 0))), M("gLeistung", "Grafikkarte", "Leistung", "W", true, G(w => N(w.GpuWatt, 0))),
-    M("cVerbrauch", "Prozessor", "Verbrauch", "W", false, w => N(w.CpuWatt, 0)), M("cTakt", "Prozessor", "Takt", "GHz", false, w => N(w.CpuTakt, 2)), M("cLuefter", "Prozessor", "Lüfter", "U/min", false, w => N(w.LuefterCpu, 0)),
-    M("gHotSpot", "Grafikkarte", "Hot Spot", "°C", false, w => N(w.HotSpot, 0), w => Stufe(w.HotSpot, 90, 100)), M("gSpeicher", "Grafikkarte", "Grafikspeicher", "GB", false, G(w => N(w.VramBelegt, 1))), M("gTakt", "Grafikkarte", "Takt", "MHz", false, G(w => N(w.GpuTakt, 0))),
+    M("cVerbrauch", "Prozessor", "Verbrauch", "W", false, w => N(w.CpuWatt, 0)), M("cTakt", "Prozessor", "Takt", "GHz", false, w => N(w.CpuTakt, 2)), M("cLuefter", "Prozessor", "Lüfter", "U/min", false, w => Dreh(w.LuefterCpu)), M("cGehaeuse", "Gehäuse", "Lüfter", "U/min", false, w => Dreh(w.LuefterGehaeuse)),
+    M("gLuefter", "Grafikkarte", "Lüfter", "U/min", false, w => w.GpuDreh.Count == 0 ? "–" : Dreh(w.GpuDreh.Max())), M("gHotSpot", "Grafikkarte", "Hot Spot", "°C", false, w => N(w.HotSpot, 0), w => Stufe(w.HotSpot, 90, 100)), M("gSpeicher", "Grafikkarte", "Grafikspeicher", "GB", false, G(w => N(w.VramBelegt, 1))), M("gTakt", "Grafikkarte", "Takt", "MHz", false, G(w => N(w.GpuTakt, 0))),
     M("oRam", "Übertakten", "RAM-Temperatur", "°C", false, w => N(w.RamTemp, 0), w => Stufe(w.RamTemp, 70, 85)), M("oVram", "Übertakten", "VRAM-Temperatur", "°C", false, w => N(w.VramTemp, 0), w => Stufe(w.VramTemp, 95, 105)),
     M("nLaden", "Netzwerk", "Herunterladen", "Mbit/s", false, w => N(w.Laden * 8 / 1e6, w.Laden < 1.25e6 ? 1 : 0)), M("nSenden", "Netzwerk", "Hochladen", "Mbit/s", false, w => N(w.Senden * 8 / 1e6, w.Senden < 1.25e6 ? 1 : 0)), M("nInternet", "Netzwerk", "Antwortzeit", "ms", false, w => w.Internet.EndsWith(" ms") ? w.Internet.Replace(" ms", "") : "–"),
     M("bWandler", "Mainboard", "Spannungswandler", "°C", false, w => N(w.Vrm, 0), w => Stufe(w.Vrm, 95, 110)), M("bSsd", "Laufwerke", "Windows-SSD", "°C", false, w => N(w.Ssd, 0), w => Stufe(w.Ssd, 60, 70)) };
   // Verlauf der letzten zwei Minuten, auf 0 bis 1 gebracht: Prozent und Grad mit fester Skala, alles andere bis zum groessten Wert
   static readonly Dictionary<string, List<double>> reihen = new Dictionary<string, List<double>>();
-  public static void Merke(Werte w) { foreach (var m in Alle) { List<double> l; if (!reihen.TryGetValue(m.Id, out l)) reihen[m.Id] = l = new List<double>(); double x; l.Add(double.TryParse(m.Wert(w), NumberStyles.Any, F.De, out x) ? x : double.NaN); if (l.Count > 60) l.RemoveAt(0); } }
+  public static void Merke(Werte w) { foreach (var m in Alle) { List<double> l; if (!reihen.TryGetValue(m.Id, out l)) reihen[m.Id] = l = new List<double>(); double x; string t = m.Wert(w); l.Add(t == "steht" ? 0 : double.TryParse(t, NumberStyles.Any, F.De, out x) ? x : double.NaN); if (l.Count > 60) l.RemoveAt(0); } }
   public List<double> Verlauf() { List<double> l; if (!reihen.TryGetValue(Id, out l)) return new List<double>(); double von = Einheit == "°C" ? 20 : 0, bis = Einheit == "°C" || Einheit == "%" ? 100 : Math.Max(1e-9, l.Where(x => !double.IsNaN(x)).DefaultIfEmpty(0).Max() * 1.15); return l.Select(x => double.IsNaN(x) ? x : Math.Max(0, Math.Min(1, (x - von) / (bis - von)))).ToList(); }
   public bool An { get { return Einst.B("voll.wert." + Id, Vorgabe); } set { Einst.Setze("voll.wert." + Id, value); } }
 }
@@ -123,7 +125,7 @@ class Vollbild : Window {
       var v = F.T("–", 92, F.Weiss, true); var e = F.T(mw.Einheit, 30, F.Einheit); e.VerticalAlignment = VerticalAlignment.Bottom; e.Margin = new Thickness(9, 0, 0, 16); var r = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left }; r.Children.Add(v); r.Children.Add(e);
       var i = new DockPanel(); DockPanel.SetDock(kz, Dock.Top); i.Children.Add(kz); i.Children.Add(new Viewbox { Child = r, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom });
       Andeutung an; var b = Andeutung.Kachel(i, B, H, L, out an); g.Children.Add(b); var linie = an;
-      felder.Add(wt => { v.Text = mw.Wert(wt); var fa = mw.Farbe(wt); v.Foreground = fa; bool rot = fa == F.Rot; string c = rot ? "#FF5252" : f; linie.Setze(mw.Verlauf(), c); b.Background = new LinearGradientBrush(F.B(c, rot ? .34 : .16).Color, F.B(c, rot ? .16 : .05).Color, 90); b.BorderBrush = F.B(c, rot ? .8 : .25); }); }
+      felder.Add(wt => { v.Text = mw.Wert(wt); e.Text = mw.EinheitZu(v.Text); var fa = mw.Farbe(wt); v.Foreground = fa; bool rot = fa == F.Rot; string c = rot ? "#FF5252" : f; linie.Setze(mw.Verlauf(), c); b.Background = new LinearGradientBrush(F.B(c, rot ? .34 : .16).Color, F.B(c, rot ? .16 : .05).Color, 90); b.BorderBrush = F.B(c, rot ? .8 : .25); }); }
     inhalt.Children.Add(g);
   }
   // Nach jeder Messung: Werte eintragen, bei geaenderter Hoehe neu verteilen, Bild gegen Einbrennen leicht verschieben

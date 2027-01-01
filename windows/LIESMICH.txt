@@ -2,7 +2,13 @@
 
 Zeigt Prozessor, Grafikkarte, Netzwerk, Laufwerke und Mainboard auf dem Desktop.
 
-EINRICHTEN
+EINRICHTEN MIT DEM SETUP
+"Systempanel-Setup.exe" starten und "Installieren" anklicken. Meldet Windows
+"Der Computer wurde durch Windows geschützt": "Weitere Informationen", dann
+"Trotzdem ausführen". Das Programm ist nicht signiert, deshalb die Warnung.
+Entfernen geht über "Installierte Apps" oder noch einmal mit dem Setup.
+
+EINRICHTEN MIT DER ZIP-DATEI
 1. ZIP-Datei ganz entpacken (Rechtsklick, "Alle extrahieren").
 2. "INSTALLIEREN" doppelklicken und die Windows-Abfrage mit Ja bestätigen.
    Falls Windows warnt: "Weitere Informationen", dann "Trotzdem ausführen".
@@ -26,8 +32,27 @@ BIOS-Batterie und die Lüfter von Prozessor und Gehäuse. Alles andere geht so.
    seinen Einstellungen den Autostart einschalten.
 
 BEDIENUNG
-- Mit der Maus verschieben. Rechtsklick: Größe, Deckkraft, Vordergrund,
-  Adresse kopieren, Warnungen, Beenden.
+- Mit der Maus verschieben. Rechtsklick: Optionen, Vollbild, Vordergrund,
+  Adresse kopieren, Beenden.
+- Optionen: was gezeigt wird, Farben, Größe, Name und Logo, Vollbild, ab wann
+  gewarnt wird, Fernanzeige.
+- Vollbild: Esc oder Doppelklick beendet, die Leertaste wechselt zwischen allem
+  und wenigen großen Werten.
+- "Übertakten" (Optionen, Inhalt): RAM-Takt, Spannungen, was gerade bremst, und
+  jeder Wert, der in HWiNFO Gadget angehakt ist. Ab Werk ausgeblendet.
+
+FERNANZEIGE
+Zeigt dieses Panel auf einem anderen PC oder im Browser, zum Beispiel auf einem
+Notebook neben dem Spiele-PC.
+1. Auf dem Spiele-PC: Optionen, "Fernanzeige", Freigabe einschalten.
+2. Auf dem anderen PC: dort "Im Netz suchen", Rechner anklicken, Code eintragen.
+   Oder die angezeigte Adresse im Browser öffnen, auch auf Handy und Tablet.
+Andere können nur zusehen. IP-Adressen werden nicht übertragen. Die Verbindung
+ist unverschlüsselt, also nur in vertrauten Netzen einschalten. Ab Werk ist sie
+aus; eingeschaltet wartet das Panel auf Port 47800 (TCP und UDP), die Firewall
+lässt nur das eigene Teilnetz zu.
+
+MIT DER MAUS
 - Doppelklick öffnet das passende Programm: Task-Manager, Grafiktreiber,
   Netzwerkverbindungen, HWiNFO oder das angeklickte Laufwerk.
 - Draufzeigen zeigt den kleinsten und größten Wert. Bei einem Strich steht dort,
@@ -58,5 +83,6 @@ GUT ZU WISSEN
 - Alle 15 Sekunden geht ein Ping an den Router und an 9.9.9.9. Höchstens alle
   10 Minuten fragt es bei Cloudflare (1.1.1.1) die öffentliche IP ab. Sonst
   verschickt es nichts.
-- Achtung bei Screenshots: Die öffentliche IP steht im Bild.
+- Achtung bei Screenshots: Die öffentliche IP steht im Bild. Unter Optionen,
+  "Inhalt" lässt sie sich ausblenden, dann wird sie auch nicht abgefragt.
 - Werte der Grafikkarte gibt es nur bei NVIDIA.

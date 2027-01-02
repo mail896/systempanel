@@ -22,7 +22,7 @@ KCM.SimpleKCM {
             RowLayout {
                 id: zeile
                 required property int index
-                Kirigami.FormData.label: Teile.namen[Teile.bereiche[index]] + ":"
+                Kirigami.FormData.label: Sprache.t(Teile.namen[Teile.bereiche[index]] + ":")
                 spacing: 3
                 Repeater { model: Teile.palette; QQC2.AbstractButton { required property string modelData; implicitWidth: 26; implicitHeight: 26; onClicked: seite[seite.namen[zeile.index]] = modelData
                     contentItem: Item { Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 2; border.color: seite.jetzt[zeile.index] === modelData ? Kirigami.Theme.textColor : "transparent"; Rectangle { anchors.fill: parent; anchors.margins: 4; radius: width / 2; color: modelData; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.2) } } } } }

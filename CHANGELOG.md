@@ -2,7 +2,7 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
-## 2.3.1 – noch nicht veröffentlicht
+## [2.3.1](https://github.com/mail896/systempanel/releases/tag/v2.3.1) – 02.01.2027
 
 **Behoben**
 - Linux: Die Fernanzeige meldete nach dem Neuladen der Oberfläche „Port 47800 ist schon belegt“, obwohl die Freigabe lief.

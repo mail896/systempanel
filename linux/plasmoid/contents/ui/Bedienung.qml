@@ -90,7 +90,7 @@ Item {
         aktiv = an; return neu
     }
     Component { id: vorlage; Notification { componentName: "plasma_workspace"; eventId: "notification"; iconName: "dialog-warning"; autoDelete: true } }
-    function melde(w) { vorlage.createObject(root, { title: Sprache.L(w.kurz), text: Sprache.L(w.text) }).sendEvent() }
+    function melde(w) { vorlage.createObject(root, { title: Sprache.t(w.kurz), text: Sprache.t(w.text) }).sendEvent() }
     Timer { interval: 2000; running: true; repeat: true; onTriggered: { if (root.cpu.ramGenutzt <= 0) return; root.merke(); root.einst.merke(); root.takt++; for (const w of root.pruefe(root.zustaende(), Date.now() / 1000)) if (root.melden) root.melde(w) } }
 
     // ---- Die drei Programme mit der höchsten Last, nur solange der Zeiger darauf steht ----

@@ -55,9 +55,9 @@ ColumnLayout {
             spacing: 8 * ab.u
             Repeater { model: g.d.length; Rectangle { id: k; required property int index; readonly property var w: g.d[index] || ({}); readonly property color f: Teile.farbe(w.f); Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 68 * ab.u; radius: 10 * ab.u; color: Qt.rgba(f.r, f.g, f.b, 0.10)
                 Column { anchors.verticalCenter: parent.verticalCenter; x: 14 * ab.u; width: parent.width - 2 * x; spacing: 1
-                    Text { textFormat: Text.PlainText; text: Sprache.L(Teile.text(k.w.t)); color: k.f; font.pixelSize: 12 * ab.u }
-                    Text { textFormat: Text.PlainText; width: parent.width; text: Sprache.L(Teile.text(k.w.w)); color: "white"; font.pixelSize: 20 * ab.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8 }
-                    Text { textFormat: Text.PlainText; width: parent.width; text: Sprache.L(Teile.text(k.w.u)); color: "#93a0ad"; font.pixelSize: 11 * ab.u; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 6 } } } }
+                    Text { textFormat: Text.PlainText; text: Sprache.t(Teile.text(k.w.t)); color: k.f; font.pixelSize: 12 * ab.u }
+                    Text { textFormat: Text.PlainText; width: parent.width; text: Sprache.t(Teile.text(k.w.w)); color: "white"; font.pixelSize: 20 * ab.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8 }
+                    Text { textFormat: Text.PlainText; width: parent.width; text: Sprache.t(Teile.text(k.w.u)); color: "#93a0ad"; font.pixelSize: 11 * ab.u; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 6 } } } }
         }
     }
     Component { id: cBalken
@@ -66,10 +66,10 @@ ColumnLayout {
             spacing: 9 * ab.u
             Repeater { model: g.d.length; Column { id: k; required property int index; readonly property var w: g.d[index] || ({}); width: g.width; spacing: 5 * ab.u
                 Item { width: parent.width; height: 16 * ab.u
-                    Text { textFormat: Text.PlainText; id: re; anchors.right: parent.right; text: Sprache.L(Teile.text(k.w.r)); color: "white"; font.pixelSize: 13 * ab.u; font.weight: Font.DemiBold }
-                    Text { textFormat: Text.PlainText; width: parent.width - re.width - 8 * ab.u; text: Sprache.L(Teile.text(k.w.t)); color: "#d5dce4"; font.pixelSize: 13 * ab.u; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 6 } }
+                    Text { textFormat: Text.PlainText; id: re; anchors.right: parent.right; text: Sprache.t(Teile.text(k.w.r)); color: "white"; font.pixelSize: 13 * ab.u; font.weight: Font.DemiBold }
+                    Text { textFormat: Text.PlainText; width: parent.width - re.width - 8 * ab.u; text: Sprache.t(Teile.text(k.w.t)); color: "#d5dce4"; font.pixelSize: 13 * ab.u; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 6 } }
                 Rectangle { width: parent.width; height: 8 * ab.u; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.10); Rectangle { height: parent.height; radius: height / 2; width: Math.max(height, parent.width * Math.max(0, Math.min(1, Number(k.w.a) || 0))); color: Teile.farbe(k.w.f) } }
-                Text { textFormat: Text.PlainText; visible: !!k.w.u; text: Sprache.L(Teile.text(k.w.u)); color: "#93a0ad"; font.pixelSize: 11 * ab.u } } }
+                Text { textFormat: Text.PlainText; visible: !!k.w.u; text: Sprache.t(Teile.text(k.w.u)); color: "#93a0ad"; font.pixelSize: 11 * ab.u } } }
         }
     }
     Component { id: cKurve

@@ -14,8 +14,8 @@ KCM.SimpleKCM {
     footer: Fuss {}
     Kirigami.FormLayout {
         Flow {
-            Kirigami.FormData.label: Sprache.L("Farbschema:"); Layout.fillWidth: true; spacing: Kirigami.Units.smallSpacing
-            Repeater { model: Teile.schemata; QQC2.Button { required property var modelData; text: Sprache.L(modelData[0]); checkable: false; highlighted: modelData.slice(1).join() === seite.jetzt.join(); onClicked: seite.namen.forEach((n, i) => seite[n] = modelData[i + 1]) } }
+            Kirigami.FormData.label: Sprache.t("Farbschema:"); Layout.fillWidth: true; spacing: Kirigami.Units.smallSpacing
+            Repeater { model: Teile.schemata; QQC2.Button { required property var modelData; text: Sprache.t(modelData[0]); checkable: false; highlighted: modelData.slice(1).join() === seite.jetzt.join(); onClicked: seite.namen.forEach((n, i) => seite[n] = modelData[i + 1]) } }
         }
         Repeater {
             model: Teile.bereiche.length
@@ -29,6 +29,6 @@ KCM.SimpleKCM {
                 KQC.ColorButton { color: seite.jetzt[zeile.index]; showAlphaChannel: false; dialogTitle: "Eigene Farbe"; onAccepted: c => seite[seite.namen[zeile.index]] = String(c).slice(0, 7) }
             }
         }
-        QQC2.Label { text: Sprache.L("Bei einer Warnung wird ein Bereich immer rot, egal welche Farbe er hat."); opacity: 0.7 }
+        QQC2.Label { text: Sprache.t("Bei einer Warnung wird ein Bereich immer rot, egal welche Farbe er hat."); opacity: 0.7 }
     }
 }

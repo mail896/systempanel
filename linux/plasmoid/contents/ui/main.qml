@@ -52,16 +52,16 @@ PlasmoidItem {
         visible: false
         readonly property string ich: Plasmoid.metaData.version
         property string neu: ""
-        function pruefe() { const x = new XMLHttpRequest(); x.open("GET", "https://api.github.com/repos/mail896/systempanel/releases/latest"); x.onreadystatechange = () => { if (x.readyState !== 4 || x.status !== 200) return; try { const m = /^v(\d{1,4}(?:\.\d{1,4}){1,2})$/.exec(JSON.parse(x.responseText).tag_name); if (!m) return; const a = m[1].split(".").map(Number), b = ich.split(".").map(Number), d = [0, 1, 2].map(i => (a[i] || 0) - (b[i] || 0)).find(v => v) || 0; neu = d > 0 ? m[1] : ""; if (neu && Plasmoid.configuration.neuGemeldet !== neu) { Plasmoid.configuration.neuGemeldet = neu; bedien.melde({ kurz: "Systempanel " + neu + " ist da", text: Sprache.L("Rechtsklick auf das Panel, dann „Neue Version laden“.") }) } } catch (e) { } }; x.send() }
+        function pruefe() { const x = new XMLHttpRequest(); x.open("GET", "https://api.github.com/repos/mail896/systempanel/releases/latest"); x.onreadystatechange = () => { if (x.readyState !== 4 || x.status !== 200) return; try { const m = /^v(\d{1,4}(?:\.\d{1,4}){1,2})$/.exec(JSON.parse(x.responseText).tag_name); if (!m) return; const a = m[1].split(".").map(Number), b = ich.split(".").map(Number), d = [0, 1, 2].map(i => (a[i] || 0) - (b[i] || 0)).find(v => v) || 0; neu = d > 0 ? m[1] : ""; if (neu && Plasmoid.configuration.neuGemeldet !== neu) { Plasmoid.configuration.neuGemeldet = neu; bedien.melde({ kurz: "Systempanel " + neu + " ist da", text: Sprache.t("Rechtsklick auf das Panel, dann „Neue Version laden“.") }) } } catch (e) { } }; x.send() }
         Timer { interval: 86400000; running: Plasmoid.configuration.neuPruefen; repeat: true; triggeredOnStart: true; onTriggered: neuigkeit.pruefe() }
     }
 
     Plasmoid.contextualActions: [
-        PlasmaCore.Action { text: Sprache.L("Neue Version laden (" + neuigkeit.neu + ")"); icon.name: "update-none"; visible: !!neuigkeit.neu; onTriggered: Qt.openUrlExternally("https://github.com/mail896/systempanel/releases/latest") },
-        PlasmaCore.Action { text: Sprache.L("Vollbild"); icon.name: "view-fullscreen"; onTriggered: root.vollbildAn() },
-        PlasmaCore.Action { text: Sprache.L(einstellung.fernAn ? "Wieder diesen Rechner zeigen" : "Anderen Rechner zeigen"); icon.name: "network-connect"; visible: !!Plasmoid.configuration.fernAdresse; onTriggered: Plasmoid.configuration.fernZeigen = !Plasmoid.configuration.fernZeigen },
-        PlasmaCore.Action { text: Sprache.L("IP-Adresse kopieren"); icon.name: "edit-copy"; enabled: netzDaten.geraet !== ""; onTriggered: bedien.kopiere(netzDaten.adresse) },
-        PlasmaCore.Action { text: Sprache.L("Kleinste und größte Werte zurücksetzen"); icon.name: "edit-reset"; onTriggered: bedien.nullen() }
+        PlasmaCore.Action { text: Sprache.t("Neue Version laden (" + neuigkeit.neu + ")"); icon.name: "update-none"; visible: !!neuigkeit.neu; onTriggered: Qt.openUrlExternally("https://github.com/mail896/systempanel/releases/latest") },
+        PlasmaCore.Action { text: Sprache.t("Vollbild"); icon.name: "view-fullscreen"; onTriggered: root.vollbildAn() },
+        PlasmaCore.Action { text: Sprache.t(einstellung.fernAn ? "Wieder diesen Rechner zeigen" : "Anderen Rechner zeigen"); icon.name: "network-connect"; visible: !!Plasmoid.configuration.fernAdresse; onTriggered: Plasmoid.configuration.fernZeigen = !Plasmoid.configuration.fernZeigen },
+        PlasmaCore.Action { text: Sprache.t("IP-Adresse kopieren"); icon.name: "edit-copy"; enabled: netzDaten.geraet !== ""; onTriggered: bedien.kopiere(netzDaten.adresse) },
+        PlasmaCore.Action { text: Sprache.t("Kleinste und größte Werte zurücksetzen"); icon.name: "edit-reset"; onTriggered: bedien.nullen() }
     ]
 
     compactRepresentation: MouseArea {
@@ -70,7 +70,7 @@ PlasmoidItem {
         Text {
             id: kurz
             anchors.centerIn: parent
-            text: Sprache.L("CPU " + Math.round(cpuDaten.temperatur) + "°  GPU " + Math.round(gpuDaten.temperatur) + "°")
+            text: Sprache.t("CPU " + Math.round(cpuDaten.temperatur) + "°  GPU " + Math.round(gpuDaten.temperatur) + "°")
             color: "#76b900"
             font.pixelSize: Math.max(11, Math.min(parent.height * 0.42, 16)); font.bold: true
         }

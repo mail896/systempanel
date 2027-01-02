@@ -15,16 +15,16 @@ KCM.SimpleKCM {
     property alias cfg_neuPruefen: neu.checked
     footer: Fuss {}
     Kirigami.FormLayout {
-        QQC2.ComboBox { Kirigami.FormData.label: Sprache.L("Sprache:"); model: [Sprache.L("Wie das System"), "Deutsch", "English"]; currentIndex: cfg_sprache; onActivated: i => cfg_sprache = i }
+        QQC2.ComboBox { Kirigami.FormData.label: Sprache.t("Sprache:"); model: [Sprache.t("Wie das System"), "Deutsch", "English"]; currentIndex: cfg_sprache; onActivated: i => cfg_sprache = i }
         RowLayout {
-            Kirigami.FormData.label: Sprache.L("Deckkraft des Hintergrunds:")
+            Kirigami.FormData.label: Sprache.t("Deckkraft des Hintergrunds:")
             QQC2.Slider { id: regler; from: 0; to: 100; stepSize: 5; Layout.preferredWidth: Kirigami.Units.gridUnit * 14 }
             QQC2.Label { text: Math.round(regler.value) + " %"; Layout.minimumWidth: Kirigami.Units.gridUnit * 3 }
         }
-        QQC2.Label { text: Sprache.L("0 % = durchsichtig, 100 % = deckend. Schrift und Anzeigen bleiben immer voll sichtbar."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
-        QQC2.SpinBox { id: karte; Kirigami.FormData.label: "Grafikkarte Nummer:"; from: 0; to: 7 }
-        QQC2.CheckBox { id: verbergen; Kirigami.FormData.label: Sprache.L("Netzwerk:"); text: Sprache.L("IP-Adresse verbergen") }
-        QQC2.CheckBox { id: neu; Kirigami.FormData.label: Sprache.L("Neue Versionen:"); text: Sprache.L("Einmal am Tag auf GitHub nachsehen") }
-        QQC2.Label { text: Sprache.L("Gibt es eine neue Version, steht sie im Rechtsklick-Menü. Übertragen werden keine Angaben über diesen Rechner, installiert wird nichts von allein."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
+        QQC2.Label { text: Sprache.t("0 % = durchsichtig, 100 % = deckend. Schrift und Anzeigen bleiben immer voll sichtbar."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
+        QQC2.SpinBox { id: karte; Kirigami.FormData.label: Sprache.t("Grafikkarte Nummer:"); from: 0; to: 7 }
+        QQC2.CheckBox { id: verbergen; Kirigami.FormData.label: Sprache.t("Netzwerk:"); text: Sprache.t("IP-Adresse verbergen") }
+        QQC2.CheckBox { id: neu; Kirigami.FormData.label: Sprache.t("Neue Versionen:"); text: Sprache.t("Einmal am Tag auf GitHub nachsehen") }
+        QQC2.Label { text: Sprache.t("Gibt es eine neue Version, steht sie im Rechtsklick-Menü. Übertragen werden keine Angaben über diesen Rechner, installiert wird nichts von allein."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
     }
 }

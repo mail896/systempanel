@@ -1736,12 +1736,53 @@ const paare = [
 [
 "Das Panel ist nicht gestartet. Vielleicht blockiert es ein Schutzprogramm oder „Smart App Control“.",
 "The panel did not start. A security program or \"Smart App Control\" may be blocking it."
+],
+[
+"Laufwerke und Mainboard:",
+"Drives and mainboard:"
+],
+[
+"Übertakten:",
+"Overclocking:"
+],
+[
+"Akku:",
+"Battery:"
+],
+[
+"am Netzteil",
+"on mains"
+],
+[
+"IP-Adresse verbergen",
+"Hide IP address"
+],
+[
+"IP-Adresse kopieren",
+"Copy IP address"
+],
+[
+"Prozessor:",
+"Processor:"
+],
+[
+"Grafikkarte:",
+"Graphics card:"
+],
+[
+"Netzwerk:",
+"Network:"
+],
+[
+"leer: Name dieses PCs",
+"empty: this PC's name"
 ]
 ]
 const fest = {}, muster = []
 for (const [a, b] of paare) { if (a.includes("{}")) muster.push([a.replace(/\{\}/g, "").length, new RegExp("^" + a.split("{}").map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("([^]+?)") + "$"), b]); else fest[a] = b }
 muster.sort((a, b) => b[0] - a[0])
-function zahlen(s) { return s.replace(/(?<![\d.,])\d{1,3}(?:\.\d{3})*,\d+(?![\d.,])/g, z => z.replace(/[.,]/g, c => c === "." ? "," : ".")).replace(/(?<![\d.,])\d{1,3}\.\d{3}(?= (U|rpm|MHz|GB|MB|W)\b)/g, z => z.replace(".", ",")) }
+// Dezimalkomma und Tausenderpunkt tauschen; Adressen und Versionsnummern bleiben
+function zahlen(s) { return s.replace(/\d[\d.,]*\d/g, z => /^\d{1,3}(\.\d{3})*,\d+$|^\d{1,3}\.\d{3}$/.test(z) ? z.replace(/[.,]/g, c => c === "." ? "," : ".") : z) }
 function text(s, tiefe) { if (fest[s] !== undefined) return fest[s]; if (tiefe > 2 || !/[A-Za-zÄÖÜäöü]/.test(s)) return s
     for (const [, r, ziel] of muster) { const t = r.exec(s); if (!t) continue; let z = ziel; for (let i = 1; i < t.length; i++) { const w = text(t[i], tiefe + 1), n = "{" + (i - 1) + "}"; z = z.includes(n) ? z.split(n).join(w) : z.replace("{}", () => w) } return z }
     return s }

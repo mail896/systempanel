@@ -47,8 +47,8 @@ Item {
     }
     Row {
         spacing: 12 * kurve.u
-        Text { textFormat: Text.PlainText; text: Sprache.L(["Letzte 2 Minuten", "Letzte Stunde", "Letzte 24 Stunden"][kurve.stufe]); color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
-        Repeater { model: kurve.legende; Text { textFormat: Text.PlainText; required property var modelData; required property int index; text: Sprache.L("● " + modelData); color: index ? kurve.farbeB : kurve.farbeA; font.pixelSize: 11 * kurve.u } }
+        Text { textFormat: Text.PlainText; text: Sprache.t(["Letzte 2 Minuten", "Letzte Stunde", "Letzte 24 Stunden"][kurve.stufe]); color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
+        Repeater { model: kurve.legende; Text { textFormat: Text.PlainText; required property var modelData; required property int index; text: Sprache.t("● " + modelData); color: index ? kurve.farbeB : kurve.farbeA; font.pixelSize: 11 * kurve.u } }
     }
-    Text { textFormat: Text.PlainText; anchors.right: parent.right; visible: !!kurve.zusatz || kurve.frei && kurve.spitze > 125000; text: Sprache.L(kurve.zusatz ? kurve.zusatz : kurve.alsText ? "Spitze " + kurve.alsText(kurve.spitze) + "/s" : ""); color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
+    Text { textFormat: Text.PlainText; anchors.right: parent.right; visible: !!kurve.zusatz || kurve.frei && kurve.spitze > 125000; text: Sprache.t(kurve.zusatz ? kurve.zusatz : kurve.alsText ? "Spitze " + kurve.alsText(kurve.spitze) + "/s" : ""); color: "#93a0ad"; font.pixelSize: 11 * kurve.u }
 }

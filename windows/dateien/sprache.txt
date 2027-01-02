@@ -433,3 +433,13 @@ Panel wird gestartet	Starting the panel
 Fertig. Das Panel liegt auf dem Desktop, Rechtsklick darauf öffnet die Optionen.\nProzessor-Temperatur und Gehäuselüfter brauchen HWiNFO. Das Panel hilft dabei: Optionen, „Sensoren“.	Done. The panel is on the desktop, right-click it for the options.\nProcessor temperature and case fans need HWiNFO. The panel helps with that: Options, "Sensors".
 Das hat nicht geklappt: {}\nProtokoll: {}	That did not work: {}\nLog: {}
 Das Panel ist nicht gestartet. Vielleicht blockiert es ein Schutzprogramm oder „Smart App Control“.	The panel did not start. A security program or "Smart App Control" may be blocking it.
+Laufwerke und Mainboard:	Drives and mainboard:
+Übertakten:	Overclocking:
+Akku:	Battery:
+am Netzteil	on mains
+IP-Adresse verbergen	Hide IP address
+IP-Adresse kopieren	Copy IP address
+Prozessor:	Processor:
+Grafikkarte:	Graphics card:
+Netzwerk:	Network:
+leer: Name dieses PCs	empty: this PC's name

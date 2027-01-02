@@ -21,9 +21,9 @@ ColumnLayout {
         spacing: 5 * ab.u
         Item {
             width: parent.width; height: 16 * ab.u
-            Text { text: Sprache.L(titel + (temp ? "  ·  " + temp : "")); width: parent.width * 0.52; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 6; color: "#d5dce4"; font.pixelSize: 13 * ab.u }
+            Text { text: Sprache.t(titel + (temp ? "  ·  " + temp : "")); width: parent.width * 0.52; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 6; color: "#d5dce4"; font.pixelSize: 13 * ab.u }
             Text { anchors.right: parent.right; color: "white"; font.pixelSize: 13 * ab.u; font.weight: Font.DemiBold
-                text: Sprache.L(gesamt > 0 ? ab.daten.gb(frei) + " frei von " + ab.daten.gb(gesamt) : "nicht eingehängt") }
+                text: Sprache.t(gesamt > 0 ? ab.daten.gb(frei) + " frei von " + ab.daten.gb(gesamt) : "nicht eingehängt") }
         }
         Rectangle {
             width: parent.width; height: 8 * ab.u; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.10)

@@ -1804,6 +1804,22 @@ const paare = [
 [
 "Stromversorgung",
 "Power supply"
+],
+[
+"Prozessortakt:",
+"Processor clock:"
+],
+[
+"Durchschnitt aller Kerne",
+"Average of all cores"
+],
+[
+"Schnellster Kern",
+"Fastest core"
+],
+[
+"Im Leerlauf springt der schnellste Kern ständig zwischen Ruhe- und Höchsttakt, der Durchschnitt ist ruhiger.",
+"When idle, the fastest core keeps jumping between lowest and highest clock; the average is calmer."
 ]
 ]
 const fest = {}, muster = []

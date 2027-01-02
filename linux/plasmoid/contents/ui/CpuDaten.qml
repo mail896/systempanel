@@ -23,6 +23,7 @@ Item {
     Instantiator { id: kernSensoren; model: root.kerneLesen ? root.threads : 0; Sensors.Sensor { required property int index; sensorId: "cpu/cpu" + index + "/usage"; updateRateLimit: 2000 } }
     property int kerne: 0
     property real taktMax: 0
+    property bool schnellster: false     // Takt des schnellsten Kerns statt Durchschnitt
     property string watt: "–"
     property string luefterCpu: "–"
     property string luefterGehaeuse: "–"
@@ -38,7 +39,7 @@ Item {
 
     Sensors.Sensor { id: sLast; sensorId: "cpu/all/usage"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sTemp; sensorId: "cpu/all/maximumTemperature"; updateRateLimit: 2000 }
-    Sensors.Sensor { id: sTakt; sensorId: "cpu/all/maximumFrequency"; updateRateLimit: 2000 }
+    Sensors.Sensor { id: sTakt; sensorId: root.schnellster ? "cpu/all/maximumFrequency" : "cpu/all/averageFrequency"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sThreads; sensorId: "cpu/all/coreCount"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sRam; sensorId: "memory/physical/used"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sRamGesamt; sensorId: "memory/physical/total"; updateRateLimit: 2000 }

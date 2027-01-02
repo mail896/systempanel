@@ -7,6 +7,7 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 **Neu**
 - Drei Designs fürs Vollbild: Standard, Hell und „Laberdeck“, ein Raumschiffdesign.
 - „Uptime“ statt „an seit“.
+- Linux: Der Prozessortakt zeigt den Durchschnitt aller Kerne statt des schnellsten, umschaltbar unter „Aussehen“.
 - Oberfläche auf Deutsch oder Englisch, umschaltbar in den Optionen unter „Aussehen“. Ab Werk richtet sie sich nach dem System. Das gilt auch für die Ansicht im Browser, Meldungen und das Windows-Setup.
 
 **Behoben**

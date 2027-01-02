@@ -8,6 +8,7 @@ KCM.SimpleKCM {
     property alias cfg_deckkraft: regler.value
     property int cfg_deckkraftDefault: 90
     property int cfg_sprache
+    property alias cfg_taktArt: takt.currentIndex
     property alias cfg_grafikkarte: karte.value
     property int cfg_grafikkarteDefault: 0
     property alias cfg_adresseVerbergen: verbergen.checked
@@ -22,6 +23,8 @@ KCM.SimpleKCM {
             QQC2.Label { text: Math.round(regler.value) + " %"; Layout.minimumWidth: Kirigami.Units.gridUnit * 3 }
         }
         QQC2.Label { text: Sprache.t("0 % = durchsichtig, 100 % = deckend. Schrift und Anzeigen bleiben immer voll sichtbar."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
+        QQC2.ComboBox { id: takt; Kirigami.FormData.label: Sprache.t("Prozessortakt:"); model: Sprache.liste(["Durchschnitt aller Kerne", "Schnellster Kern"]) }
+        QQC2.Label { text: Sprache.t("Im Leerlauf springt der schnellste Kern ständig zwischen Ruhe- und Höchsttakt, der Durchschnitt ist ruhiger."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
         QQC2.SpinBox { id: karte; Kirigami.FormData.label: Sprache.t("Grafikkarte Nummer:"); from: 0; to: 7 }
         QQC2.CheckBox { id: verbergen; Kirigami.FormData.label: Sprache.t("Netzwerk:"); text: Sprache.t("IP-Adresse verbergen") }
         QQC2.CheckBox { id: neu; Kirigami.FormData.label: Sprache.t("Neue Versionen:"); text: Sprache.t("Einmal am Tag auf GitHub nachsehen") }

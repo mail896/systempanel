@@ -13,7 +13,7 @@ PlasmoidItem {
     toolTipSubText: "CPU " + Math.round(cpuDaten.temperatur) + " °C · GPU " + Math.round(gpuDaten.temperatur) + " °C"
 
     Binding { target: Sprache; property: "wahl"; value: Plasmoid.configuration.sprache }
-    CpuDaten { id: cpuDaten; grenze: Plasmoid.configuration.warnCpu; kerneLesen: Plasmoid.configuration.fernFrei; watt: boardDaten.watt; luefterCpu: boardDaten.luefterCpu; luefterGehaeuse: boardDaten.luefterGehaeuse }
+    CpuDaten { id: cpuDaten; schnellster: Plasmoid.configuration.taktArt === 1; grenze: Plasmoid.configuration.warnCpu; kerneLesen: Plasmoid.configuration.fernFrei; watt: boardDaten.watt; luefterCpu: boardDaten.luefterCpu; luefterGehaeuse: boardDaten.luefterGehaeuse }
     GpuDaten { id: gpuDaten; grenze: Plasmoid.configuration.warnGpu; nummer: Plasmoid.configuration.grafikkarte }
     NetzDaten { id: netzDaten; verbergen: Plasmoid.configuration.adresseVerbergen }
     BoardDaten { id: boardDaten; grenze: Plasmoid.configuration.warnVrm }

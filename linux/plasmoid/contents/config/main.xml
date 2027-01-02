@@ -44,6 +44,7 @@
     <entry name="vollLinien" type="Bool"><default>true</default></entry>
     <entry name="vollDesign" type="Int"><default>0</default></entry>
     <entry name="vollBits" type="Bool"><default>true</default></entry>
+    <entry name="taktArt" type="Int"><default>0</default></entry>
     <entry name="sprache" type="Int"><default>0</default></entry>
     <entry name="vollFolge" type="StringList"><default></default></entry>
     <entry name="vollNameCpu" type="Int"><default>0</default></entry>

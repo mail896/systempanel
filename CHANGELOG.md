@@ -2,7 +2,7 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
-## 2.1.2 – noch nicht veröffentlicht
+## [2.1.2](https://github.com/mail896/systempanel/releases/tag/v2.1.2) – 02.01.2027
 
 **Neu**
 - Ansicht im Browser: nutzt auf iPad und PC den ganzen Bildschirm, große Werte wie auch „Alles“. Auf dem Handy passen die großen Werte auf eine Seite.

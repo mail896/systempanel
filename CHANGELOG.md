@@ -10,7 +10,7 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 
 **Geändert**
 - Windows und Linux: Werte werden ab der eingestellten Warngrenze rot und kurz davor orange. Vorher waren diese Farben fest eingebaut.
-- In den Optionen steht unten jetzt das Symbol des Systempanels statt eines persönlichen Logos. Ein eigenes Logo lässt sich weiterhin einstellen.
+- In den Optionen steht unten ein neues LaberPapa-Logo. Ein eigenes Logo lässt sich weiterhin einstellen.
 
 ## [2.1.2](https://github.com/mail896/systempanel/releases/tag/v2.1.2) – 02.01.2027
 

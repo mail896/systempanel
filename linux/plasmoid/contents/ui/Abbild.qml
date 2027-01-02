@@ -53,7 +53,7 @@ Item {
             else { unter = board.brett; const p = einst.platten.filter(x => x.gesamt > 0).map(x => { const a = 1 - x.frei / x.gesamt; return { t: x.name, r: board.gb(x.frei) + " frei von " + board.gb(x.gesamt), a: a, u: x.temp, f: a >= 0.95 ? "#ff5252" : a >= 0.85 ? "#ffb300" : f } }); if (p.length) t.push({ typ: "balken", d: p }); t.push(...kacheln(b, [["Lesen", board.rate(board.lesen)], ["Schreiben", board.rate(board.schreiben)], ["SSD", board.ssd], ["Spannungswandler", board.wandler > 0 ? board.wandler + " °C" : "–", hex(board.wandlerFarbe)], ["Mainboard", board.board], ["BIOS-Batterie", board.batterie], ["Gehäuselüfter", board.luefterGehaeuse]])) }
             l.push({ id: b, titel: titel, unter: w ? "⚠ " + w.kurz : unter, farbe: f, warn: !!w, teile: t })
         }
-        return { v: 1, rechner: k.rechnername || einst.rechner, system: "Linux", sprache: Sprache.en ? "en" : "de", an: cpu.betrieb > 0 ? Sprache.t(cpu.dauer(cpu.betrieb)) : "", bereiche: Sprache.alles(l), gross: Sprache.alles(einst.fernAn ? einst.grosse.map(x => einst.gross(x)) : einst.grosseFertig) }
+        return { v: 1, rechner: k.rechnername || einst.rechner, system: "Linux", sprache: Sprache.en ? "en" : "de", bits: k.vollBits, an: cpu.betrieb > 0 ? Sprache.t(cpu.dauer(cpu.betrieb)) : "", bereiche: Sprache.alles(l), gross: Sprache.alles(einst.fernAn ? einst.grosse.map(x => einst.gross(x)) : einst.grosseFertig) }
     }
 
     // ---- Freigeben: fern.py hält die Verbindung nach außen, das Panel liefert ihm alle 2 s den Stand ----

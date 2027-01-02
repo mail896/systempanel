@@ -15,6 +15,7 @@ KCM.SimpleKCM {
     property alias cfg_vollUhr: uhr.checked
     property alias cfg_vollLaufzeit: lauf.checked
     property alias cfg_vollDesign: design.currentIndex
+    property alias cfg_vollBits: bits.checked
     property var cfg_vollFolge: []
     property alias cfg_vollNameCpu: nameCpu.currentIndex
     property alias cfg_vollNameGpu: nameGpu.currentIndex
@@ -33,6 +34,8 @@ KCM.SimpleKCM {
     Kirigami.FormLayout {
         QQC2.Label { text: Sprache.t("Starten: Rechtsklick auf das Panel, „Vollbild“. Esc oder Doppelklick beendet, die Leertaste wechselt die Ansicht."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 24 }
         QQC2.ComboBox { id: design; Kirigami.FormData.label: Sprache.t("Design:"); model: Sprache.liste(["Standard", "Laberdeck", "Hell"]) }
+        QQC2.CheckBox { id: bits; visible: design.currentIndex === 1; text: Sprache.t("Laufende Bits zeigen") }
+        QQC2.Label { visible: bits.visible; text: Sprache.t("Die Bits sind echt: Es sind die angezeigten Messwerte als Binärzahlen, in der Reihenfolge der Kacheln. 00110100 heißt zum Beispiel 52. Kommastellen sind gerundet, Werte ab 256 brauchen 16 Stellen. Der helle Wert wechselt alle drei Sekunden."); opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 24 }
         QQC2.RadioButton { Kirigami.FormData.label: Sprache.t("Ansicht:"); text: Sprache.t("Alles"); checked: !gross.checked }
         QQC2.RadioButton { id: gross; text: Sprache.t("Nur die wichtigsten Werte") }
         GridLayout {

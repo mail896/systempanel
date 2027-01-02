@@ -12,12 +12,13 @@ Window {
     signal abgelaufen()
     readonly property bool gross: schoner ? einst.k.schonerGross : einst.k.vollGross
     readonly property int design: einst.k.vollDesign   // 0 Standard, 1 Laberdeck, 2 Hell
+    property bool punkt: true
     property string zeit: ""
     // Laufzeit neben der Uhrzeit; bei der Fernanzeige die des entfernten Rechners
     readonly property string dauer: !einst.k.vollLaufzeit ? "" : einst.fernAn ? (einst.fern && einst.fern.an ? Teile.text(einst.fern.an) : "") : cpu && cpu.betrieb > 0 ? cpu.dauer(cpu.betrieb) : ""
     readonly property string lauf: dauer ? "Uptime " + dauer : ""
     readonly property real kopfH: einst.name || zeit || lauf ? 34 : 0
-    function stelle() { zeit = einst.k.vollUhr ? Qt.formatTime(new Date(), "HH:mm") : "" }
+    function stelle() { punkt = new Date().getSeconds() % 2 === 0; zeit = einst.k.vollUhr ? Qt.formatTime(new Date(), "HH:mm") : "" }
     Component.onCompleted: stelle()
     Timer { interval: 1000; running: voll.visible; repeat: true; onTriggered: voll.stelle() }
     Timer { interval: voll.einst.k.schonerEnde * 60000; running: voll.schoner && voll.einst.k.schonerEnde > 0; onTriggered: { voll.abgelaufen(); voll.close() } }
@@ -44,7 +45,7 @@ Window {
 
         // ---- Laberdeck ----
         Rectangle { anchors.fill: parent; anchors.margins: -10; color: "#05070b"; visible: voll.design === 1 }
-        Loader { anchors.fill: parent; active: voll.design === 1; sourceComponent: Laberdeck { werte: voll.gross ? voll.einst.grosseFertig : voll.einst.alleFertig; name: voll.einst.fernAn ? (voll.einst.fern ? Teile.text(voll.einst.fern.rechner) : "") : voll.einst.name; zeit: voll.zeit; lauf: voll.lauf; fern: voll.einst.fernAn; logo: voll.einst.logoDa ? voll.einst.logo : "" } }
+        Loader { anchors.fill: parent; active: voll.design === 1; sourceComponent: Laberdeck { werte: voll.gross ? voll.einst.grosseFertig : voll.einst.alleFertig; name: voll.einst.fernAn ? (voll.einst.fern ? Teile.text(voll.einst.fern.rechner) : "") : voll.einst.name; zeit: voll.zeit; punkt: voll.punkt; zeigBits: voll.einst.k.vollBits; lauf: voll.lauf; fern: voll.einst.fernAn; logo: voll.einst.logoDa ? voll.einst.logo : "" } }
 
         // ---- Alles ----
         Item {
@@ -56,7 +57,7 @@ Window {
             readonly property real spalteH: Math.max(natur, voll.height * 0.96 / u - voll.kopfH) * u
             readonly property real b: Math.max(380, (voll.width * 0.97 / u + 10) / Math.max(1, v.plan.length) - 10)   // Höhe ausnutzen
             width: (v.plan.length * (b + 10) - 10) * u; height: spalteH + voll.kopfH * u; anchors.centerIn: parent
-            Kopfname { x: 5 * alles.u; u: alles.u; einst: voll.einst; zeit: voll.zeit; lauf: voll.lauf; breite: parent.width - (20 + voll.einst.logoB) * alles.u }
+            Kopfname { x: 5 * alles.u; u: alles.u; einst: voll.einst; zeit: voll.zeit; punkt: voll.punkt; lauf: voll.lauf; breite: parent.width - (20 + voll.einst.logoB) * alles.u }
             Row {
                 y: voll.kopfH * alles.u; spacing: 10 * alles.u
                 Repeater {
@@ -102,7 +103,7 @@ Window {
             readonly property int zeilen: Math.ceil(Math.max(1, liste.length) / m.k)
             readonly property real h: Math.max(190, (voll.height * 0.96 / u - voll.kopfH + 12) / zeilen - 12)   // Kacheln wachsen in die Höhe
             width: ganz * u; height: (zeilen * (h + 12) - 12 + voll.kopfH) * u; anchors.centerIn: parent
-            Kopfname { x: 5 * gr.u; u: gr.u; einst: voll.einst; zeit: voll.zeit; lauf: voll.lauf; breite: parent.width - (20 + voll.einst.logoB) * gr.u }
+            Kopfname { x: 5 * gr.u; u: gr.u; einst: voll.einst; zeit: voll.zeit; punkt: voll.punkt; lauf: voll.lauf; breite: parent.width - (20 + voll.einst.logoB) * gr.u }
             Item {
                 y: voll.kopfH * gr.u
                 Repeater {

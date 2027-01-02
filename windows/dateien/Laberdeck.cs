@@ -7,11 +7,11 @@ class Deckwert { public string Gruppe = "", Art = "", W = "", E = "", F = "#FFFF
 class Laberdeck : Grid {
   const string Nacht = "#05070B", Eis = "#7CC4FF", Sand = "#FFC857", Koralle = "#FF8F7A", Minze = "#5FE0B7", Flieder = "#C3A6FF", Rot = "#FF5252", Orange = "#FFB300"; static readonly Typeface schmal = new Typeface(new FontFamily("Bahnschrift SemiBold Condensed, Bahnschrift Condensed, Bahnschrift, Arial Narrow, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Condensed), fest = new Typeface(new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
   class Blatt : FrameworkElement { public Action<DrawingContext> Male; protected override void OnRender(DrawingContext d) { if (Male != null) Male(d); } }
-  readonly Blatt bild = new Blatt(), laeufer = new Blatt(); readonly DispatcherTimer takt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; readonly double B, H; List<Deckwert> werte = new List<Deckwert>(); string name = "", zeit = "", lauf = ""; bool fern; int schritt; List<string> bits = new List<string>();
+  readonly Blatt bild = new Blatt(), laeufer = new Blatt(); readonly DispatcherTimer takt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; readonly double B, H; readonly bool an = Einst.B("voll.bits", true); List<Deckwert> werte = new List<Deckwert>(); string name = "", zeit = "", lauf = ""; bool fern; int schritt; List<string> bits = new List<string>();
   public Laberdeck(double b, double h, ImageSource logo) {
     B = Width = b; H = Height = h; ClipToBounds = true; bild.Male = Zeichne; laeufer.Male = Baender; Children.Add(bild); Children.Add(laeufer);
     if (logo != null) { var l = new Image { Source = logo, Width = 128, Height = 92, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(48, h - 128, 0, 0) }; RenderOptions.SetBitmapScalingMode(l, BitmapScalingMode.HighQuality); Children.Add(l); }
-    takt.Tick += (s, e) => { schritt++; laeufer.InvalidateVisual(); }; Loaded += (s, e) => takt.Start(); Unloaded += (s, e) => takt.Stop();
+    takt.Tick += (s, e) => { schritt++; if (an || schritt % 2 == 0) laeufer.InvalidateVisual(); }; Loaded += (s, e) => takt.Start(); Unloaded += (s, e) => takt.Stop();
   }
   public void Setze(List<Deckwert> w, string n, string z, string l, bool f) {
     werte = w; name = (n ?? "").ToUpper(); zeit = z ?? ""; lauf = (l ?? "").ToUpper(); fern = f; bits = w.Select(x => { double v; return double.TryParse(x.W, NumberStyles.Any, global::F.De, out v) && v >= 0 ? (int)Math.Min(65535, Math.Round(v)) : -1; }).Where(x => x >= 0).Select(x => { string s = Convert.ToString(x, 2); return s.PadLeft(Math.Max(8, (s.Length + 7) / 8 * 8), '0'); }).ToList(); bild.InvalidateVisual();
@@ -27,7 +27,7 @@ class Laberdeck : Grid {
   List<Deckwert> Gruppen() { return werte.GroupBy(x => x.Gruppe).Select(x => new Deckwert { Gruppe = x.Key, F = x.First().F, Stufe = x.Count() }).ToList(); }
   double Namenfeld { get { return Math.Max(90, Math.Min(520, name == "" ? 0 : Breite(name, 44) + 34)); } }
   void Zeichne(DrawingContext d) {
-    var n = P(Nacht); R(d, 0, 0, B, H, n); var gr = Gruppen(); Bogen(d, true, P(gr.Count > 0 ? gr[0].F : Eis)); Bogen(d, false, P(gr.Count > 0 ? gr[gr.Count - 1].F : Flieder)); T(d, zeit, 66, 188, 146, n, true, 156); T(d, lauf, 27, 188, zeit == "" ? 150 : 192, n, true, 152);
+    var n = P(Nacht); R(d, 0, 0, B, H, n); var gr = Gruppen(); Bogen(d, true, P(gr.Count > 0 ? gr[0].F : Eis)); Bogen(d, false, P(gr.Count > 0 ? gr[gr.Count - 1].F : Flieder)); if (zeit != "") { var zt = zeit.Split(':'); T(d, zt[1], 66, 188, 146, n, true); T(d, zt[0], 66, 188 - Breite(zt[1], 66) - Breite(":", 66), 146, n, true); } if (lauf != "") { R(d, 24, 161, 176, 38, P("#101B27")); T(d, lauf, 27, 188, 190, P(Minze), true, 152); }
     double nb = Namenfeld, x0 = 420 + nb, rb = fern ? 130 : 56; R(d, 410, 24, nb, 52, P(Sand)); T(d, name, 44, 410 + nb - 14, 65, n, true, nb - 26); R(d, x0, 24, rb, 52, P(fern ? Rot : Koralle)); if (fern) T(d, "REMOTE", 34, x0 + 14, 62, n, false, 102);
     R(d, B - 274, 24, 90, 52, P(Minze)); K(d, B - 174, 24, 150, 52, P(Eis), false); R(d, B - 620, H - 58, 90, 34, P(Minze)); R(d, B - 520, H - 58, 260, 34, P(Eis)); K(d, B - 250, H - 58, 226, 34, P(Sand), false);
     // Ein Block je Bereich, so hoch wie sein Anteil an den Kacheln
@@ -45,9 +45,9 @@ class Laberdeck : Grid {
     int a = Math.Max(12, Math.Min(48, (int)(b / 14))); double sb = b / a; for (int i = 0; i < a; i++) { double q = (i + .5) / a; string s = x.Grenzen.Count == 2 ? q >= x.Grenzen[1] ? Rot : q >= x.Grenzen[0] ? Orange : x.F : x.F; R(d, l + i * sb, o + h - pegel, sb - 4, pegel, P(s, q <= x.Anteil ? 1 : .17)); }
   }
   // Die aktuellen Messwerte als Bits, sie laufen durch die dunklen Felder; ein Wert leuchtet
-  void Baender(DrawingContext d) { if (bits.Count == 0) return; var gr = Gruppen(); double x = 430 + Namenfeld + (fern ? 130 : 56); Band(d, x, 24, B - 284 - x, 52, gr[0].F, 0); Band(d, 410, H - 58, B - 1040, 34, gr[gr.Count - 1].F, 7); }
-  void Band(DrawingContext d, double x, double y, double b, double h, string f, int versatz) {
-    if (b < 80) return; R(d, x, y, b, h, P("#101B27")); d.PushClip(new RectangleGeometry(new Rect(x + 8, y, b - 16, h))); double zb = Ft("0", 18, Brushes.White, fest).Width; int runde = bits.Sum(s => s.Length + 1), hell = (schritt / 12 + versatz) % bits.Count, p = -((schritt + versatz) % runde);
+  void Baender(DrawingContext d) { if (zeit != "" && DateTime.Now.Second % 2 == 0) T(d, ":", 66, 188 - Breite(zeit.Split(':')[1], 66), 146, P(Nacht), true); var gr = Gruppen(); if (gr.Count == 0) return; double x = 430 + Namenfeld + (fern ? 130 : 56); Band(d, x, 24, B - 284 - x, 52, gr[0].F, 0, true); Band(d, 410, H - 58, B - 1040, 34, gr[gr.Count - 1].F, 7, false); }
+  void Band(DrawingContext d, double x, double y, double b, double h, string f, int versatz, bool nachLinks) {
+    if (b < 80) return; R(d, x, y, b, h, P(an ? "#101B27" : "#2C4257")); if (!an || bits.Count == 0) return; d.PushClip(new RectangleGeometry(new Rect(x + 8, y, b - 16, h))); double zb = Ft("0", 18, Brushes.White, fest).Width; int runde = bits.Sum(s => s.Length + 1), hell = (schritt / 12 + versatz) % bits.Count, p = nachLinks ? -((schritt + versatz) % runde) : (schritt + versatz) % runde - runde;
     for (int i = 0; p * zb < b; i++) { string s = bits[i % bits.Count]; if (p + s.Length > 0) { var t = Ft(s, 18, i % bits.Count == hell ? Brushes.White : P(f, .5), fest); d.DrawText(t, new Point(x + 12 + p * zb, y + (h - t.Height) / 2)); } p += s.Length + 1; } d.Pop();
   }
 }

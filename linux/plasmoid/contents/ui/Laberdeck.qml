@@ -6,6 +6,8 @@ Item {
     property var werte: []        // fertige Angaben wie für die großen Kacheln
     property string name: ""
     property string zeit: ""
+    property bool punkt: true
+    property bool zeigBits: true
     property string lauf: ""
     property bool fern: false
     property url logo: ""
@@ -17,7 +19,7 @@ Item {
     readonly property var gruppen: { const g = []; for (const x of werte) { const n = Sprache.t(x.titel), y = g.find(z => z.n === n); if (y) y.k++; else g.push({ n: n, f: farbe(x.f), k: 1 }) } return g }
     readonly property real namenfeld: Math.max(90, Math.min(520, name ? masse.advanceWidth(name.toUpperCase()) + 34 : 0))
     readonly property real kopfEnde: 420 + namenfeld + (fern ? 130 : 56) + 10
-    readonly property var bits: werte.map(x => parseInt(String(x.w).replace(/\./g, ""))).filter(x => x >= 0).map(x => { const s = Math.min(65535, x).toString(2); return s.padStart(Math.max(8, Math.ceil(s.length / 8) * 8), "0") })
+    readonly property var bits: werte.map(x => Math.round(parseFloat(String(x.w).replace(/\./g, "").replace(",", ".")))).filter(x => x >= 0).map(x => { const s = Math.min(65535, x).toString(2); return s.padStart(Math.max(8, Math.ceil(s.length / 8) * 8), "0") })
     property int schritt: 0
     function farbe(f) { return /^#[0-9a-fA-F]{6}$/.test(f) ? String(f) : "#ffffff" }
     FontMetrics { id: masse; font.family: deck.schrift; font.pixelSize: 44; font.weight: Font.DemiBold }
@@ -37,7 +39,7 @@ Item {
             const K = (x, y, b, h, f, links, d) => { const r = h / 2; c.globalAlpha = d || 1; c.fillStyle = f; c.beginPath(); if (links) { c.moveTo(x + b, y); c.lineTo(x + r, y); c.arc(x + r, y + r, r, -Math.PI / 2, Math.PI / 2, true); c.lineTo(x + b, y + h) } else { c.moveTo(x, y); c.lineTo(x + b - r, y); c.arc(x + b - r, y + r, r, -Math.PI / 2, Math.PI / 2, false); c.lineTo(x, y + h) } c.closePath(); c.fill(); c.globalAlpha = 1 }
             const bogen = (o, f) => { const Y = y => o ? y : H - y, t = o ? 52 : 34, u = o ? 210 : 158; c.fillStyle = f; c.beginPath(); c.moveTo(24, Y(u)); c.lineTo(24, Y(112)); c.quadraticCurveTo(24, Y(112), 24, Y(112)); c.arcTo(24, Y(24), 112, Y(24), 88); c.lineTo(400, Y(24)); c.lineTo(400, Y(24 + t)); c.lineTo(236, Y(24 + t)); c.arcTo(200, Y(24 + t), 200, Y(60 + t), 36); c.lineTo(200, Y(u)); c.closePath(); c.fill() }
             bogen(true, gr.length ? gr[0].f : "#7cc4ff"); bogen(false, gr.length ? gr[gr.length - 1].f : "#c3a6ff")
-            T(deck.zeit, 66, 188, 146, N, true, 156); T(Sprache.t(deck.lauf).toUpperCase(), 27, 188, deck.zeit ? 192 : 150, N, true, 152)
+            if (deck.zeit) { const m = deck.zeit.slice(3); T(m, 66, 188, 146, N, true); T(deck.zeit.slice(0, 2), 66, 188 - W(m, 66) - W(":", 66), 146, N, true) } if (deck.lauf) { F(24, 161, 176, 38, "#101b27"); T(Sprache.t(deck.lauf).toUpperCase(), 27, 188, 190, "#5fe0b7", true, 152) }
             F(410, 24, deck.namenfeld, 52, "#ffc857"); T(deck.name.toUpperCase(), 44, 410 + deck.namenfeld - 14, 65, N, true, deck.namenfeld - 26); const x0 = 420 + deck.namenfeld; F(x0, 24, deck.fern ? 130 : 56, 52, deck.fern ? "#ff5252" : "#ff8f7a"); if (deck.fern) T("REMOTE", 34, x0 + 14, 62, N, false, 102)
             F(B - 274, 24, 90, 52, "#5fe0b7"); K(B - 174, 24, 150, 52, "#7cc4ff", false); F(B - 620, H - 58, 90, 34, "#5fe0b7"); F(B - 520, H - 58, 260, 34, "#7cc4ff"); K(B - 250, H - 58, 226, 34, "#ffc857", false)
             // Ein Block je Bereich, so hoch wie sein Anteil an den Kacheln
@@ -60,19 +62,20 @@ Item {
     // Die aktuellen Messwerte als Bits, sie laufen durch die dunklen Felder; ein Wert leuchtet
     component Band: Rectangle {
         id: band
-        property real l; property real o; property real breit; property real hoch; property string f; property int versatz
-        x: l * deck.r; y: o * deck.r; width: breit * deck.r; height: hoch * deck.r; visible: breit > 80 && deck.bits.length > 0; color: "#101b27"
+        property real l; property real o; property real breit; property real hoch; property string f; property int versatz; property bool nachLinks: true
+        x: l * deck.r; y: o * deck.r; width: breit * deck.r; height: hoch * deck.r; visible: breit > 80; color: deck.zeigBits ? "#101b27" : "#2c4257"
         TextMetrics { id: eins; font.family: "monospace"; font.pixelSize: Math.round(18 * deck.r); font.weight: Font.Bold; text: "0000000000" }
         readonly property real zb: eins.advanceWidth / 10
         readonly property int runde: deck.bits.reduce((a, s) => a + s.length + 1, 0)
         readonly property int hell: deck.bits.length ? (Math.floor(deck.schritt / 12) + versatz) % deck.bits.length : 0
         Item { anchors.fill: parent; anchors.leftMargin: 8 * deck.r; anchors.rightMargin: 8 * deck.r; clip: true
-            Row { anchors.verticalCenter: parent.verticalCenter; x: 4 * deck.r - (band.runde ? (deck.schritt + band.versatz) % band.runde : 0) * band.zb; spacing: band.zb
-                Repeater { model: band.visible ? deck.bits.length * (1 + Math.ceil(band.width / Math.max(1, band.runde * band.zb))) : 0
+            Row { anchors.verticalCenter: parent.verticalCenter; x: 4 * deck.r - (band.runde ? (band.nachLinks ? (deck.schritt + band.versatz) % band.runde : band.runde - (deck.schritt + band.versatz) % band.runde) : 0) * band.zb; spacing: band.zb
+                Repeater { model: band.visible && deck.zeigBits && band.runde ? deck.bits.length * (1 + Math.ceil(band.width / Math.max(1, band.runde * band.zb))) : 0
                     Text { required property int index; readonly property int nr: index % deck.bits.length; textFormat: Text.PlainText; text: deck.bits[nr] || ""; font: eins.font; color: nr === band.hell ? "white" : band.f; opacity: nr === band.hell ? 1 : 0.5 } } } }
     }
     Band { l: deck.kopfEnde; o: 24; breit: deck.b - 284 - l; hoch: 52; f: deck.gruppen.length ? deck.gruppen[0].f : "#7cc4ff"; versatz: 0 }
-    Band { l: 410; o: deck.h - 58; breit: deck.b - 1040; hoch: 34; f: deck.gruppen.length ? deck.gruppen[deck.gruppen.length - 1].f : "#c3a6ff"; versatz: 7 }
-    Timer { interval: 250; running: deck.visible; repeat: true; onTriggered: deck.schritt++ }
+    Band { l: 410; o: deck.h - 58; breit: deck.b - 1040; hoch: 34; f: deck.gruppen.length ? deck.gruppen[deck.gruppen.length - 1].f : "#c3a6ff"; versatz: 7; nachLinks: false }
+    Text { visible: deck.punkt && !!deck.zeit; text: ":"; color: deck.nacht; font.family: deck.schrift; font.pixelSize: 66 * deck.r; font.weight: Font.DemiBold; x: (188 - minuten.advanceWidth) * deck.r - width; y: 146 * deck.r - baselineOffset; TextMetrics { id: minuten; font.family: deck.schrift; font.pixelSize: 66; font.weight: Font.DemiBold; text: deck.zeit.slice(3) } }
+    Timer { interval: 250; running: deck.visible && deck.zeigBits; repeat: true; onTriggered: deck.schritt++ }
     Image { source: deck.logo; visible: status === Image.Ready; x: 48 * deck.r; y: (deck.h - 128) * deck.r; width: 128 * deck.r; height: 92 * deck.r; fillMode: Image.PreserveAspectFit; mipmap: true }
 }

@@ -2,6 +2,11 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
+## 2.2 – noch nicht veröffentlicht
+
+**Geändert**
+- In den Optionen steht unten jetzt das Symbol des Systempanels statt eines persönlichen Logos. Ein eigenes Logo lässt sich weiterhin einstellen.
+
 ## [2.1.2](https://github.com/mail896/systempanel/releases/tag/v2.1.2) – 02.01.2027
 
 **Neu**

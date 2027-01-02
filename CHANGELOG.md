@@ -6,6 +6,7 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 
 **Neu**
 - Drei Designs fürs Vollbild: Standard, Hell und „Laberdeck“, ein Raumschiffdesign.
+- „Uptime“ statt „an seit“.
 - Oberfläche auf Deutsch oder Englisch, umschaltbar in den Optionen unter „Aussehen“. Ab Werk richtet sie sich nach dem System. Das gilt auch für die Ansicht im Browser, Meldungen und das Windows-Setup.
 
 *The user interface is now available in English. It follows the system language, or choose it under "Aussehen" (Appearance).*

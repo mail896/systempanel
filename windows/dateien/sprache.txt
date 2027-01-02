@@ -3,7 +3,7 @@ Alles	Everything
 Letzte 2 Minuten	Last 2 minutes
 Letzte Stunde	Last hour
 Letzte 24 Stunden	Last 24 hours
-an seit {}	up {}
+Uptime {}	Uptime {}
 {} T {} h	{} d {} h
 keine Verbindung	no connection
 Keine Verbindung	No connection
@@ -55,7 +55,7 @@ Verlauf	History
 Kühl	Cool
 Warm	Warm
 Last je Kern	Load per core
-Laufzeit daneben zeigen („an seit“)	Show the uptime next to it
+Uptime daneben zeigen	Show the uptime next to it
 Leistung	Power
 Lesen	Read
 Schreiben	Write
@@ -199,8 +199,8 @@ Systempanel – Optionen	Systempanel – Options
 Systempanel {} ist da	Systempanel {} is out
 Version {} ist da	Version {} is out
 Treiber {}	Driver {}
-{} Kerne, {} Threads · an seit {}	{} cores, {} threads · up {}
-{} P-Kerne, {} E-Kerne · an seit {}	{} P-cores, {} E-cores · up {}
+{} Kerne, {} Threads · Uptime {}	{} cores, {} threads · Uptime {}
+{} P-Kerne, {} E-Kerne · Uptime {}	{} P-cores, {} E-cores · Uptime {}
 {} Kerne · gemeinsamer Speicher	{} cores · shared memory
 Umschalten geht auch per Rechtsklick auf das Panel, und das Vollbild klappt damit ebenfalls.	You can also switch with a right-click on the panel, and full screen works with it too.
 Gedacht zum Beispiel für ein Notebook neben dem Spiele-PC. Umschalten geht auch per Rechtsklick auf das Panel, und das Vollbild klappt damit ebenfalls.	Meant for a notebook next to the gaming PC, for example. You can also switch with a right-click on the panel, and full screen works with it too.
@@ -446,3 +446,4 @@ leer: Name dieses PCs	empty: this PC's name
 Design	Design
 Hell	Light
 Design:	Design:
+{} Punkte	{} points

@@ -14,7 +14,7 @@ ColumnLayout {
     readonly property string zone: "Bereich"
     spacing: 9 * ab.u
 
-    Kopf { u: ab.u; farbe: ab.farbe; rand: ab.rand; warnung: ab.warnung; titel: ab.daten.name; unter: ab.daten.kerne + " Kerne, " + ab.daten.threads + " Threads · an seit " + ab.daten.dauer(ab.daten.betrieb) }
+    Kopf { u: ab.u; farbe: ab.farbe; rand: ab.rand; warnung: ab.warnung; titel: ab.daten.name; unter: ab.daten.kerne + " Kerne, " + ab.daten.threads + " Threads · Uptime " + ab.daten.dauer(ab.daten.betrieb) }
 
     RowLayout {
         id: ringe

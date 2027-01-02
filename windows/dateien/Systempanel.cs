@@ -438,7 +438,7 @@ class Panel : Window {
   public string Hardware { get { return sa.CpuName + " | " + sa.BrettName + " | " + sa.GpuName + " Treiber " + sa.Treiber; } }
   static string Dauer(TimeSpan z) { return z.Days > 0 ? z.Days + " T " + z.Hours + " h" : z.Hours + " h " + z.Minutes + " min"; }
   // Uhrzeit und Laufzeit neben dem Namen, nur im Vollbild; bei der Fernanzeige die Laufzeit des entfernten Rechners
-  public void Zeit() { string d = voll == null || !Einst.B("voll.laufzeit", true) ? "" : !FernAn ? Dauer(TimeSpan.FromMilliseconds(Win.GetTickCount64())) : Fern == null ? "" : FernBau.S(Fern, "an"); d = d == "" ? "" : "an seit " + d; if (kopfLauf.Text != d) { kopfLauf.Text = d; kopfLauf.Margin = new Thickness(d == "" ? 0 : 12, 0, 0, 2); }
+  public void Zeit() { string d = voll == null || !Einst.B("voll.laufzeit", true) ? "" : !FernAn ? Dauer(TimeSpan.FromMilliseconds(Win.GetTickCount64())) : Fern == null ? "" : FernBau.S(Fern, "an"); d = d == "" ? "" : "Uptime " + d; if (kopfLauf.Text != d) { kopfLauf.Text = d; kopfLauf.Margin = new Thickness(d == "" ? 0 : 12, 0, 0, 2); }
     string t = voll != null && Einst.B("voll.uhr", true) ? DateTime.Now.ToString("HH:mm") : ""; if (kopfZeit.Text == t) return; kopfZeit.Text = t; kopfZeit.Margin = new Thickness(t == "" || kopfName.Text == "" && kopfName.Inlines.Count == 0 ? 0 : 16, 0, 0, 0); }
   public void LogoNeu() { logo = Einst.Logo(); }
   // Bereiche untereinander ins Panel setzen (nach dem Vollbild kommen sie hierher zurueck)
@@ -486,7 +486,7 @@ class Panel : Window {
   void Plaetze(Werte w) { var da = w.Platten.Where(x => Einst.Sicht("bPlatz:" + x.Pfad)).ToList(); while (pl.Count < da.Count) { var p = new Platz(); pl.Add(p); plaetze.Children.Add(p.Bild); } for (int i = 0; i < pl.Count; i++) { pl[i].Bild.Visibility = i < da.Count ? Visibility.Visible : Visibility.Collapsed; if (i < da.Count) pl[i].Setze(da[i]); } }
   void Zeige(Werte w) {
     laufwerke = w.Platten; letzte = w; Messwert.Merke(w); if (erst) erst = false; else Merke(w); foreach (var x in wache.Pruefe(Waechter.Aus(w), Win.GetTickCount64() / 1000.0 + 1801)) if (melden && bild == null) Melder.Melde(x); if (hin.IsOpen) Zeig();
-    var z = w.Laufzeit; cName.Text = Messwert.Cpu = sa.CpuName; Unter("c", cUnter, sa.Kerne + " Kerne, " + Environment.ProcessorCount + " Threads · an seit " + Dauer(z)); double ram = w.RamBelegt / w.RamGesamt;
+    var z = w.Laufzeit; cName.Text = Messwert.Cpu = sa.CpuName; Unter("c", cUnter, sa.Kerne + " Kerne, " + Environment.ProcessorCount + " Threads · Uptime " + Dauer(z)); double ram = w.RamBelegt / w.RamGesamt;
     cLast.Setze(F.Z(w.CpuLast, 0), w.CpuLast / 100); int ct = w.CpuTemp ?? 0; cTemp.Setze(w.CpuTemp == null ? "–" : "" + ct, ct / 100.0, ct >= Grenze.Cpu.Wert ? F.Rot : ct >= Grenze.Cpu.Wert - 12 ? F.Orange : F.Gruen); cRam.Setze(F.Z(ram * 100, 0), ram); cK.Neu(w.CpuLast, ram * 100);
     Kerne(w);
     k["cRAM belegt"].Text = F.Z(w.RamBelegt, 1) + " von " + F.Z(w.RamGesamt, 0) + " GB"; k["cAusgelagert"].Text = F.Z(w.Ausgelagert, 1) + " GB"; k["cVerbrauch / Vcore"].Text = (w.CpuWatt == null ? "–" : F.Z(w.CpuWatt.Value, 0) + " W") + (w.Vcore == null ? "" : " / " + F.Z(w.Vcore.Value, 2) + " V"); k["cTakt"].Text = F.Z(w.CpuTakt, 2) + " GHz"; k["cCPU-Lüfter"].Text = Dreh(w.LuefterCpu); k["bGehäuselüfter"].Text = Dreh(w.LuefterGehaeuse);

@@ -18,8 +18,8 @@ const paare = [
 "Last 24 hours"
 ],
 [
-"an seit {}",
-"up {}"
+"Uptime {}",
+"Uptime {}"
 ],
 [
 "{} T {} h",
@@ -226,7 +226,7 @@ const paare = [
 "Load per core"
 ],
 [
-"Laufzeit daneben zeigen („an seit“)",
+"Uptime daneben zeigen",
 "Show the uptime next to it"
 ],
 [
@@ -802,12 +802,12 @@ const paare = [
 "Driver {}"
 ],
 [
-"{} Kerne, {} Threads · an seit {}",
-"{} cores, {} threads · up {}"
+"{} Kerne, {} Threads · Uptime {}",
+"{} cores, {} threads · Uptime {}"
 ],
 [
-"{} P-Kerne, {} E-Kerne · an seit {}",
-"{} P-cores, {} E-cores · up {}"
+"{} P-Kerne, {} E-Kerne · Uptime {}",
+"{} P-cores, {} E-cores · Uptime {}"
 ],
 [
 "{} Kerne · gemeinsamer Speicher",
@@ -1788,6 +1788,10 @@ const paare = [
 [
 "Design:",
 "Design:"
+],
+[
+"{} Punkte",
+"{} points"
 ]
 ]
 const fest = {}, muster = []

@@ -71,7 +71,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox { id: wach; Kirigami.FormData.label: Sprache.t("Verhalten:"); text: Sprache.t("Bildschirm eingeschaltet lassen") }
         QQC2.CheckBox { id: wandern; text: Sprache.t("Bild gegen Einbrennen leicht verschieben") }
         QQC2.CheckBox { id: uhr; text: Sprache.t("Uhrzeit neben dem Namen zeigen") }
-        QQC2.CheckBox { id: lauf; text: Sprache.t("Laufzeit daneben zeigen („an seit“)") }
+        QQC2.CheckBox { id: lauf; text: Sprache.t("Uptime daneben zeigen") }
         Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: Sprache.t("Als Bildschirmschoner") }
         QQC2.CheckBox { id: an; text: Sprache.t("Vollbild zeigen, wenn niemand etwas eingibt") }
         QQC2.SpinBox { id: nach; enabled: an.checked; Kirigami.FormData.label: Sprache.t("Nach Minuten:"); from: 1; to: 60 }

@@ -15,7 +15,7 @@ Window {
     property string zeit: ""
     // Laufzeit neben der Uhrzeit; bei der Fernanzeige die des entfernten Rechners
     readonly property string dauer: !einst.k.vollLaufzeit ? "" : einst.fernAn ? (einst.fern && einst.fern.an ? Teile.text(einst.fern.an) : "") : cpu && cpu.betrieb > 0 ? cpu.dauer(cpu.betrieb) : ""
-    readonly property string lauf: dauer ? "an seit " + dauer : ""
+    readonly property string lauf: dauer ? "Uptime " + dauer : ""
     readonly property real kopfH: einst.name || zeit || lauf ? 34 : 0
     function stelle() { zeit = einst.k.vollUhr ? Qt.formatTime(new Date(), "HH:mm") : "" }
     Component.onCompleted: stelle()

@@ -66,5 +66,5 @@ extension VollAnsicht {
         if m.fernAn { w = (m.fern?.l("gross") ?? []).prefix(30).map { j in let v = j.r("v"); return Deckwert(gruppe: L(j.s("titel")), art: L(j.s("art")), w: j.s("w"), e: L(j.s("e")), f: j.f("f"), stufe: j["rot"] as? Bool == true ? 2 : j.s("fw").uppercased() == "#FFB300" ? 1 : 0, anteil: v.last ?? .nan, grenzen: j.r("g")) } }
         else { var l = Messwert.sortiert.filter { Einst.gross ? $0.an : $0.wert(m) != nil }; if l.isEmpty { l = Messwert.sortiert.filter(\.vorgabe) }
             w = l.map { x in let v = x.wert(m), t = x.text(v); return Deckwert(gruppe: L(x.ber == "board" ? "Laufwerke" : x.name(m)), art: L(x.art), w: t.0, e: L(t.1), f: e.farbe(x.ber), stufe: (v ?? 0) >= x.rot ? 2 : (v ?? 0) >= x.orange ? 1 : 0, anteil: x.linie(m).last ?? .nan, grenzen: x.grenzen) } }
-        return Laberdeck(werte: w, name: name, zeit: Einst.uhr, lauf: Einst.lauf(m), fern: m.fernAn, logo: e.logo, g: g) }
+        return Laberdeck(werte: w, name: name, zeit: Einst.uhr, lauf: L(Einst.lauf(m)), fern: m.fernAn, logo: e.logo, g: g) }
 }

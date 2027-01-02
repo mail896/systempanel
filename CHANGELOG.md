@@ -6,6 +6,8 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 
 **Behoben**
 - Linux: Die Fernanzeige meldete nach dem Neuladen der Oberfläche „Port 47800 ist schon belegt“, obwohl die Freigabe lief.
+- Linux: Direkt nach dem Neuladen galt kurz auch der richtige Code der Fernanzeige als falsch. Browser und iPad mussten ihn dann neu eingeben.
+- Fernanzeige: widerstandsfähiger gegen absichtlich langsame oder fehlerhafte Anfragen.
 
 *Linux: sharing no longer reports the port as being in use while it is actually working.*
 

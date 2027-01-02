@@ -27,8 +27,10 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
         if self.path == "/":
             with open(os.path.join(HIER, "fern.html"), "rb") as f: return self.sende(200, "text/html; charset=utf-8", f.read())
         if self.path != "/werte": return self.sende(404)
+        if not Lage.stand: return self.sende(503)   # das Panel hat Code und Werte noch nicht geschickt: nicht als falschen Code zählen
         jetzt = time.monotonic()
         with Lage.sperre:   # zehn falsche Codes: zehn Minuten Pause
+            if len(Lage.falsch) > 500: Lage.falsch = {k: v for k, v in Lage.falsch.items() if jetzt - v[1] < 600}
             f = Lage.falsch.get(ip)
             if f and jetzt - f[1] > 600: Lage.falsch.pop(ip); f = None
             if f and f[0] >= 10: return self.sende(429)
@@ -36,7 +38,7 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
             if gut: Lage.falsch.pop(ip, None)
             else: Lage.falsch[ip] = ((f[0] if f else 0) + 1, jetzt)
         if not gut: return self.sende(403)
-        self.sende(200, "application/json; charset=utf-8", Lage.stand) if Lage.stand else self.sende(503)
+        self.sende(200, "application/json; charset=utf-8", Lage.stand)
     def do_POST(self):   # nur das eigene Panel liefert Werte
         if self.client_address[0] != "127.0.0.1" or not hmac.compare_digest((self.headers.get("X-Innen") or "").encode(), Lage.innen.encode()): return self.sende(403)
         try: d = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 2000000)))
@@ -49,12 +51,17 @@ class Anfrage(http.server.BaseHTTPRequestHandler):
 
 class Dienst(http.server.ThreadingHTTPServer):
     daemon_threads = True; allow_reuse_address = True; platz = threading.BoundedSemaphore(16)
+    def verify_request(self, r, a): return privat(a[0])   # Fremde belegen keinen Platz
     def process_request(self, r, a):
         if self.platz.acquire(blocking=False): super().process_request(r, a)
         else: self.shutdown_request(r)
     def process_request_thread(self, r, a):
+        ende = threading.Timer(12, self.trenne, (r,)); ende.daemon = True; ende.start()   # auch wer absichtlich trödelt, gibt den Platz wieder frei
         try: super().process_request_thread(r, a)
-        finally: self.platz.release()
+        finally: ende.cancel(); self.platz.release()
+    def trenne(self, r):
+        try: r.shutdown(socket.SHUT_RDWR)
+        except OSError: pass
     def handle_error(self, r, a): pass
 
 def melder():   # antwortet auf die Suche anderer Panels

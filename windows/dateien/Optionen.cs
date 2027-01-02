@@ -99,7 +99,8 @@ class Vollbild : Window {
   static int Design { get { return Einst.I("voll.design", 0, 0, 2); } }
   Laberdeck deck;
   void Hellen() { bool an = Design == 2; var g = (Grid)Content; g.Background = Design == 1 ? F.B("#05070B") : Background; if (an == (g.Effect != null)) return; g.Effect = an ? Umkehr.Neu() : null; p.LogoBild.Effect = g.Effect == null ? null : Umkehr.Neu(); }   // das Logo vorab umkehren, dann sieht es aus wie immer
-  void DeckBauen() { double w = Math.Max(1, ActualWidth) * .97, ho = Math.Max(1, ActualHeight) * .96, u = Math.Min(w / 1600, ho / 900); deck = new Laberdeck(w / u, ho / u, p.LogoBild.Visibility == Visibility.Visible ? p.LogoBild.Source : null); blatt.Children.Add(deck); DeckNeu(); }
+  void DeckBauen() { double w = Math.Max(1, ActualWidth), ho = Math.Max(1, ActualHeight), u = Math.Min(w / 1600, ho / 900); rahmen.Margin = new Thickness(0); deck = new Laberdeck(w / u + 24, ho / u + 24, p.LogoBild.Visibility == Visibility.Visible ? p.LogoBild.Source : null) { Margin = new Thickness(-12) };   // 12 Punkte rundum liegen ausserhalb: so bleibt am Rand gerade genug Platz fuers Wandern
+    blatt.Children.Add(deck); DeckNeu(); }
   // "Alles" zeigt jeden Wert, den der Rechner liefert
   void DeckNeu() {
     if (deck == null) return; var l = new List<Deckwert>(); var w = p.Letzte;
@@ -113,7 +114,7 @@ class Vollbild : Window {
     hilfe = F.T("Esc beendet das Vollbild   ·   Leertaste wechselt die Ansicht", 20, F.Text); hilfe.HorizontalAlignment = HorizontalAlignment.Center; var hf = new Border { Background = F.B("#1A212C", .95), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 9, 18, 10), Margin = new Thickness(0, 0, 0, 24), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Child = hilfe };
     var g = new Grid { Background = Background }; g.Children.Add(rahmen); g.Children.Add(hf); Content = g;
     SourceInitialized += (s, e) => { h = new WindowInteropHelper(this).Handle; Win.SetWindowPos(h, new IntPtr(-1), ort.X, ort.Y, ort.Width, ort.Height, 0x10); };
-    Loaded += (s, e) => { Win.SetWindowPos(h, new IntPtr(-1), ort.X, ort.Y, ort.Width, ort.Height, 0x10); UpdateLayout(); Bauen(); uhr.Start(); }; SizeChanged += (s, e) => { rahmen.Margin = new Thickness(ActualWidth * .015, ActualHeight * .02, ActualWidth * .015, ActualHeight * .02); if (uhr.IsEnabled) Bauen(); };
+    Loaded += (s, e) => { Win.SetWindowPos(h, new IntPtr(-1), ort.X, ort.Y, ort.Width, ort.Height, 0x10); UpdateLayout(); Bauen(); uhr.Start(); }; SizeChanged += (s, e) => { Rand(); if (uhr.IsEnabled) Bauen(); };
     if (Schoner.Aktiv) { hf.Visibility = Visibility.Collapsed; Cursor = Cursors.None; uint seit = Schoner.Letzte; int ab = Environment.TickCount; var wacht = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; wacht.Tick += (s, e) => { if (Schoner.Letzte != seit) { wacht.Stop(); Close(); } else if (Schoner.Ende > 0 && unchecked(Environment.TickCount - ab) > Schoner.Ende * 60000) { wacht.Stop(); Schoner.Abgelaufen(); Close(); } }; wacht.Start(); Closed += (s, e) => wacht.Stop(); }
     uhr.Tick += (s, e) => { p.Zeit(); if (++sek == 5) hf.Visibility = Visibility.Collapsed; if (++ruhe == 3) Cursor = Cursors.None; Wach(Einst.B("voll.wach", true)); };
     MouseMove += (s, e) => { var q = e.GetPosition(this); if (Math.Abs(q.X - maus.X) + Math.Abs(q.Y - maus.Y) < 2) return; maus = q; ruhe = 0; Cursor = Cursors.Arrow; };
@@ -129,7 +130,8 @@ class Vollbild : Window {
   void Wechseln() { Einst.Setze("voll.ansicht", Gross ? "alles" : "gross"); Einst.Sichern(); Bauen(); }
   static void Loesen(FrameworkElement e) { var v = e.Parent as System.Windows.Controls.Panel; if (v != null) v.Children.Remove(e); }
   static IEnumerable<Kurve> Kurven(Border b) { var s = b.Child as StackPanel; return s == null ? new Kurve[0] : s.Children.OfType<Kurve>().Where(x => x.Visibility == Visibility.Visible); }
-  void Leeren() { if (deck != null) { blatt.Children.Remove(deck); deck = null; } foreach (var f in p.Flaechen.Values) foreach (var k in Kurven(f)) k.Height = 44; Loesen(p.Kopf); Loesen(p.LogoBild); foreach (var f in p.Flaechen.Values) Loesen(f); inhalt.Children.Clear(); felder.Clear(); }
+  void Rand() { rahmen.Margin = new Thickness(ActualWidth * .015, ActualHeight * .02, ActualWidth * .015, ActualHeight * .02); }
+  void Leeren() { Rand(); if (deck != null) { blatt.Children.Remove(deck); deck = null; } foreach (var f in p.Flaechen.Values) foreach (var k in Kurven(f)) k.Height = 44; Loesen(p.Kopf); Loesen(p.LogoBild); foreach (var f in p.Flaechen.Values) Loesen(f); inhalt.Children.Clear(); felder.Clear(); }
   public void Bauen() {
     if (!IsLoaded) return; Leeren(); stand = null; Hellen(); if (Design == 1) { DeckBauen(); return; } inhalt.Children.Add(p.Kopf); double kopf = 0; if (p.Kopf.Visibility == Visibility.Visible) { p.Kopf.Measure(new Size(1500, double.PositiveInfinity)); kopf = p.Kopf.DesiredSize.Height; }
     double w = Math.Max(1, ActualWidth), ho = Math.Max(1, ActualHeight); p.LogoBild.Margin = new Thickness(0, 4, 10, 0); blatt.Children.Add(p.LogoBild); if (Gross) Grosse(w, ho, kopf); else Spalten(w, ho, kopf); if (p.Letzte != null) foreach (var f in felder) f(p.Letzte);

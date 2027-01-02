@@ -12,8 +12,8 @@ Item {
     property bool fern: false
     property url logo: ""
     readonly property real r: Math.max(0.01, Math.min(width / 1600, height / 900))
-    readonly property real b: width / r
-    readonly property real h: height / r
+    readonly property real b: width / r + 24     // 12 Punkte rundum liegen außerhalb: so bleibt am Rand gerade genug Platz fürs Wandern
+    readonly property real h: height / r + 24
     readonly property string schrift: { const da = Qt.fontFamilies(); return ["Avenir Next Condensed", "Roboto Condensed", "Noto Sans Condensed", "Fira Sans Condensed", "Liberation Sans Narrow", "DejaVu Sans Condensed"].find(x => da.includes(x)) || "sans-serif" }
     readonly property string nacht: "#05070b"
     readonly property var gruppen: { const g = []; for (const x of werte) { const n = Sprache.t(x.titel), y = g.find(z => z.n === n); if (y) y.k++; else g.push({ n: n, f: farbe(x.f), k: 1 }) } return g }
@@ -26,6 +26,22 @@ Item {
     Rectangle { anchors.fill: parent; color: deck.nacht }
 
     onWerteChanged: bild.requestPaint(); onNameChanged: bild.requestPaint(); onZeitChanged: bild.requestPaint(); onLaufChanged: bild.requestPaint(); onFernChanged: bild.requestPaint()
+    // Die aktuellen Messwerte als Bits, sie laufen durch die dunklen Felder; ein Wert leuchtet
+    component Band: Rectangle {
+        id: band
+        property real l; property real o; property real breit; property real hoch; property string f; property int versatz; property bool nachLinks: true
+        x: l * deck.r; y: o * deck.r; width: breit * deck.r; height: hoch * deck.r; visible: breit > 80; color: deck.zeigBits ? "#101b27" : "#2c4257"
+        TextMetrics { id: eins; font.family: "monospace"; font.pixelSize: Math.round(18 * deck.r); font.weight: Font.Bold; text: "0000000000" }
+        readonly property real zb: eins.advanceWidth / 10
+        readonly property int runde: deck.bits.reduce((a, s) => a + s.length + 1, 0)
+        readonly property int hell: deck.bits.length ? (Math.floor(deck.schritt / 12) + versatz) % deck.bits.length : 0
+        Item { anchors.fill: parent; anchors.leftMargin: 8 * deck.r; anchors.rightMargin: 8 * deck.r; clip: true
+            Row { anchors.verticalCenter: parent.verticalCenter; x: 4 * deck.r - (band.runde ? (band.nachLinks ? (deck.schritt + band.versatz) % band.runde : band.runde - (deck.schritt + band.versatz) % band.runde) : 0) * band.zb; spacing: band.zb
+                Repeater { model: band.visible && deck.zeigBits && band.runde ? deck.bits.length * (1 + Math.ceil(band.width / Math.max(1, band.runde * band.zb))) : 0
+                    Text { required property int index; readonly property int nr: index % deck.bits.length; textFormat: Text.PlainText; text: deck.bits[nr] || ""; font: eins.font; color: nr === band.hell ? "white" : band.f; opacity: nr === band.hell ? 1 : 0.5 } } } }
+    }
+    Item {
+    x: -12 * deck.r; y: x; width: deck.b * deck.r; height: deck.h * deck.r
     Canvas {
         id: bild
         anchors.fill: parent
@@ -59,23 +75,10 @@ Item {
             }
         }
     }
-    // Die aktuellen Messwerte als Bits, sie laufen durch die dunklen Felder; ein Wert leuchtet
-    component Band: Rectangle {
-        id: band
-        property real l; property real o; property real breit; property real hoch; property string f; property int versatz; property bool nachLinks: true
-        x: l * deck.r; y: o * deck.r; width: breit * deck.r; height: hoch * deck.r; visible: breit > 80; color: deck.zeigBits ? "#101b27" : "#2c4257"
-        TextMetrics { id: eins; font.family: "monospace"; font.pixelSize: Math.round(18 * deck.r); font.weight: Font.Bold; text: "0000000000" }
-        readonly property real zb: eins.advanceWidth / 10
-        readonly property int runde: deck.bits.reduce((a, s) => a + s.length + 1, 0)
-        readonly property int hell: deck.bits.length ? (Math.floor(deck.schritt / 12) + versatz) % deck.bits.length : 0
-        Item { anchors.fill: parent; anchors.leftMargin: 8 * deck.r; anchors.rightMargin: 8 * deck.r; clip: true
-            Row { anchors.verticalCenter: parent.verticalCenter; x: 4 * deck.r - (band.runde ? (band.nachLinks ? (deck.schritt + band.versatz) % band.runde : band.runde - (deck.schritt + band.versatz) % band.runde) : 0) * band.zb; spacing: band.zb
-                Repeater { model: band.visible && deck.zeigBits && band.runde ? deck.bits.length * (1 + Math.ceil(band.width / Math.max(1, band.runde * band.zb))) : 0
-                    Text { required property int index; readonly property int nr: index % deck.bits.length; textFormat: Text.PlainText; text: deck.bits[nr] || ""; font: eins.font; color: nr === band.hell ? "white" : band.f; opacity: nr === band.hell ? 1 : 0.5 } } } }
-    }
     Band { l: deck.kopfEnde; o: 24; breit: deck.b - 284 - l; hoch: 52; f: deck.gruppen.length ? deck.gruppen[0].f : "#7cc4ff"; versatz: 0 }
     Band { l: 410; o: deck.h - 58; breit: deck.b - 1040; hoch: 34; f: deck.gruppen.length ? deck.gruppen[deck.gruppen.length - 1].f : "#c3a6ff"; versatz: 7; nachLinks: false }
     Text { visible: deck.punkt && !!deck.zeit; text: ":"; color: deck.nacht; font.family: deck.schrift; font.pixelSize: 66 * deck.r; font.weight: Font.DemiBold; x: (188 - minuten.advanceWidth) * deck.r - width; y: 146 * deck.r - baselineOffset; TextMetrics { id: minuten; font.family: deck.schrift; font.pixelSize: 66; font.weight: Font.DemiBold; text: deck.zeit.slice(3) } }
     Timer { interval: 250; running: deck.visible && deck.zeigBits; repeat: true; onTriggered: deck.schritt++ }
     Image { source: deck.logo; visible: status === Image.Ready; x: 48 * deck.r; y: (deck.h - 128) * deck.r; width: 128 * deck.r; height: 92 * deck.r; fillMode: Image.PreserveAspectFit; mipmap: true }
+    }
 }

@@ -5,16 +5,16 @@ struct Deckwert { var gruppe: String, art: String, w: String, e: String, f: Colo
 
 struct Laberdeck: View {
     var bits = true; let werte: [Deckwert], name: String, zeit: String, lauf: String, fern: Bool, logo: NSImage?, g: CGSize
-    var u: CGFloat { min(g.width / 1600, g.height / 900) }; var B: CGFloat { g.width / u }; var H: CGFloat { g.height / u }
+    var u: CGFloat { min(g.width / 1600, g.height / 900) }; var B: CGFloat { g.width / u + 24 }; var H: CGFloat { g.height / u + 24 }   // 12 Punkte rundum liegen ausserhalb: so bleibt am Rand gerade genug Platz fuers Wandern
     static let nacht = Color(0x05070B), eis = Color(0x7CC4FF), sand = Color(0xFFC857), koralle = Color(0xFF8F7A), minze = Color(0x5FE0B7), flieder = Color(0xC3A6FF)
     static func schrift(_ g: CGFloat) -> Font { .custom("AvenirNextCondensed-Medium", fixedSize: g) }
     static func breite(_ s: String, _ g: CGFloat) -> CGFloat { (s as NSString).size(withAttributes: [.font: NSFont(name: "AvenirNextCondensed-Medium", size: g) ?? .systemFont(ofSize: g)]).width }
     // Bereiche in der Reihenfolge ihres ersten Auftretens
     var gruppen: [(String, Color, Int)] { var r = [(String, Color, Int)](); for x in werte { if let i = r.firstIndex(where: { $0.0 == x.gruppe }) { r[i].2 += 1 } else { r.append((x.gruppe, x.f, 1)) } }; return r }
     var body: some View { ZStack(alignment: .topLeading) {
-        Self.nacht; Canvas { c, _ in c.scaleBy(x: u, y: u); rahmen(&c); leiste(&c); kacheln(&c) }
-        TimelineView(.periodic(from: Date(timeIntervalSinceReferenceDate: 0), by: bits ? 0.25 : 1)) { t in Canvas { c, _ in c.scaleBy(x: u, y: u); let s = t.date.timeIntervalSinceReferenceDate; baender(&c, Int(s * 4)); if Int(s) % 2 == 0 { doppelpunkt(c) } } }
-        if let l = logo { Image(nsImage: l).resizable().interpolation(.high).scaledToFit().frame(width: 128 * u, height: 92 * u).position(x: 112 * u, y: (H - 82) * u) } }.frame(width: g.width, height: g.height) }
+        Self.nacht; Canvas { c, _ in c.scaleBy(x: u, y: u); c.translateBy(x: -12, y: -12); rahmen(&c); leiste(&c); kacheln(&c) }
+        TimelineView(.periodic(from: Date(timeIntervalSinceReferenceDate: 0), by: bits ? 0.25 : 1)) { t in Canvas { c, _ in c.scaleBy(x: u, y: u); c.translateBy(x: -12, y: -12); let s = t.date.timeIntervalSinceReferenceDate; baender(&c, Int(s * 4)); if Int(s) % 2 == 0 { doppelpunkt(c) } } }
+        if let l = logo { Image(nsImage: l).resizable().interpolation(.high).scaledToFit().frame(width: 128 * u, height: 92 * u).position(x: 100 * u, y: (H - 94) * u) } }.frame(width: g.width, height: g.height) }
 
     func text(_ c: GraphicsContext, _ s: String, _ gr: CGFloat, _ x: CGFloat, _ y: CGFloat, _ f: Color, rechts: Bool = false, platz: CGFloat = .infinity) {   // y: Grundlinie
         let t = s, b = Self.breite(t, gr), k = b > platz ? gr * platz / b : gr; let r = c.resolve(Text(t).font(Self.schrift(k)).foregroundStyle(f)); let m = r.measure(in: CGSize(width: 4000, height: 1000)); c.draw(r, at: CGPoint(x: rechts ? x - m.width : x, y: y - r.firstBaseline(in: m)), anchor: .topLeading) }

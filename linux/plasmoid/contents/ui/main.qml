@@ -19,7 +19,7 @@ PlasmoidItem {
     BoardDaten { id: boardDaten; grenze: Plasmoid.configuration.warnVrm }
     Bedienung { id: bedien; cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; melden: Plasmoid.configuration.melden; einst: einstellung }
     Einst { id: einstellung; k: Plasmoid.configuration; laufwerke: boardDaten.laufwerke; bedienung: bedien; board: boardDaten; wertVon: bedien.grossWert; frei: abbild.frei
-        fehlt: (gpuDaten.intel ? ["gpu/Temperatur", "gpu/Leistung", "gpu/Grafikspeicher", "gpu/Speichertakt", "gpu/Lüfter", "gpu/PCIe", "gpu/Leistungsstufe"] : []).concat(boardDaten.akku && boardDaten.gelesen && !boardDaten.chip ? ["cpu/Gehäuselüfter", "board/Spannungswandler", "board/Mainboard", "board/BIOS-Batterie"] : []) }
+        fehlt: (gpuDaten.intel ? ["gpu/Temperatur", "gpu/Leistung", "gpu/Grafikspeicher", "gpu/Speichertakt", "gpu/Lüfter", "gpu/PCIe", "gpu/Leistungsstufe"] : []).concat(boardDaten.akku && boardDaten.gelesen && !boardDaten.chip ? ["board/Gehäuselüfter", "board/Spannungswandler", "board/Mainboard", "board/BIOS-Batterie"] : []) }
     Abbild { id: abbild; cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; bedienung: bedien; einst: einstellung }
     Binding { target: Plasmoid.configuration; property: "fernFehler"; value: abbild.fehler }
     // Für die Seite „Inhalt“: welche Laufwerke es gibt

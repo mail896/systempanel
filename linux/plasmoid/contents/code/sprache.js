@@ -695,7 +695,7 @@ const paare = [
 ],
 [
 "Netzteil",
-"Mains"
+"AC power"
 ],
 [
 "Netzwerkeinstellungen",
@@ -1075,15 +1075,15 @@ const paare = [
 ],
 [
 "{} · am Netzteil",
-"{} · on mains"
+"{} · plugged in"
 ],
 [
 "voll, am Netzteil",
-"full, on mains"
+"full, plugged in"
 ],
 [
 "am Netzteil, lädt nicht",
-"on mains, not charging"
+"plugged in, not charging"
 ],
 [
 "Akkubetrieb",
@@ -1751,7 +1751,7 @@ const paare = [
 ],
 [
 "am Netzteil",
-"on mains"
+"plugged in"
 ],
 [
 "IP-Adresse verbergen",
@@ -1800,6 +1800,10 @@ const paare = [
 [
 "Die Bits sind echt: Es sind die angezeigten Messwerte als Binärzahlen, in der Reihenfolge der Kacheln. 00110100 heißt zum Beispiel 52. Kommastellen sind gerundet, Werte ab 256 brauchen 16 Stellen. Der helle Wert wechselt alle drei Sekunden.",
 "The bits are real: they are the displayed readings as binary numbers, in the order of the tiles. 00110100 means 52, for example. Decimals are rounded, and values from 256 up take 16 digits. The bright value changes every three seconds."
+],
+[
+"Stromversorgung",
+"Power supply"
 ]
 ]
 const fest = {}, muster = []

@@ -9,6 +9,9 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 - „Uptime“ statt „an seit“.
 - Oberfläche auf Deutsch oder Englisch, umschaltbar in den Optionen unter „Aussehen“. Ab Werk richtet sie sich nach dem System. Das gilt auch für die Ansicht im Browser, Meldungen und das Windows-Setup.
 
+**Behoben**
+- Linux: Notebooks zeigen keinen leeren Gehäuselüfter mehr.
+
 *The user interface is now available in English. It follows the system language, or choose it under "Aussehen" (Appearance).*
 
 ## [2.2.0](https://github.com/mail896/systempanel/releases/tag/v2.2.0) – 02.01.2027

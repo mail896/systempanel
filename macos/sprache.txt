@@ -172,7 +172,7 @@ Namen in den Kacheln	Names in the tiles
 Namen in den Kacheln:	Names in the tiles:
 Namen oben links zeigen	Show the name at the top left
 Oben links zeigen	Show at the top left
-Netzteil	Mains
+Netzteil	AC power
 Netzwerkeinstellungen	Network settings
 Netzwerkverbindungen	Network connections
 Neu verbinden	Reconnect
@@ -267,9 +267,9 @@ Geladen	Downloaded
 Gesendet	Uploaded
 lädt	charging
 {} · lädt	{} · charging
-{} · am Netzteil	{} · on mains
-voll, am Netzteil	full, on mains
-am Netzteil, lädt nicht	on mains, not charging
+{} · am Netzteil	{} · plugged in
+voll, am Netzteil	full, plugged in
+am Netzteil, lädt nicht	plugged in, not charging
 Akkubetrieb	on battery
 {} ist fast voll	{} is almost full
 {} ist zu heiß: {} °C	{} is too hot: {} °C
@@ -436,7 +436,7 @@ Das Panel ist nicht gestartet. Vielleicht blockiert es ein Schutzprogramm oder �
 Laufwerke und Mainboard:	Drives and mainboard:
 Übertakten:	Overclocking:
 Akku:	Battery:
-am Netzteil	on mains
+am Netzteil	plugged in
 IP-Adresse verbergen	Hide IP address
 IP-Adresse kopieren	Copy IP address
 Prozessor:	Processor:
@@ -449,3 +449,4 @@ Design:	Design:
 {} Punkte	{} points
 Laufende Bits zeigen	Show the running bits
 Die Bits sind echt: Es sind die angezeigten Messwerte als Binärzahlen, in der Reihenfolge der Kacheln. 00110100 heißt zum Beispiel 52. Kommastellen sind gerundet, Werte ab 256 brauchen 16 Stellen. Der helle Wert wechselt alle drei Sekunden.	The bits are real: they are the displayed readings as binary numbers, in the order of the tiles. 00110100 means 52, for example. Decimals are rounded, and values from 256 up take 16 digits. The bright value changes every three seconds.
+Stromversorgung	Power supply

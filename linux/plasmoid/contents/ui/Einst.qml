@@ -53,6 +53,8 @@ Item {
     readonly property var grenzen: ({ "cpu/Temperatur": [k.warnCpu - 12, k.warnCpu], "gpu/Temperatur": [k.warnGpu - 12, k.warnGpu], "board/Spannungswandler": [k.warnVrm - 15, k.warnVrm], "board/SSD": [k.warnSsd - 10, k.warnSsd] })
     // Ein großer Einzelwert als fertige Angabe
     function gross(x) { const p = x[0].split("/"), w = wertVon ? wertVon(x[0]) : [NaN, 0], g = grenzen[x[0]] || [Infinity, Infinity], netz = x[0] === "akku/Leistung" && board && board.akku && board.akku.netz; return { titel: kachelname(p[0]), art: p[1], w: isNaN(w[0]) ? "–" : netz ? "Netzteil" : bedienung.komma(w[0], w[1]), e: netz ? "" : einheit(x), f: farben[p[0]], fw: w[0] >= g[1] ? "#ff5252" : w[0] >= g[0] ? "#ffb300" : "#ffffff", rot: w[0] >= g[1], g: linien(x), v: linie(x) } }
+    // Jeder Wert, den der Rechner liefert, für „Alles“ im Laberdeck
+    readonly property var alleFertig: { if (fernAn) return grosseFertig; if (bedienung) bedienung.takt; return Teile.sortiert(Teile.werte, k.vollFolge).filter(x => !fehlt.includes(x[0]) && (x[0].indexOf("akku") !== 0 || frei.akku) && wertVon && !isNaN(wertVon(x[0])[0])).map(x => gross(x)) }
     readonly property var grosseFertig: { if (fernAn) return fern && Array.isArray(fern.gross) ? fern.gross.slice(0, 30) : []; if (bedienung) bedienung.takt; return grosse.filter(x => !fehlt.includes(x[0]) && (x[0].indexOf("akku") !== 0 || frei.akku)).map(x => gross(x)) }
     function hoehe(ber) { if (fernAn || ber === "oc" || ber === "akku") return Teile.freiHoehe(freiBereich(ber)); return Teile.hoehe(ber, aus, platten.length) }
 }

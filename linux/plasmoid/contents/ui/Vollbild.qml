@@ -11,6 +11,7 @@ Window {
     property bool schoner: false   // als Bildschirmschoner gestartet: jede Eingabe beendet ihn
     signal abgelaufen()
     readonly property bool gross: schoner ? einst.k.schonerGross : einst.k.vollGross
+    readonly property int design: einst.k.vollDesign   // 0 Standard, 1 Laberdeck, 2 Hell
     property string zeit: ""
     // Laufzeit neben der Uhrzeit; bei der Fernanzeige die des entfernten Rechners
     readonly property string dauer: !einst.k.vollLaufzeit ? "" : einst.fernAn ? (einst.fern && einst.fern.an ? Teile.text(einst.fern.an) : "") : cpu && cpu.betrieb > 0 ? cpu.dauer(cpu.betrieb) : ""
@@ -29,9 +30,11 @@ Window {
     Timer { interval: 55000; running: voll.visible && voll.einst.k.vollWach; repeat: true; onTriggered: voll.wachNr++ }
     P5.DataSource { engine: "executable"; connectedSources: voll.visible && voll.einst.k.vollWach ? ["kde-inhibit --power --screenSaver sleep 65 # " + voll.wachNr] : []; onNewData: q => disconnectSource(q) }
 
-    Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#121923" } GradientStop { position: 1; color: "#05080c" } } }
+    Component { id: umkehr; Umkehr {} }
+    Rectangle { anchors.fill: parent; layer.enabled: voll.design === 2; layer.effect: umkehr; gradient: Gradient { GradientStop { position: 0; color: "#121923" } GradientStop { position: 1; color: "#05080c" } } }
     Item {
         id: blatt
+        layer.enabled: voll.design === 2; layer.effect: umkehr
         property int minute: 0
         focus: true
         anchors.fill: parent
@@ -39,10 +42,14 @@ Window {
         Timer { interval: 60000; running: voll.visible && voll.einst.k.vollWandern; repeat: true; onTriggered: blatt.minute = (blatt.minute + 1) % 8 }
         transform: Translate { x: voll.einst.k.vollWandern ? [0, 6, 8, 6, 0, -6, -8, -6][blatt.minute] : 0; y: voll.einst.k.vollWandern ? [-6, -4, 0, 4, 6, 4, 0, -4][blatt.minute] : 0 }   // gegen Einbrennen
 
+        // ---- Laberdeck ----
+        Rectangle { anchors.fill: parent; anchors.margins: -10; color: "#05070b"; visible: voll.design === 1 }
+        Loader { anchors.fill: parent; active: voll.design === 1; sourceComponent: Laberdeck { werte: voll.gross ? voll.einst.grosseFertig : voll.einst.alleFertig; name: voll.einst.fernAn ? (voll.einst.fern ? Teile.text(voll.einst.fern.rechner) : "") : voll.einst.name; zeit: voll.zeit; lauf: voll.lauf; fern: voll.einst.fernAn; logo: voll.einst.logoDa ? voll.einst.logo : "" } }
+
         // ---- Alles ----
         Item {
             id: alles
-            visible: !voll.gross
+            visible: !voll.gross && voll.design !== 1
             readonly property var v: Teile.verteile(voll.einst.plan, voll.einst.plan.map(b => voll.einst.hoehe(b)), voll.width * 0.97, voll.height * 0.96, voll.kopfH)
             readonly property real u: v.u
             readonly property real natur: Math.max(...v.plan.map(s => s.reduce((a, b) => a + voll.einst.hoehe(b) + 23, 10 * (s.length - 1))))
@@ -81,13 +88,13 @@ Window {
                     }
                 }
             }
-            Image { visible: voll.einst.logoDa; source: voll.einst.logo; anchors.right: parent.right; anchors.rightMargin: 10 * alles.u; y: 4 * alles.u; width: voll.einst.logoB * alles.u; height: voll.einst.logoH * alles.u; mipmap: true }
+            Image { visible: voll.einst.logoDa; source: voll.einst.logo; anchors.right: parent.right; anchors.rightMargin: 10 * alles.u; y: 4 * alles.u; width: voll.einst.logoB * alles.u; height: voll.einst.logoH * alles.u; mipmap: true; layer.enabled: voll.design === 2; layer.effect: umkehr }
         }
 
         // ---- Nur die wichtigsten Werte ----
         Item {
             id: gr
-            visible: voll.gross
+            visible: voll.gross && voll.design !== 1
             readonly property var liste: voll.einst.grosseFertig
             readonly property var m: { const n = Math.max(1, liste.length); let best = 0, k = 1; for (let i = 1; i <= n; i++) { if (Teile.einzeln(n, i)) continue; const u = Math.min(voll.width * 0.97 / (i * 312 - 12), voll.height * 0.96 / (Math.ceil(n / i) * 202 - 12 + voll.kopfH)); if (u > best + 0.001) { best = u; k = i } } return { u: best, k: k } }
             readonly property real u: m.u
@@ -118,7 +125,7 @@ Window {
                     }
                 }
             }
-            Image { visible: voll.einst.logoDa; source: voll.einst.logo; anchors.right: parent.right; anchors.rightMargin: 10 * gr.u; y: 4 * gr.u; width: voll.einst.logoB * gr.u; height: voll.einst.logoH * gr.u; mipmap: true }
+            Image { visible: voll.einst.logoDa; source: voll.einst.logo; anchors.right: parent.right; anchors.rightMargin: 10 * gr.u; y: 4 * gr.u; width: voll.einst.logoB * gr.u; height: voll.einst.logoH * gr.u; mipmap: true; layer.enabled: voll.design === 2; layer.effect: umkehr }
         }
     }
     Rectangle {

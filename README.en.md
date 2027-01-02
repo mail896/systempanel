@@ -89,6 +89,16 @@ Fields without a reading show a dash.
 sudo apt install ./systempanel_2.1.2_all.deb
 ```
 
+**Updating** works the same way. Or in a terminal, which always fetches the latest version:
+
+```sh
+wget -O /tmp/systempanel.deb "$(wget -qO- https://api.github.com/repos/mail896/systempanel/releases/latest | grep -o 'https://[^" ]*/releases/download/[^" ]*_all\.deb')"
+sudo apt install /tmp/systempanel.deb
+systemctl --user restart plasma-plasmashell
+```
+
+Your settings are kept. If you used `installieren.sh` before, run `systempanel` once afterwards. It removes the old copy in your home folder, which would otherwise take precedence.
+
 **Other systems, or without the package:**
 
 ```sh
@@ -97,10 +107,10 @@ cd systempanel/linux
 ./installieren.sh
 ```
 
-Then right-click the desktop, choose **Add Widgets** and drag "Rechner im Blick" onto the desktop.
+Then right-click the desktop, choose **Add Widgets** and drag "Systempanel" onto the desktop (called "Rechner im Blick" up to version 2.1.1).
 
 - **CPU power draw:** `./installieren.sh --mit-verbrauch` adds a small systemd service and asks for `sudo`, because only root can read that value.
-- **Update:** `git pull`, run `./installieren.sh` again, then `systemctl --user restart plasma-plasmashell`.
+- **Update without the package:** `git pull`, run `./installieren.sh` again, then `systemctl --user restart plasma-plasmashell`.
 - **Remove:** `sudo apt remove systempanel` or `./entfernen.sh`
 
 ### macOS (14 or later, Apple silicon)

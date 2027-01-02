@@ -12,5 +12,5 @@ if [ "$1" = --mit-verbrauch ]; then
   sudo systemctl daemon-reload; sudo systemctl enable systempanel-leistung.service; sudo systemctl restart systempanel-leistung.service
 fi
 echo
-if [ $NEU = 1 ]; then echo 'Fertig. Rechtsklick auf den Desktop > "Miniprogramme hinzufügen" > "Rechner im Blick" auf den Desktop ziehen.'
+if [ $NEU = 1 ]; then echo 'Fertig. Rechtsklick auf den Desktop > "Miniprogramme hinzufügen" > "Systempanel" auf den Desktop ziehen.'
 else echo 'Aktualisiert. Neu laden mit: systemctl --user restart plasma-plasmashell'; fi

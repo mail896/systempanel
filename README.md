@@ -89,6 +89,16 @@ Felder ohne Messwert zeigen einen Strich.
 sudo apt install ./systempanel_2.1.2_all.deb
 ```
 
+**Aktualisieren** geht genauso. Oder im Terminal, das holt immer die neueste Version:
+
+```sh
+wget -O /tmp/systempanel.deb "$(wget -qO- https://api.github.com/repos/mail896/systempanel/releases/latest | grep -o 'https://[^" ]*/releases/download/[^" ]*_all\.deb')"
+sudo apt install /tmp/systempanel.deb
+systemctl --user restart plasma-plasmashell
+```
+
+Die Einstellungen bleiben erhalten. Wer vorher `installieren.sh` benutzt hat, ruft danach einmal `systempanel` auf. Das entfernt die alte Kopie im Benutzerordner, die sonst Vorrang hätte.
+
 **Andere Systeme oder ohne Paket:**
 
 ```sh
@@ -97,10 +107,10 @@ cd systempanel/linux
 ./installieren.sh
 ```
 
-Danach Rechtsklick auf den Desktop, **Miniprogramme hinzufügen**, „Rechner im Blick“ auf den Desktop ziehen.
+Danach Rechtsklick auf den Desktop, **Miniprogramme hinzufügen**, „Systempanel“ auf den Desktop ziehen (bis Version 2.1.1 hieß es dort „Rechner im Blick“).
 
 - **Verbrauch des Prozessors:** `./installieren.sh --mit-verbrauch` richtet einen kleinen systemd-Dienst ein und fragt dafür nach `sudo`. Der Messwert ist sonst nur für root lesbar.
-- **Aktualisieren:** `git pull`, noch einmal `./installieren.sh`, dann `systemctl --user restart plasma-plasmashell`.
+- **Aktualisieren ohne Paket:** `git pull`, noch einmal `./installieren.sh`, dann `systemctl --user restart plasma-plasmashell`.
 - **Entfernen:** `sudo apt remove systempanel` oder `./entfernen.sh`
 
 ### macOS (ab 14, Apple-Chip)

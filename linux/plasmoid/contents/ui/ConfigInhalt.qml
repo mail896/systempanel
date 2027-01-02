@@ -14,7 +14,7 @@ KCM.SimpleKCM {
     property var cfg_ocEigene: []
     property var cfg_sensoren: []
     readonly property var eigene: Array.from(cfg_ocEigene || [])
-    readonly property var aus: Array.from(cfg_aus || [])
+    readonly property var aus: Teile.neu(cfg_aus)
     function setze(id, an) { const a = aus.filter(x => x !== id); if (!an) a.push(id); cfg_aus = a }
     function platten(b) { return b !== "board" ? [] : Array.from(cfg_laufwerke || []).map(s => { const i = s.indexOf("|"); return ["Platz:" + s.slice(0, i), s.slice(i + 1)] }) }
     footer: Fuss {}

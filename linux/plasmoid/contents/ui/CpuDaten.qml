@@ -28,7 +28,8 @@ Item {
     property string luefterGehaeuse: "–"
     readonly property Verlauf verlaufLast: Verlauf {}
     readonly property Verlauf verlaufRam: Verlauf {}
-    readonly property color tempFarbe: temperatur >= 90 ? "#ff5252" : temperatur >= 78 ? "#ffb300" : "#76b900"
+    property int grenze: 97
+    readonly property color tempFarbe: temperatur >= grenze ? "#ff5252" : temperatur >= grenze - 12 ? "#ffb300" : "#76b900"
 
     function zahl(w) { const n = Number(w); return isNaN(n) ? 0 : n }
     function komma(w, stellen) { return Number(w).toLocaleString(Qt.locale("de_DE"), "f", stellen) }

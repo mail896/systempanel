@@ -48,5 +48,6 @@ ColumnLayout {
         Kachel { eltern: ab; u: ab.u; titel: "Spannungswandler"; wert: ab.daten.wandler > 0 ? ab.daten.wandler + " °C" : "–"; farbe: ab.daten.wandlerFarbe }
         Kachel { eltern: ab; u: ab.u; titel: "Mainboard"; wert: ab.daten.board }
         Kachel { eltern: ab; u: ab.u; titel: "BIOS-Batterie"; wert: ab.daten.batterie }
+        Kachel { eltern: ab; u: ab.u; titel: "Gehäuselüfter"; wert: ab.daten.luefterGehaeuse }
     }
 }

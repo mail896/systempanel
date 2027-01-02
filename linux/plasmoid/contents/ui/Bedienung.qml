@@ -29,8 +29,8 @@ Item {
         const e = extrem, a = (k, v, text) => { if (v === undefined || v === null || isNaN(v)) return; const x = e[k]; e[k] = { min: x ? Math.min(x.min, v) : v, max: x ? Math.max(x.max, v) : v, text: text } }
         const pz = v => komma(v, 0) + " %", c = v => komma(v, 0) + " °C", gb = v => komma(v, 1) + " GB", mhz = v => komma(v, 0) + " MHz", w = v => komma(v, 0) + " W", u = v => komma(v, 0) + " U/min", ms = v => komma(v, v < 10 ? 1 : 0) + " ms", ra = v => netz.menge(v) + "/s", ab = v => v > 0 ? v : NaN
         a("cpu/Auslastung", cpu.auslastung, pz); a("cpu/Temperatur", ab(cpu.temperatur), c); a("cpu/Arbeitsspeicher", cpu.ramAnteil * 100, pz); a("cpu/RAM belegt", ab(cpu.ramGenutzt), gb); a("cpu/Ausgelagert", cpu.swapGenutzt, gb)
-        a("cpu/Verbrauch", zahl(cpu.watt), w); a("cpu/Takt", ab(cpu.takt), v => komma(v, 1) + " GHz"); a("cpu/CPU-Lüfter", zahl(cpu.luefterCpu), u); a("cpu/Gehäuselüfter", zahl(cpu.luefterGehaeuse), u)
-        if (gpu.temperatur > 0) { a("gpu/Auslastung", gpu.auslastung, pz); a("gpu/Temperatur", gpu.temperatur, c); a("gpu/Leistung", gpu.leistung, w); a("gpu/Takt", gpu.takt, mhz); a("gpu/Speichertakt", gpu.speicherTakt, mhz); a("gpu/Lüfter", zahl(gpu.luefter), v => pz(v)); a("gpu/Grafikspeicher", ab(gpu.vramGenutzt), gb) }
+        a("cpu/Verbrauch", zahl(cpu.watt), w); a("cpu/Takt", ab(cpu.takt), v => komma(v, 1) + " GHz"); a("cpu/CPU-Lüfter", zahl(cpu.luefterCpu), u); a("board/Gehäuselüfter", zahl(cpu.luefterGehaeuse), u)
+        if (gpu.temperatur > 0) { a("gpu/Auslastung", gpu.auslastung, pz); a("gpu/Temperatur", gpu.temperatur, c); a("gpu/Leistung", gpu.leistung, w); a("gpu/Takt", gpu.takt, mhz); a("gpu/Speichertakt", gpu.speicherTakt, mhz); a("gpu/Lüfter", zahl(gpu.luefter), v => gpu.dreh >= 0 ? u(v) : pz(v)); a("gpu/Grafikspeicher", ab(gpu.vramGenutzt), gb) }
         a("netz/Herunterladen", netz.laden, ra); a("netz/Hochladen", netz.senden, ra); a("netz/Router", zahl(netz.router), ms); a("netz/Internet", zahl(netz.internet), ms)
         a("board/Lesen", board.lesen, board.rate); a("board/Schreiben", board.schreiben, board.rate); a("board/SSD", zahl(board.ssd), c); a("board/Spannungswandler", ab(board.wandler), c); a("board/BIOS-Batterie", zahl(board.batterie), v => komma(v, 2) + " V")
         if (board.board !== "–") a("board/Mainboard", Math.max(...board.board.replace(" °C", "").split(" / ").map(Number)), c)
@@ -45,7 +45,7 @@ Item {
         case "cpu/Verbrauch": return [z(cpu.watt), 0]
         case "cpu/Takt": return [cpu.takt, 1]
         case "cpu/CPU-Lüfter": return [z(cpu.luefterCpu), 0]
-        case "cpu/Gehäuselüfter": return [z(cpu.luefterGehaeuse), 0]
+        case "board/Gehäuselüfter": return [z(cpu.luefterGehaeuse), 0]
         case "gpu/Lüfter": return [z(gpu.luefter), 0]
         case "gpu/Leistung": return [gpu.leistung, 0]
         case "gpu/Grafikspeicher": return [gpu.vramGenutzt, 1]
@@ -129,7 +129,7 @@ Item {
         case "oc/Vcore": case "oc/+12 V": return "Steht hier ein Strich, nennt der Sensorchip keine Namen. Unter „Eigene Werte“ lässt sich jeder Sensor wählen."
         case "cpu/Verbrauch": return cpu.watt === "–" ? "Dafür braucht es den Zusatzdienst: ./installieren.sh --mit-verbrauch" : ""
         case "cpu/CPU-Lüfter": return cpu.luefterCpu === "–" ? chip : ""
-        case "cpu/Gehäuselüfter": return cpu.luefterGehaeuse === "–" ? chip : ""
+        case "board/Gehäuselüfter": return cpu.luefterGehaeuse === "–" ? chip : ""
         case "board/Spannungswandler": return board.wandler <= 0 ? chip : ""
         case "board/Mainboard": return board.board === "–" ? chip : ""
         case "board/BIOS-Batterie": return board.batterie === "–" ? chip : ""

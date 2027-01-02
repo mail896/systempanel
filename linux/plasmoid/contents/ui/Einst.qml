@@ -7,7 +7,7 @@ Item {
     property var k                 // Plasmoid.configuration
     property var laufwerke: []
     visible: false
-    readonly property var aus: (k.aus ? Array.from(k.aus) : []).concat(fehlt)
+    readonly property var aus: Teile.neu(k.aus).concat(fehlt)
     property var fehlt: []         // was dieser Rechner nicht hat
     property var frei: ({})        // Bereiche aus Abbild.qml: oc, akku
     property var board; property var bedienung; property var wertVon: null
@@ -25,7 +25,7 @@ Item {
     readonly property real logoB: logoDa ? Math.min(160, Math.min(logoMax, k.logoHoehe) * mess.implicitWidth / mess.implicitHeight) : 0
     readonly property real logoH: logoDa ? logoB * mess.implicitHeight / mess.implicitWidth : 0
     readonly property url logo: k.logo
-    readonly property var grosse: k.vollWerte && k.vollWerte.length ? Teile.werte.filter(w => Array.from(k.vollWerte).includes(w[0])) : Teile.werte.filter(w => w[2])
+    readonly property var grosse: Teile.sortiert(k.vollWerte && k.vollWerte.length ? Teile.werte.filter(w => Teile.neu(k.vollWerte).includes(w[0])) : Teile.werte.filter(w => w[2]), k.vollFolge)
     Image { id: mess; source: root.logo }
     function f(wert, ber) { return /^#[0-9a-fA-F]{6}$/.test(wert) ? wert : Teile.grund[ber] }
     function sicht(id) { return !aus.includes(id) }
@@ -45,10 +45,14 @@ Item {
         return r }
     function oben(id) { return Math.max(100, grenzen[id] ? grenzen[id][1] + 8 : 0) }
     function linien(x) { const g = grenzen[x[0]]; return g && k.vollLinien ? g.map(v => (v - 20) / (oben(x[0]) - 20)) : [] }
-    function linie(x) { const l = faecher(reihen[x[0]] || []), grad = x[1] === "°C", von = grad ? 20 : 0, bis = grad ? oben(x[0]) : x[1] === "%" ? 100 : Math.max(1e-9, ...l.filter(v => !isNaN(v))) * 1.15; return l.map(v => isNaN(v) ? null : Math.round(Math.max(0, Math.min(1, (v - von) / (bis - von))) * 1000) / 1000) }
+    // Lüfter der Grafikkarte: U/min, wenn der Treiber sie liefert, sonst Prozent
+    function einheit(x) { return x[0] === "gpu/Lüfter" && bedienung && bedienung.gpu.dreh >= 0 ? "U/min" : x[1] }
+    // Name in der Kachel: Vorgabe, Kurzform oder Modell
+    function kachelname(ber) { if (ber === "board") return "Mainboard"; const n = ber === "cpu" ? k.vollNameCpu : ber === "gpu" ? k.vollNameGpu : 0; return n === 1 ? ber.toUpperCase() : n === 2 && bedienung ? (ber === "cpu" ? bedienung.cpu.name : bedienung.gpu.kartenName) : Teile.namen[ber] }
+    function linie(x) { const l = faecher(reihen[x[0]] || []), grad = x[1] === "°C", von = grad ? 20 : 0, bis = grad ? oben(x[0]) : einheit(x) === "%" ? 100 : Math.max(1e-9, ...l.filter(v => !isNaN(v))) * 1.15; return l.map(v => isNaN(v) ? null : Math.round(Math.max(0, Math.min(1, (v - von) / (bis - von))) * 1000) / 1000) }
     readonly property var grenzen: ({ "cpu/Temperatur": [k.warnCpu - 12, k.warnCpu], "gpu/Temperatur": [k.warnGpu - 12, k.warnGpu], "board/Spannungswandler": [k.warnVrm - 15, k.warnVrm], "board/SSD": [k.warnSsd - 10, k.warnSsd] })
     // Ein großer Einzelwert als fertige Angabe
-    function gross(x) { const p = x[0].split("/"), w = wertVon ? wertVon(x[0]) : [NaN, 0], g = grenzen[x[0]] || [Infinity, Infinity], netz = x[0] === "akku/Leistung" && board && board.akku && board.akku.netz; return { titel: p[0] === "board" ? "Mainboard" : Teile.namen[p[0]], art: p[1], w: isNaN(w[0]) ? "–" : netz ? "Netzteil" : bedienung.komma(w[0], w[1]), e: netz ? "" : x[1], f: farben[p[0]], fw: w[0] >= g[1] ? "#ff5252" : w[0] >= g[0] ? "#ffb300" : "#ffffff", rot: w[0] >= g[1], g: linien(x), v: linie(x) } }
+    function gross(x) { const p = x[0].split("/"), w = wertVon ? wertVon(x[0]) : [NaN, 0], g = grenzen[x[0]] || [Infinity, Infinity], netz = x[0] === "akku/Leistung" && board && board.akku && board.akku.netz; return { titel: kachelname(p[0]), art: p[1], w: isNaN(w[0]) ? "–" : netz ? "Netzteil" : bedienung.komma(w[0], w[1]), e: netz ? "" : einheit(x), f: farben[p[0]], fw: w[0] >= g[1] ? "#ff5252" : w[0] >= g[0] ? "#ffb300" : "#ffffff", rot: w[0] >= g[1], g: linien(x), v: linie(x) } }
     readonly property var grosseFertig: { if (fernAn) return fern && Array.isArray(fern.gross) ? fern.gross.slice(0, 30) : []; if (bedienung) bedienung.takt; return grosse.filter(x => !fehlt.includes(x[0]) && (x[0].indexOf("akku") !== 0 || frei.akku)).map(x => gross(x)) }
     function hoehe(ber) { if (fernAn || ber === "oc" || ber === "akku") return Teile.freiHoehe(freiBereich(ber)); return Teile.hoehe(ber, aus, platten.length) }
 }

@@ -2,13 +2,18 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
-## 2.2 – noch nicht veröffentlicht
+## 2.2.0 – noch nicht veröffentlicht
 
 **Neu**
+- Reihenfolge der großen Kacheln selbst bestimmen: in den Optionen mit der Maus ziehen.
+- Namen in den großen Kacheln wählbar: Prozessor, CPU oder Modell, bei der Grafikkarte genauso.
 - Verlauf in den großen Kacheln: Zeitraum wählbar, von 1 Minute bis 1 Stunde.
 - Die eingestellten Warngrenzen erscheinen in den großen Kacheln als feine Linien, orange und rot. Abschaltbar.
 
 **Geändert**
+- Große Kacheln verteilen sich gleichmäßig. Eine einzelne Kachel bekommt keine ganze Zeile mehr.
+- Der Gehäuselüfter steht jetzt beim Mainboard statt beim Prozessor.
+- Linux: Lüfter der NVIDIA-Karte in U/min statt Prozent, wenn der Treiber das liefert.
 - Windows und Linux: Werte werden ab der eingestellten Warngrenze rot und kurz davor orange. Vorher waren diese Farben fest eingebaut.
 - In den Optionen steht unten ein neues LaberPapa-Logo. Ein eigenes Logo lässt sich weiterhin einstellen.
 

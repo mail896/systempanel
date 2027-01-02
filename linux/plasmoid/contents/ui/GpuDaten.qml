@@ -22,13 +22,15 @@ Item {
     property string treiber: "–"
     property real leistungMax: 200
     property real taktMax: 2100
-    property string luefter: "–"
+    property string prozent: "–"; property int dreh: -1
+    readonly property string luefter: dreh >= 0 ? dreh + " U/min" : prozent
     property string pcie: "–"
     property string stufe: "–"
     readonly property Verlauf verlaufLast: Verlauf {}
     readonly property Verlauf verlaufTemp: Verlauf {}
 
-    readonly property color tempFarbe: temperatur >= 80 ? "#ff5252" : temperatur >= 68 ? "#ffb300" : "#76b900"
+    property int grenze: 88
+    readonly property color tempFarbe: temperatur >= grenze ? "#ff5252" : temperatur >= grenze - 12 ? "#ffb300" : "#76b900"
 
     function zahl(w) { const n = Number(w); return isNaN(n) ? 0 : n }
 
@@ -51,13 +53,17 @@ Item {
             root.treiber = f[1]
             root.leistungMax = Number(f[2]) || 200
             root.taktMax = Number(f[3]) || 2100
-            root.luefter = isNaN(Number(f[4])) ? "–" : f[4] + " %"
+            root.prozent = isNaN(Number(f[4])) ? "–" : f[4] + " %"
             root.pcie = "Gen " + f[5] + "/" + f[8] + " x" + f[6]
             root.stufe = f[7]
             root.vramGenutzt = Number(f[9]) / 1024
             root.vramGesamt = Number(f[10]) / 1024 || 8
         }
     }
+
+    // Drehzahl direkt vom Treiber, nvidia-smi kennt nur Prozent
+    P5.DataSource { engine: "executable"; interval: 5000; connectedSources: root.nvidia ? ["python3 '" + Qt.resolvedUrl("../code/nvluefter.py").toString().replace("file://", "") + "'"] : []
+        onNewData: (quelle, daten) => { const t = (daten["stdout"] || "").trim(); root.dreh = t === "" ? -1 : root.zahl(t) } }
 
     // Ohne NVIDIA: Intel-Grafik im Prozessor
     P5.DataSource { engine: "executable"; interval: 3000; connectedSources: root.nvidia ? [] : [root.skript + "intel"]

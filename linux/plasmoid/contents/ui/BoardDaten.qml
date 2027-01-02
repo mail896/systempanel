@@ -18,7 +18,8 @@ Item {
     property string watt: "–"
     property string luefterCpu: "–"
     property string luefterGehaeuse: "–"
-    readonly property color wandlerFarbe: wandler >= 110 ? "#ff5252" : wandler >= 95 ? "#ffb300" : "white"
+    property int grenze: 110
+    readonly property color wandlerFarbe: wandler >= grenze ? "#ff5252" : wandler >= grenze - 15 ? "#ffb300" : "white"
     readonly property string skript: "sh '" + Qt.resolvedUrl("../code/board.sh").toString().replace("file://", "") + "' "
 
     function zahl(w) { const n = Number(w); return isNaN(n) ? 0 : n }

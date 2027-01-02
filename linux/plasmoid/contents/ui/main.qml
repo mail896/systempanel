@@ -12,10 +12,10 @@ PlasmoidItem {
     toolTipMainText: "Systempanel"
     toolTipSubText: "CPU " + Math.round(cpuDaten.temperatur) + " °C · GPU " + Math.round(gpuDaten.temperatur) + " °C"
 
-    CpuDaten { id: cpuDaten; kerneLesen: Plasmoid.configuration.fernFrei; watt: boardDaten.watt; luefterCpu: boardDaten.luefterCpu; luefterGehaeuse: boardDaten.luefterGehaeuse }
-    GpuDaten { id: gpuDaten; nummer: Plasmoid.configuration.grafikkarte }
+    CpuDaten { id: cpuDaten; grenze: Plasmoid.configuration.warnCpu; kerneLesen: Plasmoid.configuration.fernFrei; watt: boardDaten.watt; luefterCpu: boardDaten.luefterCpu; luefterGehaeuse: boardDaten.luefterGehaeuse }
+    GpuDaten { id: gpuDaten; grenze: Plasmoid.configuration.warnGpu; nummer: Plasmoid.configuration.grafikkarte }
     NetzDaten { id: netzDaten; verbergen: Plasmoid.configuration.adresseVerbergen }
-    BoardDaten { id: boardDaten }
+    BoardDaten { id: boardDaten; grenze: Plasmoid.configuration.warnVrm }
     Bedienung { id: bedien; cpu: cpuDaten; gpu: gpuDaten; netz: netzDaten; board: boardDaten; melden: Plasmoid.configuration.melden; einst: einstellung }
     Einst { id: einstellung; k: Plasmoid.configuration; laufwerke: boardDaten.laufwerke; bedienung: bedien; board: boardDaten; wertVon: bedien.grossWert; frei: abbild.frei
         fehlt: (gpuDaten.intel ? ["gpu/Temperatur", "gpu/Leistung", "gpu/Grafikspeicher", "gpu/Speichertakt", "gpu/Lüfter", "gpu/PCIe", "gpu/Leistungsstufe"] : []).concat(boardDaten.akku && boardDaten.gelesen && !boardDaten.chip ? ["cpu/Gehäuselüfter", "board/Spannungswandler", "board/Mainboard", "board/BIOS-Batterie"] : []) }

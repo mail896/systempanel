@@ -89,10 +89,9 @@ Window {
             id: gr
             visible: voll.gross
             readonly property var liste: voll.einst.grosseFertig
-            readonly property var m: { const n = Math.max(1, liste.length); let best = 0, k = 1; for (let i = 1; i <= n; i++) { const u = Math.min(voll.width * 0.97 / (i * 312 - 12), voll.height * 0.96 / (Math.ceil(n / i) * 202 - 12 + voll.kopfH)); if (u > best + 0.001) { best = u; k = i } } return { u: best, k: k } }
+            readonly property var m: { const n = Math.max(1, liste.length); let best = 0, k = 1; for (let i = 1; i <= n; i++) { if (Teile.einzeln(n, i)) continue; const u = Math.min(voll.width * 0.97 / (i * 312 - 12), voll.height * 0.96 / (Math.ceil(n / i) * 202 - 12 + voll.kopfH)); if (u > best + 0.001) { best = u; k = i } } return { u: best, k: k } }
             readonly property real u: m.u
             readonly property real ganz: voll.width * 0.97 / u
-            function breit(i) { const z = Math.floor(i / m.k); return (ganz + 12) / Math.min(m.k, liste.length - z * m.k) - 12 }   // jede Reihe nutzt die volle Breite, auch die letzte
             readonly property int zeilen: Math.ceil(Math.max(1, liste.length) / m.k)
             readonly property real h: Math.max(190, (voll.height * 0.96 / u - voll.kopfH + 12) / zeilen - 12)   // Kacheln wachsen in die Höhe
             width: ganz * u; height: (zeilen * (h + 12) - 12 + voll.kopfH) * u; anchors.centerIn: parent
@@ -105,11 +104,12 @@ Window {
                         id: k
                         required property int index
                         readonly property var w: gr.liste[index] || ({})
-                        readonly property real b: gr.breit(index)
-                        x: index % gr.m.k * (b + 12) * gr.u; y: Math.floor(index / gr.m.k) * (gr.h + 12) * gr.u
+                        readonly property var p: Teile.platz(index, gr.liste.length, gr.m.k)
+                        readonly property real b: (gr.ganz + 12) / p.c - 12   // jede Reihe nutzt die volle Breite
+                        x: p.s * (b + 12) * gr.u; y: p.z * (gr.h + 12) * gr.u
                         width: b * gr.u; height: gr.h * gr.u; radius: 16 * gr.u; u: gr.u; farbe: Teile.farbe(w.f); warnt: !!w.rot
                         Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: gr.h * 0.62 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : []; g: Array.isArray(k.w.g) ? k.w.g.slice(0, 2).map(Number) : [] }
-                        Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Teile.text(k.w.titel); color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Teile.text(k.w.titel); width: (k.b - 40) * gr.u; color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8 }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 39 * gr.u; text: Teile.text(k.w.art); color: "#d5dce4"; font.pixelSize: 19 * gr.u }
                         // Fester Platz für die Zahl (Drehzahlen vier Stellen, sonst zwei), rechtsbündig: Größe und Einheit bleiben stehen
                         TextMetrics { id: mass; text: Teile.text(k.w.e) === "U/min" && Teile.text(k.w.w).length < 6 ? "8.888" : Teile.text(k.w.w).length < 2 ? "88" : Teile.text(k.w.w); font.pixelSize: 88; font.weight: Font.DemiBold }

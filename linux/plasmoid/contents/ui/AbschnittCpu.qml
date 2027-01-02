@@ -62,7 +62,6 @@ ColumnLayout {
         Kachel { eltern: ab; u: ab.u; titel: "Verbrauch"; wert: ab.daten.watt }
         Kachel { eltern: ab; u: ab.u; titel: "Takt"; wert: ab.daten.komma(ab.daten.takt, 1) + " von " + ab.daten.komma(ab.daten.taktMax, 1) + " GHz" }
         Kachel { eltern: ab; u: ab.u; titel: "CPU-Lüfter"; wert: ab.daten.luefterCpu }
-        Kachel { eltern: ab; u: ab.u; titel: "Gehäuselüfter"; wert: ab.daten.luefterGehaeuse }
     }
 
     Kurve { visible: ab.einst.sicht(ab.ber + "/Kurve"); u: ab.u; a: ab.daten.verlaufLast; b: ab.daten.verlaufRam; farbeA: ab.farbe; farbeB: "#ab7df6"; legende: ["Prozessor", "Arbeitsspeicher"] }

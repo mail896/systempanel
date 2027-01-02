@@ -95,11 +95,23 @@ class Vollbild : Window {
   readonly Panel p; readonly StackPanel inhalt = new StackPanel(); readonly Grid blatt = new Grid(); readonly Viewbox rahmen; readonly TranslateTransform wander = new TranslateTransform(); readonly TextBlock hilfe; readonly List<Action<Werte>> felder = new List<Action<Werte>>(); readonly DispatcherTimer uhr = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
   readonly System.Drawing.Rectangle ort; IntPtr h; string stand; int ruhe, sek; Point maus = new Point(-1, -1);
   public static bool Gross { get { return Schoner.Aktiv ? Einst.S("schoner.ansicht", "gross") == "gross" : Einst.S("voll.ansicht") == "gross"; } }
+  // 0 Standard, 1 Laberdeck, 2 Hell
+  static int Design { get { return Einst.I("voll.design", 0, 0, 2); } }
+  Laberdeck deck;
+  void Hellen() { bool an = Design == 2; var g = (Grid)Content; g.Background = Design == 1 ? F.B("#05070B") : Background; if (an == (g.Effect != null)) return; g.Effect = an ? Umkehr.Neu() : null; p.LogoBild.Effect = g.Effect == null ? null : Umkehr.Neu(); }   // das Logo vorab umkehren, dann sieht es aus wie immer
+  void DeckBauen() { double w = Math.Max(1, ActualWidth) * .97, ho = Math.Max(1, ActualHeight) * .96, u = Math.Min(w / 1600, ho / 900); deck = new Laberdeck(w / u, ho / u, p.LogoBild.Visibility == Visibility.Visible ? p.LogoBild.Source : null); blatt.Children.Add(deck); DeckNeu(); }
+  // "Alles" zeigt jeden Wert, den der Rechner liefert
+  void DeckNeu() {
+    if (deck == null) return; var l = new List<Deckwert>(); var w = p.Letzte;
+    if (p.FernAn) foreach (var x in FernBau.L(p.Fern, "gross").Take(30)) { var v = FernBau.Zahlen(x, "v"); l.Add(new Deckwert { Gruppe = Sprache.L(FernBau.S(x, "titel")), Art = Sprache.L(FernBau.S(x, "art")), W = FernBau.S(x, "w"), E = Sprache.L(FernBau.S(x, "e")), F = FernBau.Hex(x, "f"), Stufe = FernBau.S(x, "rot") == "True" ? 2 : FernBau.Hex(x, "fw").ToUpper() == "#FFB300" ? 1 : 0, Anteil = v.Count > 0 ? v[v.Count - 1] : double.NaN, Grenzen = FernBau.Zahlen(x, "g") }); }
+    else if (w != null) { var a = Messwert.Sortiert().Where(x => Gross ? x.An : x.Wert(w) != "–").ToList(); if (a.Count == 0) a = Messwert.Sortiert().Where(x => x.Vorgabe).ToList(); foreach (var x in a) { var v = x.Verlauf(); var fa = x.Farbe(w); l.Add(new Deckwert { Gruppe = Sprache.L(x.Name), Art = Sprache.L(x.Art), W = x.Wert(w), E = Sprache.L(x.Einheit), F = Einst.Farbe(x.Ber), Stufe = fa == F.Rot ? 2 : fa == F.Orange ? 1 : 0, Anteil = v.Count > 0 ? v[v.Count - 1] : double.NaN, Grenzen = x.Grenzen() }); } }
+    var k = p.KopfText; deck.Setze(l, k[0], k[1], k[2], p.FernAn);
+  }
   public Vollbild(Panel panel, System.Drawing.Rectangle schirm) {
     p = panel; ort = schirm; Title = "Systempanel Vollbild"; WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = true; WindowStartupLocation = WindowStartupLocation.Manual; Left = -4000; Top = 0; Width = 800; Height = 600; FontFamily = F.Schrift; UseLayoutRounding = true;
     Background = new LinearGradientBrush(F.B("#121923").Color, F.B("#05080C").Color, 90); blatt.Children.Add(inhalt); rahmen = new Viewbox { Stretch = Stretch.Uniform, Child = blatt, RenderTransform = wander };
     hilfe = F.T("Esc beendet das Vollbild   ·   Leertaste wechselt die Ansicht", 20, F.Text); hilfe.HorizontalAlignment = HorizontalAlignment.Center; var hf = new Border { Background = F.B("#1A212C", .95), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 9, 18, 10), Margin = new Thickness(0, 0, 0, 24), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Child = hilfe };
-    var g = new Grid(); g.Children.Add(rahmen); g.Children.Add(hf); Content = g;
+    var g = new Grid { Background = Background }; g.Children.Add(rahmen); g.Children.Add(hf); Content = g;
     SourceInitialized += (s, e) => { h = new WindowInteropHelper(this).Handle; Win.SetWindowPos(h, new IntPtr(-1), ort.X, ort.Y, ort.Width, ort.Height, 0x10); };
     Loaded += (s, e) => { Win.SetWindowPos(h, new IntPtr(-1), ort.X, ort.Y, ort.Width, ort.Height, 0x10); UpdateLayout(); Bauen(); uhr.Start(); }; SizeChanged += (s, e) => { rahmen.Margin = new Thickness(ActualWidth * .015, ActualHeight * .02, ActualWidth * .015, ActualHeight * .02); if (uhr.IsEnabled) Bauen(); };
     if (Schoner.Aktiv) { hf.Visibility = Visibility.Collapsed; Cursor = Cursors.None; uint seit = Schoner.Letzte; int ab = Environment.TickCount; var wacht = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; wacht.Tick += (s, e) => { if (Schoner.Letzte != seit) { wacht.Stop(); Close(); } else if (Schoner.Ende > 0 && unchecked(Environment.TickCount - ab) > Schoner.Ende * 60000) { wacht.Stop(); Schoner.Abgelaufen(); Close(); } }; wacht.Start(); Closed += (s, e) => wacht.Stop(); }
@@ -109,7 +121,7 @@ class Vollbild : Window {
     MouseLeftButtonDown += (s, e) => { string z = Panel.Zone(e.OriginalSource); if (e.ClickCount == 2) Close(); else if (z.EndsWith("Kurve")) p.Klick(z); };
     Activated += (s, e) => Win.SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x13); Deactivated += (s, e) => Dispatcher.BeginInvoke(new Action(Nachlassen), DispatcherPriority.Background);
     var me = new ContextMenu(); Action<string, Action> m = (t, a) => { var i = new MenuItem { Header = new Textfeld { Text = t } }; i.Click += (s, e) => a(); me.Items.Add(i); }; m("Ansicht wechseln", Wechseln); m("Optionen", p.OptionenAuf); m("Vollbild beenden", Close); me.Opened += (s, e) => { ruhe = -100000; Cursor = Cursors.Arrow; }; me.Closed += (s, e) => ruhe = 0; ContextMenu = me;
-    Closed += (s, e) => { uhr.Stop(); Wach(false); Leeren(); };
+    Closed += (s, e) => { uhr.Stop(); Wach(false); Leeren(); p.LogoBild.Effect = null; };
   }
   static void Wach(bool an) { SetThreadExecutionState(an ? 0x80000003u : 0x80000000u); }   // Bildschirm bleibt an
   // Wird auf demselben Bildschirm ein anderes Programm benutzt, rutscht das Vollbild dahinter
@@ -117,9 +129,9 @@ class Vollbild : Window {
   void Wechseln() { Einst.Setze("voll.ansicht", Gross ? "alles" : "gross"); Einst.Sichern(); Bauen(); }
   static void Loesen(FrameworkElement e) { var v = e.Parent as System.Windows.Controls.Panel; if (v != null) v.Children.Remove(e); }
   static IEnumerable<Kurve> Kurven(Border b) { var s = b.Child as StackPanel; return s == null ? new Kurve[0] : s.Children.OfType<Kurve>().Where(x => x.Visibility == Visibility.Visible); }
-  void Leeren() { foreach (var f in p.Flaechen.Values) foreach (var k in Kurven(f)) k.Height = 44; Loesen(p.Kopf); Loesen(p.LogoBild); foreach (var f in p.Flaechen.Values) Loesen(f); inhalt.Children.Clear(); felder.Clear(); }
+  void Leeren() { if (deck != null) { blatt.Children.Remove(deck); deck = null; } foreach (var f in p.Flaechen.Values) foreach (var k in Kurven(f)) k.Height = 44; Loesen(p.Kopf); Loesen(p.LogoBild); foreach (var f in p.Flaechen.Values) Loesen(f); inhalt.Children.Clear(); felder.Clear(); }
   public void Bauen() {
-    if (!IsLoaded) return; Leeren(); stand = null; inhalt.Children.Add(p.Kopf); double kopf = 0; if (p.Kopf.Visibility == Visibility.Visible) { p.Kopf.Measure(new Size(1500, double.PositiveInfinity)); kopf = p.Kopf.DesiredSize.Height; }
+    if (!IsLoaded) return; Leeren(); stand = null; Hellen(); if (Design == 1) { DeckBauen(); return; } inhalt.Children.Add(p.Kopf); double kopf = 0; if (p.Kopf.Visibility == Visibility.Visible) { p.Kopf.Measure(new Size(1500, double.PositiveInfinity)); kopf = p.Kopf.DesiredSize.Height; }
     double w = Math.Max(1, ActualWidth), ho = Math.Max(1, ActualHeight); p.LogoBild.Margin = new Thickness(0, 4, 10, 0); blatt.Children.Add(p.LogoBild); if (Gross) Grosse(w, ho, kopf); else Spalten(w, ho, kopf); if (p.Letzte != null) foreach (var f in felder) f(p.Letzte);
   }
   // Probiert alle Verteilungen auf ein bis vier Spalten und nimmt die mit der groessten Darstellung
@@ -129,7 +141,7 @@ class Vollbild : Window {
     for (int k = 1; k <= n; k++) for (int z = 0, alle = (int)Math.Pow(k, n); z < alle; z++) { var s = new double[k]; var a = new int[n]; for (int i = 0, r = z; i < n; i++, r /= k) { a[i] = r % k; s[a[i]] += hoch[i] + (s[a[i]] > 0 ? L : 0); } if (a[0] != 0 || s.Any(x => x == 0)) continue; double m = Math.Min(w / (k * B + (k - 1) * L), ho / (s.Max() + kopf)); for (int i = 1; i < n; i++) if (a[i] < a[i - 1]) m *= .98; if (m > best + .001) { best = m; wahl = a; sp = k; } }
     double breit = w * .99 / best / sp - L, ziel = ho * .99 / best - kopf; var reihe = new StackPanel { Orientation = Orientation.Horizontal }; for (int k = 0; k < sp; k++) { double da2 = 0; var ku = new List<Kurve>(); for (int i = 0; i < n; i++) if (wahl[i] == k) { da2 += hoch[i] + (da2 > 0 ? L : 0); ku.AddRange(Kurven(da[i])); } foreach (var x in ku) x.Height = 44 + Math.Max(0, ziel - da2) / ku.Count; var s = new StackPanel { Width = Math.Max(B, breit), Margin = new Thickness(k == 0 ? 0 : L, 0, 0, 0) }; for (int i = 0; i < n; i++) if (wahl[i] == k) { da[i].Margin = new Thickness(0, s.Children.Count == 0 ? 0 : L, 0, 0); if (k == sp - 1 && s.Children.Count == 0) p.Platzlassen(da[i]); s.Children.Add(da[i]); } reihe.Children.Add(s); } inhalt.Children.Add(reihe);
   }
-  public void FernNeu() { if (Gross) Bauen(); else { UpdateLayout(); string s = string.Join(" ", p.Flaechen.Values.Select(x => x.Visibility == Visibility.Visible ? Math.Round(x.ActualHeight).ToString() : "-").ToArray()); if (stand == null) stand = s; else if (stand != s) Bauen(); } Wandern(); }
+  public void FernNeu() { if (Design == 1) DeckNeu(); else if (Gross) Bauen(); else { UpdateLayout(); string s = string.Join(" ", p.Flaechen.Values.Select(x => x.Visibility == Visibility.Visible ? Math.Round(x.ActualHeight).ToString() : "-").ToArray()); if (stand == null) stand = s; else if (stand != s) Bauen(); } Wandern(); }
   // Kacheln wachsen in die Hoehe, bis der Bildschirm ausgenutzt ist
   static double Hoehe(double ho, double kopf, double mass, int zeilen, double l) { return Math.Max(190, (ho * .99 / mass - kopf) / zeilen - l); }
   // Keine Reihe mit nur einer Kachel
@@ -154,6 +166,7 @@ class Vollbild : Window {
   }
   // Nach jeder Messung: Werte eintragen, bei geaenderter Hoehe neu verteilen, Bild gegen Einbrennen leicht verschieben
   public void Neu(Werte w) {
+    if (Design == 1) { DeckNeu(); Wandern(); return; }
     foreach (var f in felder) f(w); if (!Gross) { UpdateLayout(); string s = string.Join(" ", p.Flaechen.Values.Select(x => x.Visibility == Visibility.Visible ? Math.Round(x.ActualHeight).ToString() : "-").ToArray()); if (stand == null) stand = s; else if (stand != s) Bauen(); }
     Wandern();
   }
@@ -238,7 +251,8 @@ class Optionen : Window {
     l.MouseLeftButtonUp += (a, b) => { fertig(); l.ReleaseMouseCapture(); }; l.LostMouseCapture += (a, b) => fertig();
   }
   void Voll() {
-    var s = Karte("Ansicht"); Wahl(s, "Ansicht", new[] { "Alles", "Nur die wichtigsten Werte" }, Vollbild.Gross ? 1 : 0, n => { Einst.Setze("voll.ansicht", n == 1 ? "gross" : "alles"); Getan(); Neu(); }); Action folge = () => { }; if (Vollbild.Gross) { var g = Zweier(s); foreach (var m0 in Messwert.Alle.OrderBy(x => "cgonb".IndexOf(x.Ber[0]))) { var m = m0; var c = Schalter(g, m.Titel + ": " + m.Art, m.An, v => { m.An = v; Getan(); folge(); }); c.Margin = new Thickness(0, 5, 24, 5); } } else Notiz(s, "Zeigt alle Bereiche, die unter „Inhalt“ eingeschaltet sind.");
+    var s = Karte("Design"); Wahl(s, "Design", new[] { "Standard", "Laberdeck", "Hell" }, Einst.I("voll.design", 0, 0, 2), n => { Einst.Setze("voll.design", n); Getan(); });
+    s = Karte("Ansicht"); Wahl(s, "Ansicht", new[] { "Alles", "Nur die wichtigsten Werte" }, Vollbild.Gross ? 1 : 0, n => { Einst.Setze("voll.ansicht", n == 1 ? "gross" : "alles"); Getan(); Neu(); }); Action folge = () => { }; if (Vollbild.Gross) { var g = Zweier(s); foreach (var m0 in Messwert.Alle.OrderBy(x => "cgonb".IndexOf(x.Ber[0]))) { var m = m0; var c = Schalter(g, m.Titel + ": " + m.Art, m.An, v => { m.An = v; Getan(); folge(); }); c.Margin = new Thickness(0, 5, 24, 5); } } else Notiz(s, "Zeigt alle Bereiche, die unter „Inhalt“ eingeschaltet sind.");
     if (Vollbild.Gross) { s = Karte("Reihenfolge der Kacheln"); var fl = new StackPanel { Background = Brushes.Transparent }; s.Children.Add(fl); folge = () => Folge(fl); folge(); Notiz(s, "Mit der Maus ziehen."); Knopf(s, "Vorgegebene Reihenfolge", () => { Einst.Weg("voll.folge"); Getan(); folge(); });
       s = Karte("Namen in den Kacheln"); Wahl(s, "NameCpu", new[] { "Prozessor", "CPU", "Modell" }, Einst.I("voll.nameCpu", 0, 0, 2), n => { Einst.Setze("voll.nameCpu", n); Getan(); }); Wahl(s, "NameGpu", new[] { "Grafikkarte", "GPU", "Modell" }, Einst.I("voll.nameGpu", 0, 0, 2), n => { Einst.Setze("voll.nameGpu", n); Getan(); }); }
     var b = System.Windows.Forms.Screen.AllScreens; if (b.Length > 1) { s = Karte("Bildschirm"); var n = new List<string> { "Wo das Panel liegt" }; for (int i = 0; i < b.Length; i++) n.Add("Bildschirm " + (i + 1) + "  (" + b[i].Bounds.Width + " × " + b[i].Bounds.Height + ")"); Wahl(s, "Schirm", n.ToArray(), Einst.I("voll.schirm", 0, 0, b.Length), x => { Einst.Setze("voll.schirm", x); Getan(); }); }

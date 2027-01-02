@@ -48,7 +48,7 @@ struct Laberdeck: View {
         text(c, x.art.uppercased(), k * 0.84, tx + 12, o + k * 0.8, Self.nacht, platz: tb - 24)
         // Fester Platz fuer die Zahl, rechtsbuendig: nichts springt
         let pegel: CGFloat = max(12, min(30, h * 0.085)), platz = h - k - pegel - 24, muster = x.e == L("U/min") && x.w.count < 6 ? "8.888" : x.w.count < 2 ? "88" : x.w, eg = min(44, max(20, platz * 0.26)), eb = Self.breite(x.e.uppercased(), eg)
-        var zg = platz * 1.02; let zb = Self.breite(muster, zg), frei = b - eb - 26; if zb > frei { zg *= frei / zb }; let feld = Self.breite(muster, zg), grund = o + h - pegel - max(14, zg * 0.17) - max(0, platz - zg * 0.95) * 0.3
+        var zg = platz * 1.02; let zb = Self.breite(muster, zg), frei = b - eb - 26; if zb > frei { zg *= frei / zb }; let feld = Self.breite(muster, zg), grund = o + h - pegel - max(14, zg * 0.19) - max(0, platz - zg * 0.95) * 0.3
         text(c, x.w, zg, l + 6 + feld, grund, x.stufe == 2 ? rot : x.stufe == 1 ? orange : .white, rechts: true); text(c, x.e.uppercased(), eg, l + feld + 20, grund, x.f)
         let n = max(12, min(48, Int(b / 14))), sb = b / CGFloat(n); for j in 0..<n { let q = (Double(j) + 0.5) / Double(n), s = x.grenzen.count == 2 ? (q >= x.grenzen[1] ? rot : q >= x.grenzen[0] ? orange : x.f) : x.f; flaeche(c, l + CGFloat(j) * sb, o + h - pegel, sb - 4, pegel, s, x.anteil.isFinite && q <= x.anteil ? 1 : 0.17) } }
     // Die aktuellen Messwerte als Bits, sie laufen durch die dunklen Felder; ein Wert leuchtet

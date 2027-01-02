@@ -57,14 +57,16 @@ Item {
     }
 
     // ---- Freigeben: fern.py hält die Verbindung nach außen, das Panel liefert ihm alle 2 s den Stand ----
-    property string innen: ""; property string fehler: ""; property int lauf: 0
+    property string innen: ""; property string fehler: ""; property int lauf: 0; property double gut: 0   // letzte Antwort des eigenen Dienstes
     readonly property bool an: k.fernFrei
     onAnChanged: { if (!an && innen) schick({ ende: true }); innen = ""; fehler = ""; if (an) lauf++ }
     Component.onCompleted: if (an) lauf++
-    P5.DataSource { engine: "executable"; connectedSources: root.an && root.lauf ? [root.py + "dienst # " + root.lauf] : []; onNewData: (q, d) => { root.innen = ""; if (!root.an) return; if ((d["stdout"] || "").trim() === "belegt") root.fehler = "Port 47800 ist schon belegt."; else if ((d["exit code"] || 0) > 2) root.fehler = "Für die Freigabe fehlt python3."; neustart.restart() } }
+    P5.DataSource { engine: "executable"; connectedSources: root.an && root.lauf ? [root.py + "dienst # " + root.lauf] : []; onNewData: (q, d) => { root.innen = ""; if (!root.an) return; if ((d["stdout"] || "").trim() === "belegt") { if (Date.now() - root.gut > 15000) root.belegt.restart() } else if ((d["exit code"] || 0) > 2) root.fehler = "Für die Freigabe fehlt python3."; neustart.restart() } }
+    // Oft ist es nur der eigene Dienst von vor dem Neuladen, der weiterarbeitet; erst melden, wenn keiner antwortet
+    readonly property Timer belegt: Timer { interval: 12000; onTriggered: if (root.an && Date.now() - root.gut > 12000) root.fehler = "Port 47800 ist schon belegt." }
     Timer { id: neustart; interval: 20000; onTriggered: if (root.an) root.lauf++ }
     P5.DataSource { id: lies; engine: "executable"; onNewData: (q, d) => { disconnectSource(q); const t = (d["stdout"] || "").trim(); if (q.startsWith("python3")) { if (/^\d{8}$/.test(t)) root.k.fernCode = t } else if (/^[0-9a-f]{48}$/.test(t)) root.innen = t } }
-    function schick(j) { const x = new XMLHttpRequest(); x.open("POST", "http://127.0.0.1:47800/stand"); x.setRequestHeader("X-Innen", innen); x.onreadystatechange = () => { if (x.readyState === 4 && x.status === 403) innen = "" }; x.send(JSON.stringify(j)) }
+    function schick(j) { const x = new XMLHttpRequest(); x.open("POST", "http://127.0.0.1:47800/stand"); x.setRequestHeader("X-Innen", innen); x.onreadystatechange = () => { if (x.readyState !== 4) return; if (x.status === 403) innen = ""; else if (x.status >= 200 && x.status < 300) { gut = Date.now(); fehler = ""; belegt.stop() } }; x.send(JSON.stringify(j)) }
     Timer { interval: 2000; repeat: true; running: root.an; onTriggered: { if (!/^\d{8}$/.test(root.k.fernCode)) lies.connectSource(root.py + "code"); else if (!root.innen) lies.connectSource("sh -c 'cat \"$XDG_RUNTIME_DIR/systempanel-fern\"'"); else if (root.cpu.ramGenutzt > 0) root.schick({ code: root.k.fernCode, stand: root.abbild() }) } }
 
     // ---- Einen anderen Rechner zeigen ----

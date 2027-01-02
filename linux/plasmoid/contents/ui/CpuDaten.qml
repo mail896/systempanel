@@ -12,7 +12,6 @@ Item {
     readonly property real ramGenutzt: zahl(sRam.value) / gib
     readonly property real ramGesamt: Math.max(zahl(sRamGesamt.value) / gib, 0.001)
     readonly property real ramAnteil: ramGenutzt / ramGesamt
-    readonly property real zwischenspeicher: zahl(sCache.value) / gib
     readonly property real swapGenutzt: zahl(sSwap.value) / gib
     readonly property int threads: Math.max(1, zahl(sThreads.value))
     readonly property real betrieb: zahl(sBetrieb.value)
@@ -43,7 +42,6 @@ Item {
     Sensors.Sensor { id: sThreads; sensorId: "cpu/all/coreCount"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sRam; sensorId: "memory/physical/used"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sRamGesamt; sensorId: "memory/physical/total"; updateRateLimit: 2000 }
-    Sensors.Sensor { id: sCache; sensorId: "memory/physical/cache"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sSwap; sensorId: "memory/swap/used"; updateRateLimit: 2000 }
     Sensors.Sensor { id: sBetrieb; sensorId: "os/system/uptime"; updateRateLimit: 2000 }
 

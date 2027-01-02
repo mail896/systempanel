@@ -152,7 +152,7 @@ final class Fenster: NSWindow {
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.platz() } }
         for (n, an) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] { DistributedNotificationCenter.default().addObserver(forName: .init(n), object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.gesperrt = an; if an, self?.voll?.schoner == true { self?.voll?.ende() } } } }
         for (n, an) in [(NSMenu.didBeginTrackingNotification, true), (NSMenu.didEndTrackingNotification, false)] { NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.menueOffen = an; if an { self?.hinweisWeg() } } } }
-        let m = self.m; Thread.detachNewThread { while true { let w = m.s.hole(), l = m.s.langsam; DispatchQueue.main.async { MainActor.assumeIsolated { m.neu(w, l); Messwert.merke(m); self.nebenbei(); if Freigabe.eine.an { Freigabe.eine.setze(abbild(m)) }; self.pruefe() } }; Thread.sleep(forTimeInterval: 2) } } }
+        let m = self.m; Thread.detachNewThread { while true { autoreleasepool { let w = m.s.hole(), l = m.s.langsam; DispatchQueue.main.async { MainActor.assumeIsolated { m.neu(w, l); Messwert.merke(m); self.nebenbei(); if Freigabe.eine.an { Freigabe.eine.setze(abbild(m)) }; self.pruefe() } } }; Thread.sleep(forTimeInterval: 2) } } }
     // Alle zwei Sekunden: Leerlauf und faellige Versionspruefung
     var gesperrt = false, fertigBei: Date?
     func nebenbei() {

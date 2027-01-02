@@ -8,6 +8,11 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 - Linux: Die Fernanzeige meldete nach dem Neuladen der Oberfläche „Port 47800 ist schon belegt“, obwohl die Freigabe lief.
 - Linux: Direkt nach dem Neuladen galt kurz auch der richtige Code der Fernanzeige als falsch. Browser und iPad mussten ihn dann neu eingeben.
 - Fernanzeige: widerstandsfähiger gegen absichtlich langsame oder fehlerhafte Anfragen.
+- Browser: Nach erneutem Verbinden fragte die Seite die Werte doppelt ab.
+- Mac: Das Panel gab nach jedem Ping eine Verbindung nicht wieder frei. Im Dauerbetrieb sammelten sich so Tausende an.
+- Windows: Der Fehlerbericht macht jetzt alle IPv4-Adressen unkenntlich, nicht nur die gängigen Bereiche.
+- Windows: Ohne NVIDIA-Karte steht kein Fehler mehr im Protokoll. Die Netzwerkgeschwindigkeit stimmt auch nach einer Zeitumstellung, und ihre Schreibweise folgt der eingestellten Sprache.
+- Linux: Bei Notebooks warnt „CPU-Lüfter steht“ erst ab 92 °C, weil manche Lüfter dort erst spät anlaufen.
 
 *Linux: sharing no longer reports the port as being in use while it is actually working.*
 

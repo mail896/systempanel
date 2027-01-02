@@ -17,7 +17,7 @@ struct Langsam { var router = "–", internet = "–", oeffentlich = "–", gesu
 func sysText(_ n: String) -> String { var g = 0; sysctlbyname(n, nil, &g, nil, 0); guard g > 0 else { return "" }; var b = [CChar](repeating: 0, count: g); sysctlbyname(n, &b, &g, nil, 0); return String(cString: b) }
 func sysZahl(_ n: String) -> Int { var v: Int64 = 0; var g = 8; return sysctlbyname(n, &v, &g, nil, 0) == 0 ? Int(v) : 0 }
 func registry(_ klasse: String) -> [String: Any]? { let s = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching(klasse)); guard s != 0 else { return nil }; defer { IOObjectRelease(s) }; var p: Unmanaged<CFMutableDictionary>?; return IORegistryEntryCreateCFProperties(s, &p, nil, 0) == KERN_SUCCESS ? p?.takeRetainedValue() as? [String: Any] : nil }
-func lauf(_ prog: String, _ a: [String]) -> String { let p = Process(), r = Pipe(); p.executableURL = URL(fileURLWithPath: prog); p.arguments = a; p.standardOutput = r; p.standardError = FileHandle.nullDevice; guard (try? p.run()) != nil else { return "" }; let d = r.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); return String(decoding: d, as: UTF8.self) }
+func lauf(_ prog: String, _ a: [String]) -> String { let p = Process(), r = Pipe(); p.executableURL = URL(fileURLWithPath: prog); p.arguments = a; p.standardOutput = r; p.standardError = FileHandle.nullDevice; guard (try? p.run()) != nil else { return "" }; let d = r.fileHandleForReading.readDataToEndOfFile(); try? r.fileHandleForReading.close(); p.waitUntilExit(); return String(decoding: d, as: UTF8.self) }
 
 final class Sammler: @unchecked Sendable {
     let chip = sysText("machdep.cpu.brand_string"), modell = sysText("hw.model"), pKerne = sysZahl("hw.perflevel0.logicalcpu"), eKerne = sysZahl("hw.perflevel1.logicalcpu"); private(set) var gpuKerne = 0
@@ -27,16 +27,17 @@ final class Sammler: @unchecked Sendable {
     var name: String { ["Mac16,10": "Mac mini (2024)", "Mac16,11": "Mac mini (2024)", "Mac16,1": "MacBook Pro 14″ (2024)"][modell] ?? modell }
 
     init() { _ = smc_start(); energie = energie_start(); gpuKerne = (registry("IOAccelerator")?["gpu-core-count"] as? Int) ?? 0
-        Thread.detachNewThread { [weak self] in var letzteIP = 0.0, alt = "-", akkuZeit = -1e9; while let s = self { s.sperre.lock(); let r = s._router; s.sperre.unlock()
+        Thread.detachNewThread { [weak self] in var letzteIP = 0.0, alt = "-", akkuZeit = -1e9; while let s = self { let pause = autoreleasepool { () -> Double in s.sperre.lock(); let r = s._router; s.sperre.unlock()
             let ro = r.isEmpty ? "–" : s.ping(r), i = s.ping("9.9.9.9"); let jetzt = ProcessInfo.processInfo.systemUptime; var o: String?
             if !Einst.sicht("netz/Bereich") || !Einst.sicht("netz/Öffentliche IP") { o = "–"; letzteIP = 0 } else if r != alt || jetzt - letzteIP > 600 || s.langsam.oeffentlich == "–" { o = s.oeffentlich(); letzteIP = jetzt; alt = r }   // hoechstens alle 10 Minuten oder nach Netzwechsel
             if jetzt - akkuZeit > 21600, registry("AppleSmartBattery") != nil { akkuZeit = jetzt; let q = lauf("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"])   // dieselbe Angabe wie in den Systemeinstellungen
                 if let r = q.range(of: "maximum_capacity\" : \""), let p = Int(q[r.upperBound...].prefix { $0.isNumber }) { s.sperre.lock(); s._langsam.gesundheit = p; s.sperre.unlock() } }
-            s.sperre.lock(); s._langsam.router = ro; s._langsam.internet = i; if let o { s._langsam.oeffentlich = o }; s.sperre.unlock(); Thread.sleep(forTimeInterval: r.isEmpty ? 2 : 15) } } }
+            s.sperre.lock(); s._langsam.router = ro; s._langsam.internet = i; if let o { s._langsam.oeffentlich = o }; s.sperre.unlock(); return r.isEmpty ? 2 : 15 }; Thread.sleep(forTimeInterval: pause) } } }   // ohne autoreleasepool bliebe von jedem Ping eine Pipe offen
     private func ping(_ z: String) -> String { let t = lauf("/sbin/ping", ["-n", "-c", "1", "-t", "2", z]); guard let r = t.range(of: "time=") else { return "keine Antwort" }; let v = Double(t[r.upperBound...].prefix { $0 != " " }) ?? 0; return v < 1 ? "< 1 ms" : Z(v, v < 10 ? 1 : 0) + " ms" }
     // Eigene Adresse bei Cloudflare erfragen; ohne Kennung, nur ein normaler Seitenaufruf
     private func oeffentlich() -> String { var o = "–"; let s = DispatchSemaphore(value: 0); var q = URLRequest(url: URL(string: "https://1.1.1.1/cdn-cgi/trace")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5); q.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
-        URLSession(configuration: .ephemeral).dataTask(with: q) { d, _, _ in if let d, let z = String(decoding: d, as: UTF8.self).split(separator: "\n").first(where: { $0.hasPrefix("ip=") }) { o = String(z.dropFirst(3)) }; s.signal() }.resume(); _ = s.wait(timeout: .now() + 6); return o }
+        let sitzung = URLSession(configuration: .ephemeral); defer { sitzung.finishTasksAndInvalidate() }   // sonst bleibt sie im Speicher
+        sitzung.dataTask(with: q) { d, _, _ in if let d, let z = String(decoding: d, as: UTF8.self).split(separator: "\n").first(where: { $0.hasPrefix("ip=") }) { o = String(z.dropFirst(3)) }; s.signal() }.resume(); _ = s.wait(timeout: .now() + 6); return o }
     // Im Leerlauf schaltet der Mac die Grafik ab, ihre Fuehler liefern dann nichts. Bis zum naechsten Wert gilt der letzte, hoechstens fuenf Minuten.
     private var grafikGrad: (wert: Double, zeit: Double)?
     private func grafik(_ jetzt: Double) -> Double? { if let x = smc(["Tg0H", "Tg0L", "Tg0D", "Tg0P", "Tg0V", "Tg0Y", "Tg0e", "Tg0k", "Tg0n"]) { grafikGrad = (x, jetzt); return x }; guard let g = grafikGrad, jetzt - g.zeit < 300 else { return nil }; return g.wert }

@@ -111,7 +111,7 @@ static class Hwinfo {
 
 class Sammler {
   int ramTakt; double ramVolt; IntPtr cGrenze; IntPtr q, cLast, cTakt, cWatt, cLesen, cSchreiben, gpu; IntPtr[] cFaden; bool nv; ManagementObject brett; double nenn = 3600;
-  Dictionary<string, long[]> netz = new Dictionary<string, long[]>(); DateTime netzZeit = DateTime.MinValue, nvVersuch = DateTime.MinValue;
+  Dictionary<string, long[]> netz = new Dictionary<string, long[]>(); ulong netzZeit; DateTime nvVersuch = DateTime.MinValue;
   volatile Dictionary<char, Ssd> ssds = new Dictionary<char, Ssd>(); volatile List<KeyValuePair<double, Ssd>> linux = new List<KeyValuePair<double, Ssd>>();
   public static volatile bool OhneIp;   // Kachel ausgeblendet: dann auch keine Abfrage
   public static bool Beispiel;   // Bildschirmfoto mit Beispieladressen (RFC 5737)
@@ -157,15 +157,15 @@ class Sammler {
       uint g1, g2, br; int st; if (Nvml.nvmlDeviceGetCurrPcieLinkGeneration(gpu, out g1) == 0 && Nvml.nvmlDeviceGetMaxPcieLinkGeneration(gpu, out g2) == 0 && Nvml.nvmlDeviceGetCurrPcieLinkWidth(gpu, out br) == 0) w.Pcie = "Gen " + g1 + "/" + g2 + " x" + br; if (Nvml.nvmlDeviceGetPerformanceState(gpu, out st) == 0) w.GpuStufe = st;
       ulong br2; uint mi, ma; if (Nvml.nvmlDeviceGetCurrentClocksThrottleReasons(gpu, out br2) == 0) w.GpuBremse = (br2 & 0x68) != 0 ? "Temperatur" : (br2 & 0x80) != 0 ? "Stromversorgung" : (br2 & 4) != 0 ? "Powerlimit" : (br2 & 1) != 0 ? "Leerlauf" : "keine"; if (Nvml.nvmlDeviceGetPowerManagementLimitConstraints(gpu, out mi, out ma) == 0) w.GpuGrenzeMax = ma / 1000.0;
       if (Treiber == "–") { var v = new byte[80]; if (Nvml.nvmlSystemGetDriverVersion(v, 80) == 0) Treiber = System.Text.Encoding.ASCII.GetString(v).Split('\0')[0]; }
-    } catch (DllNotFoundException x) { Log.Fehler("NVIDIA", x); nvVersuch = DateTime.Now.AddHours(1); } catch (EntryPointNotFoundException x) { Log.Fehler("NVIDIA", x); nvVersuch = DateTime.Now.AddHours(1); nv = false; }
+    } catch (DllNotFoundException) { nvVersuch = DateTime.Now.AddHours(1); }   // keine NVIDIA-Karte catch (EntryPointNotFoundException x) { Log.Fehler("NVIDIA", x); nvVersuch = DateTime.Now.AddHours(1); nv = false; }
   }
   void Netz(Werte w) {
-    var jetzt = DateTime.UtcNow; double s = (jetzt - netzZeit).TotalSeconds; var neu = new Dictionary<string, long[]>();
+    ulong jetzt = Win.GetTickCount64(); double s = Math.Max(.1, (jetzt - netzZeit) / 1000.0); var neu = new Dictionary<string, long[]>();
     int best; if (Win.GetBestInterface(0x09090909, out best) != 0) best = -1;
     foreach (var n in NetworkInterface.GetAllNetworkInterfaces()) { if (n.OperationalStatus != OperationalStatus.Up || n.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue; var ei = n.GetIPProperties(); IPv4InterfaceProperties v4; try { v4 = ei.GetIPv4Properties(); } catch (NetworkInformationException) { continue; } if (v4 == null || v4.Index != best) continue;
       var z = n.GetIPStatistics(); var a = new[] { z.BytesReceived, z.BytesSent }; neu[n.Id] = a; long[] v; if (s < 60 && netz.TryGetValue(n.Id, out v)) { w.Laden = Math.Max(0, a[0] - v[0]) / s; w.Senden = Math.Max(0, a[1] - v[1]) / s; } w.Geladen = a[0]; w.Gesendet = a[1]; w.Geraet = n.Name;
       foreach (var u in ei.UnicastAddresses) if (u.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) { w.Ip = u.Address.ToString(); break; } foreach (var g in ei.GatewayAddresses) if (g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) { gateway = g.Address.ToString(); break; } foreach (var ns in ei.DnsAddresses) if (ns.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) { w.Dns = ns.ToString(); break; }
-      double t = n.Speed / 1e6; w.Tempo = t <= 0 ? "–" : t >= 1000 ? (t / 1000).ToString(t % 1000 != 0 ? "N1" : "N0", CultureInfo.GetCultureInfo("de-DE")) + " Gbit/s" : t.ToString("N0") + " Mbit/s"; }
+      double t = n.Speed / 1e6; w.Tempo = t <= 0 ? "–" : t >= 1000 ? F.Z(t / 1000, t % 1000 != 0 ? 1 : 0) + " Gbit/s" : F.Z(t, 0) + " Mbit/s"; }
     netz = neu; netzZeit = jetzt;
   }
   // Kurzer Stand ins Protokoll: was kommt an, was fehlt

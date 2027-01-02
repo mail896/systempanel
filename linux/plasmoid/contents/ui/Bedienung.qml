@@ -67,7 +67,7 @@ Item {
     function zustaende() {
         const l = [], a = (id, ber, kurz, text, noetig) => l.push({ id: id, ber: ber, kurz: kurz, text: text, noetig: noetig }), ct = Math.round(cpu.temperatur), gt = Math.round(gpu.temperatur)
         if (ct >= einst.k.warnCpu) a("cpu", "cpu", "Zu heiß: " + ct + " °C", "Der Prozessor ist seit mindestens 30 Sekunden " + ct + " °C heiß.", 15)
-        if (zahl(cpu.luefterCpu) === 0 && ct >= 80) a("luefter", "cpu", "CPU-Lüfter steht bei " + ct + " °C", "Der CPU-Lüfter steht, obwohl der Prozessor " + ct + " °C heiß ist.", 30)
+        if (zahl(cpu.luefterCpu) === 0 && ct >= (board.akku ? 92 : 80)) a("luefter", "cpu", "CPU-Lüfter steht bei " + ct + " °C", "Der CPU-Lüfter steht, obwohl der Prozessor " + ct + " °C heiß ist.", 30)
         if (gt >= einst.k.warnGpu) a("gpu", "gpu", "Zu heiß: " + gt + " °C", "Die Grafikkarte ist seit mindestens 30 Sekunden " + gt + " °C heiß.", 15)
         if (zahl(gpu.luefter) === 0 && gt >= 80) a("gpuluefter", "gpu", "Lüfter steht bei " + gt + " °C", "Der Lüfter der Grafikkarte steht, obwohl sie " + gt + " °C heiß ist.", 30)
         if (board.wandler >= einst.k.warnVrm) a("vrm", "board", "Spannungswandler: " + board.wandler + " °C", "Die Spannungswandler sind seit mindestens 30 Sekunden " + board.wandler + " °C heiß.", 15)

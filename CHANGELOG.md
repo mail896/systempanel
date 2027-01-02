@@ -10,11 +10,11 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 - Fernanzeige: widerstandsfähiger gegen absichtlich langsame oder fehlerhafte Anfragen.
 - Browser: Nach erneutem Verbinden fragte die Seite die Werte doppelt ab.
 - Mac: Das Panel gab nach jedem Ping eine Verbindung nicht wieder frei. Im Dauerbetrieb sammelten sich so Tausende an.
-- Windows: Der Fehlerbericht macht jetzt alle IPv4-Adressen unkenntlich, nicht nur die gängigen Bereiche.
+- Windows: Der Fehlerbericht macht jetzt fast alle IPv4-Adressen unkenntlich, bisher nur einige Bereiche.
 - Windows: Ohne NVIDIA-Karte steht kein Fehler mehr im Protokoll. Die Netzwerkgeschwindigkeit stimmt auch nach einer Zeitumstellung, und ihre Schreibweise folgt der eingestellten Sprache.
 - Linux: Bei Notebooks warnt „CPU-Lüfter steht“ erst ab 92 °C, weil manche Lüfter dort erst spät anlaufen.
 
-*Linux: sharing no longer reports the port as being in use while it is actually working.*
+*Linux: sharing no longer reports the port as being in use while it is actually working, and no longer rejects the correct code right after a reload. macOS: the panel leaked one pipe per ping. Windows: the error report hides more IP addresses. The remote display copes better with slow or malformed requests.*
 
 ## [2.3.0](https://github.com/mail896/systempanel/releases/tag/v2.3.0) – 02.01.2027
 

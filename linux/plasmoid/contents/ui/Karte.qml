@@ -82,7 +82,7 @@ Item {
             id: feld
             x: 11 * karte.u; y: 7 * karte.u; spacing: 3 * karte.u; width: Math.min(300 * karte.u, breite.reduce((a, b) => Math.max(a, b), 0))
             property var breite: hin.zeilen.map((s, i) => Math.ceil((i ? schrift : schriftFett).advanceWidth(s)) + 2)
-            Repeater { model: hin.zeilen; Text { textFormat: Text.PlainText; required property var modelData; required property int index; width: feld.width; wrapMode: Text.WordWrap; text: modelData; color: index ? "#d5dce4" : "white"; font.weight: index ? Font.Normal : Font.DemiBold; font.pixelSize: (index ? 12 : 13) * karte.u } }
+            Repeater { model: hin.zeilen; Text { textFormat: Text.PlainText; required property var modelData; required property int index; width: feld.width; wrapMode: Text.WordWrap; text: Sprache.t(modelData); color: index ? "#d5dce4" : "white"; font.weight: index ? Font.Normal : Font.DemiBold; font.pixelSize: (index ? 12 : 13) * karte.u } }
         }
         FontMetrics { id: schrift; font.pixelSize: 12 * karte.u }
         FontMetrics { id: schriftFett; font.pixelSize: 13 * karte.u; font.weight: Font.DemiBold }

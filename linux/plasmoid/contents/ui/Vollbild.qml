@@ -21,7 +21,7 @@ Window {
     Timer { interval: 1000; running: voll.visible; repeat: true; onTriggered: voll.stelle() }
     Timer { interval: voll.einst.k.schonerEnde * 60000; running: voll.schoner && voll.einst.k.schonerEnde > 0; onTriggered: { voll.abgelaufen(); voll.close() } }
     signal zu()
-    title: "Systempanel Vollbild"; color: "#090d13"; flags: Qt.Window | Qt.FramelessWindowHint
+    title: Sprache.L("Systempanel Vollbild"); color: "#090d13"; flags: Qt.Window | Qt.FramelessWindowHint
     onClosing: zu()
     function wechseln() { einst.k.vollGross = !gross }
     // Der Bildschirm bleibt an, solange das Vollbild offen ist: je eine Minute, damit nach dem Schließen nichts übrig bleibt
@@ -109,12 +109,12 @@ Window {
                         x: p.s * (b + 12) * gr.u; y: p.z * (gr.h + 12) * gr.u
                         width: b * gr.u; height: gr.h * gr.u; radius: 16 * gr.u; u: gr.u; farbe: Teile.farbe(w.f); warnt: !!w.rot
                         Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: gr.h * 0.62 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : []; g: Array.isArray(k.w.g) ? k.w.g.slice(0, 2).map(Number) : [] }
-                        Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Teile.text(k.w.titel); width: (k.b - 40) * gr.u; color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8 }
-                        Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 39 * gr.u; text: Teile.text(k.w.art); color: "#d5dce4"; font.pixelSize: 19 * gr.u }
+                        Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Sprache.L(Teile.text(k.w.titel)); width: (k.b - 40) * gr.u; color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8 }
+                        Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 39 * gr.u; text: Sprache.L(Teile.text(k.w.art)); color: "#d5dce4"; font.pixelSize: 19 * gr.u }
                         // Fester Platz für die Zahl (Drehzahlen vier Stellen, sonst zwei), rechtsbündig: Größe und Einheit bleiben stehen
-                        TextMetrics { id: mass; text: Teile.text(k.w.e) === "U/min" && Teile.text(k.w.w).length < 6 ? "8.888" : Teile.text(k.w.w).length < 2 ? "88" : Teile.text(k.w.w); font.pixelSize: 88; font.weight: Font.DemiBold }
-                        Text { textFormat: Text.PlainText; id: zahl; width: Math.max(implicitWidth, mass.advanceWidth * 1.02 * font.pixelSize / 88); horizontalAlignment: Text.AlignRight; x: 20 * gr.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 2 * gr.u; text: Teile.text(k.w.w); color: Teile.farbe(k.w.fw); font.pixelSize: Math.max(20, 88 * Math.min(gr.u, ((k.b - 36) * gr.u - einheit.width - 9 * gr.u) / Math.max(1, mass.advanceWidth * 1.02))); font.weight: Font.DemiBold }
-                        Text { textFormat: Text.PlainText; id: einheit; anchors.left: zahl.right; anchors.leftMargin: 9 * gr.u; anchors.baseline: zahl.baseline; text: Teile.text(k.w.e); color: "#a9b4c0"; font.pixelSize: 30 * gr.u }
+                        TextMetrics { id: mass; text: Sprache.L(Teile.text(k.w.e) === "U/min" && Teile.text(k.w.w).length < 6 ? "8.888" : Teile.text(k.w.w).length < 2 ? "88" : Teile.text(k.w.w)); font.pixelSize: 88; font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; id: zahl; width: Math.max(implicitWidth, mass.advanceWidth * 1.02 * font.pixelSize / 88); horizontalAlignment: Text.AlignRight; x: 20 * gr.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 2 * gr.u; text: Sprache.L(Teile.text(k.w.w)); color: Teile.farbe(k.w.fw); font.pixelSize: Math.max(20, 88 * Math.min(gr.u, ((k.b - 36) * gr.u - einheit.width - 9 * gr.u) / Math.max(1, mass.advanceWidth * 1.02))); font.weight: Font.DemiBold }
+                        Text { textFormat: Text.PlainText; id: einheit; anchors.left: zahl.right; anchors.leftMargin: 9 * gr.u; anchors.baseline: zahl.baseline; text: Sprache.L(Teile.text(k.w.e)); color: "#a9b4c0"; font.pixelSize: 30 * gr.u }
                     }
                 }
             }
@@ -126,7 +126,7 @@ Window {
         visible: !voll.schoner
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 24
         width: text.width + 36; height: text.height + 20; radius: 10; color: "#f01a212c"
-        Text { textFormat: Text.PlainText; id: text; anchors.centerIn: parent; text: "Esc beendet das Vollbild   ·   Leertaste wechselt die Ansicht"; color: "#d5dce4"; font.pixelSize: 20 }
+        Text { textFormat: Text.PlainText; id: text; anchors.centerIn: parent; text: Sprache.L("Esc beendet das Vollbild   ·   Leertaste wechselt die Ansicht"); color: "#d5dce4"; font.pixelSize: 20 }
         Timer { interval: 5000; running: voll.visible; onTriggered: hilfe.visible = false }
     }
     MouseArea {

@@ -19,19 +19,19 @@ KCM.SimpleKCM {
     component Notiz: QQC2.Label { opacity: 0.7; wrapMode: Text.WordWrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 24 }
     footer: Fuss {}
     Kirigami.FormLayout {
-        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Diesen Rechner freigeben" }
-        QQC2.CheckBox { id: frei; text: "Anzeige im eigenen Netz freigeben"; onToggled: if (checked && !/^\d{8}$/.test(seite.cfg_fernCode)) ruf.connectSource(seite.py + "code") }
-        QQC2.Label { visible: !!seite.cfg_fernFehler; text: seite.cfg_fernFehler; color: Kirigami.Theme.negativeTextColor }
-        RowLayout { visible: frei.checked; Kirigami.FormData.label: "Code:"; Kirigami.SelectableLabel { text: seite.cfg_fernCode.slice(0, 4) + " " + seite.cfg_fernCode.slice(4); font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.6; font.bold: true } QQC2.Button { text: "Neuer Code"; onClicked: ruf.connectSource(seite.py + "code") } }
-        Kirigami.SelectableLabel { visible: frei.checked && seite.adressen.length > 0; Kirigami.FormData.label: "Im Browser öffnen:"; text: seite.adressen.map(a => "http://" + a + ":47800").join("\n") }
-        Notiz { text: "Andere Panels und Browser im selben Netz können dann zusehen, aber nichts ändern. IP-Adressen werden nicht übertragen. Die Verbindung ist unverschlüsselt, schalte sie nur in Netzen ein, denen du vertraust. Gilt nach „Anwenden“." }
-        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Anderen Rechner hier anzeigen" }
-        QQC2.CheckBox { text: "Anderen Rechner zeigen"; checked: seite.cfg_fernZeigen; onToggled: seite.cfg_fernZeigen = checked }
-        QQC2.Button { text: seite.sucht ? "Sucht" : "Im Netz suchen"; icon.name: "search"; enabled: !seite.sucht; onClicked: { seite.sucht = true; ruf.connectSource(seite.py + "suche") } }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: Sprache.L("Diesen Rechner freigeben") }
+        QQC2.CheckBox { id: frei; text: Sprache.L("Anzeige im eigenen Netz freigeben"); onToggled: if (checked && !/^\d{8}$/.test(seite.cfg_fernCode)) ruf.connectSource(seite.py + "code") }
+        QQC2.Label { visible: !!seite.cfg_fernFehler; text: Sprache.L(seite.cfg_fernFehler); color: Kirigami.Theme.negativeTextColor }
+        RowLayout { visible: frei.checked; Kirigami.FormData.label: Sprache.L("Code:"); Kirigami.SelectableLabel { text: Sprache.L(seite.cfg_fernCode.slice(0, 4) + " " + seite.cfg_fernCode.slice(4)); font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.6; font.bold: true } QQC2.Button { text: Sprache.L("Neuer Code"); onClicked: ruf.connectSource(seite.py + "code") } }
+        Kirigami.SelectableLabel { visible: frei.checked && seite.adressen.length > 0; Kirigami.FormData.label: Sprache.L("Im Browser öffnen:"); text: Sprache.L(seite.adressen.map(a => "http://" + a + ":47800").join("\n")) }
+        Notiz { text: Sprache.L("Andere Panels und Browser im selben Netz können dann zusehen, aber nichts ändern. IP-Adressen werden nicht übertragen. Die Verbindung ist unverschlüsselt, schalte sie nur in Netzen ein, denen du vertraust. Gilt nach „Anwenden“.") }
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: Sprache.L("Anderen Rechner hier anzeigen") }
+        QQC2.CheckBox { text: Sprache.L("Anderen Rechner zeigen"); checked: seite.cfg_fernZeigen; onToggled: seite.cfg_fernZeigen = checked }
+        QQC2.Button { text: Sprache.L(seite.sucht ? "Sucht" : "Im Netz suchen"); icon.name: "search"; enabled: !seite.sucht; onClicked: { seite.sucht = true; ruf.connectSource(seite.py + "suche") } }
         Repeater { model: seite.gefunden || []; QQC2.Button { required property var modelData; text: modelData[1] + "  (" + modelData[0] + ")"; onClicked: adresse.text = modelData[0] } }
-        Notiz { visible: !!seite.gefunden && !seite.gefunden.length; text: "Kein freigegebenes Panel gefunden. Die Suche reicht nur bis zum Router. Liegt der andere Rechner in einem anderen Netz, zum Beispiel WLAN statt Kabel, tippe seine Adresse ein." }
+        Notiz { visible: !!seite.gefunden && !seite.gefunden.length; text: Sprache.L("Kein freigegebenes Panel gefunden. Die Suche reicht nur bis zum Router. Liegt der andere Rechner in einem anderen Netz, zum Beispiel WLAN statt Kabel, tippe seine Adresse ein.") }
         QQC2.TextField { id: adresse; Kirigami.FormData.label: "Adresse:"; validator: RegularExpressionValidator { regularExpression: /[A-Za-z0-9.-]+(:\d{1,5})?/ } }
         QQC2.TextField { id: code; Kirigami.FormData.label: "Code:"; inputMethodHints: Qt.ImhDigitsOnly; validator: RegularExpressionValidator { regularExpression: /\d{8}/ } }
-        Notiz { text: "Umschalten geht auch per Rechtsklick auf das Panel, und das Vollbild klappt damit ebenfalls." }
+        Notiz { text: Sprache.L("Umschalten geht auch per Rechtsklick auf das Panel, und das Vollbild klappt damit ebenfalls.") }
     }
 }

@@ -32,9 +32,9 @@ ColumnLayout {
         spacing: 6 * ab.u
         Item {
             width: parent.width; height: 16 * ab.u
-            Text { text: "Grafikspeicher"; color: "#d5dce4"; font.pixelSize: 13 * ab.u }
+            Text { text: Sprache.L("Grafikspeicher"); color: "#d5dce4"; font.pixelSize: 13 * ab.u }
             Text { anchors.right: parent.right; color: "white"; font.pixelSize: 13 * ab.u; font.weight: Font.DemiBold
-                text: ab.daten.vramGenutzt.toLocaleString(Qt.locale("de_DE"), "f", 1) + " von " + Math.round(ab.daten.vramGesamt) + " GB" }
+                text: Sprache.L(ab.daten.vramGenutzt.toLocaleString(Qt.locale("de_DE"), "f", 1) + " von " + Math.round(ab.daten.vramGesamt) + " GB") }
         }
         Rectangle {
             width: parent.width; height: 9 * ab.u; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.10)

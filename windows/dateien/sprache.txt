@@ -414,3 +414,22 @@ Nur manche Grafikkarten melden das. {}	Only some graphics cards report this. {}
 In den letzten 24 Stunden	In the last 24 hours
 Anzeige	Display
 Spannungswandler und Board	VRM and board
+Zeigt Prozessor, Grafikkarte, Netzwerk, Laufwerke und Mainboard auf dem Desktop.	Shows processor, graphics card, network, drives and mainboard on the desktop.
+Installiert ist Version {}. Deine Einstellungen bleiben erhalten.	Version {} is installed. Your settings are kept.
+Verknüpfung auf dem Desktop	Shortcut on the desktop
+Installieren	Install
+Neu installieren	Reinstall
+Aktualisieren	Update
+Schließen	Close
+Systempanel von diesem PC entfernen?	Remove Systempanel from this PC?
+Auch Einstellungen und Logo löschen	Also delete settings and logo
+Systempanel ist entfernt.	Systempanel has been removed.
+Systempanel wird entfernt	Removing Systempanel
+Systempanel braucht ein 64-Bit-Windows.	Systempanel needs 64-bit Windows.
+Dateien werden kopiert	Copying files
+Verknüpfungen werden angelegt	Creating shortcuts
+Autostart wird eingerichtet	Setting up start at sign-in
+Panel wird gestartet	Starting the panel
+Fertig. Das Panel liegt auf dem Desktop, Rechtsklick darauf öffnet die Optionen.\nProzessor-Temperatur und Gehäuselüfter brauchen HWiNFO. Das Panel hilft dabei: Optionen, „Sensoren“.	Done. The panel is on the desktop, right-click it for the options.\nProcessor temperature and case fans need HWiNFO. The panel helps with that: Options, "Sensors".
+Das hat nicht geklappt: {}\nProtokoll: {}	That did not work: {}\nLog: {}
+Das Panel ist nicht gestartet. Vielleicht blockiert es ein Schutzprogramm oder „Smart App Control“.	The panel did not start. A security program or "Smart App Control" may be blocking it.

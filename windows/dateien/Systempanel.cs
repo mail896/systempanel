@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 using System.Runtime.InteropServices; using System.Threading; using System.Windows; using System.Windows.Controls; using System.Windows.Input; using System.Windows.Interop; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Shapes;
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 [assembly: System.Reflection.AssemblyTitle("Systempanel")]
-[assembly: System.Reflection.AssemblyVersion("2.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.3.0.0")]
 
 class Laufwerk { public string Pfad = "", Name; public double Frei, Gesamt; public Ssd Ssd; }
 class Eigen { public string Id, Titel, Sensor, Wert; }   // ein in HWiNFO Gadget freigegebener Wert
@@ -191,7 +191,7 @@ static class F {
   public static SolidColorBrush B(string s, double a = 1) { var c = (Color)ColorConverter.ConvertFromString(s); c.A = (byte)Math.Round(255 * a); var b = new SolidColorBrush(c); b.Freeze(); return b; }
   public static readonly Brush Weiss = B("#FFFFFF"), Matt = B("#93A0AD"), Text = B("#D5DCE4"), Einheit = B("#A9B4C0"), Spur = B("#FFFFFF", .10), Kachel = B("#FFFFFF", .055), Rot = B("#FF5252"), Orange = B("#FFB300"), Gruen = B("#76B900"), Blau = B("#29B6F6"), Lila = B("#AB7DF6"), Hellgruen = B("#9BE015"), Tuerkis = B("#26C6A6"), Koralle = B("#FF8A50"), Gelb = B("#FFCA4F");
   public static string Z(double v, int n) { return v.ToString("N" + n, De); }
-  public static FormattedText Ft(string s, double g, Brush b, bool fett) { return new FormattedText(s, De, FlowDirection.LeftToRight, new Typeface(Schrift, FontStyles.Normal, fett ? FontWeights.SemiBold : FontWeights.Normal, FontStretches.Normal), g, b); }
+  public static FormattedText Ft(string s, double g, Brush b, bool fett) { return new FormattedText(Sprache.L(s), De, FlowDirection.LeftToRight, new Typeface(Schrift, FontStyles.Normal, fett ? FontWeights.SemiBold : FontWeights.Normal, FontStretches.Normal), g, b); }
   public static TextBlock T(string s, double g, Brush b, bool fett = false) { return new Textfeld { Text = s, FontSize = g, Foreground = b, FontWeight = fett ? FontWeights.SemiBold : FontWeights.Normal, TextTrimming = TextTrimming.CharacterEllipsis }; }
   public static string Menge(double b) { string[] e = { "B", "KB", "MB", "GB", "TB" }; int i = 0; while (b >= 1000 && i < 4) { b /= 1000; i++; } return Z(b, i < 2 || b >= 100 ? 0 : 1) + " " + e[i]; }
   public static string Rate(double b) { return b < 50000 ? "0 MB/s" : Z(b / 1e6, b < 1e7 ? 1 : 0) + " MB/s"; }

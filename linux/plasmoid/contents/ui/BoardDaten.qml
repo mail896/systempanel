@@ -49,7 +49,7 @@ Item {
                 const watt = f[8] === "charge" ? i * n[5] / 1e12 : i / 1e6
                 root.akku = { status: f[0], entlaedt: ent, netz: !ent && watt < 0.5,   // weder laden noch entladen: der Strom kommt aus dem Netzteil
                     ladung: n[2] > 0 ? Math.min(100, n[1] / n[2] * 100) : 0, gesundheit: n[3] > 0 ? Math.min(100, n[2] / n[3] * 100) : 0, watt: watt, zyklen: n[6], temp: f[7] ? root.grad(f[7]) : "–",
-                    text: { Charging: "lädt", Discharging: "Akkubetrieb", Full: "voll, am Netzteil", "Not charging": "am Netzteil, lädt nicht" }[f[0]] || "am Netzteil", restzeit: h > 0 && h < 48 ? Math.floor(h) + " h " + Math.floor(h % 1 * 60) + " min" : "–" }
+                    text: Sprache.L({ Charging: "lädt", Discharging: "Akkubetrieb", Full: "voll, am Netzteil", "Not charging": "am Netzteil, lädt nicht" }[f[0]] || "am Netzteil", restzeit: h > 0 && h < 48 ? Math.floor(h) + " h " + Math.floor(h % 1 * 60) + " min" : "–") }
             } else root.akku = null
             root.wandler = Math.round(root.zahl(w.wandler) / 1000)
             root.board = w.platine ? w.platine.split(/\s+/).map(t => Math.round(Number(t) / 1000)).join(" / ") + " °C" : "–"

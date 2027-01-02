@@ -3,7 +3,7 @@
 using System; using System.Diagnostics; using System.IO; using System.Linq; using System.Reflection; using System.Runtime.InteropServices; using System.Security.Principal; using System.Threading;
 using System.Windows; using System.Windows.Controls; using System.Windows.Documents; using System.Windows.Media; using System.Windows.Media.Imaging; using Microsoft.Win32;
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-[assembly: AssemblyTitle("Systempanel Setup")] [assembly: AssemblyProduct("Systempanel")] [assembly: AssemblyCompany("Marc Schulz (aka LaberPapa)")] [assembly: AssemblyCopyright("Marc Schulz (aka LaberPapa) 2027, MIT")] [assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyTitle("Systempanel Setup")] [assembly: AssemblyProduct("Systempanel")] [assembly: AssemblyCompany("Marc Schulz (aka LaberPapa)")] [assembly: AssemblyCopyright("Marc Schulz (aka LaberPapa) 2027, MIT")] [assembly: AssemblyVersion("2.3.0.0")]
 
 static class Arbeit {
   const string Name = "Systempanel", Deinst = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Systempanel", Seite = "https://github.com/mail896/systempanel";
@@ -48,8 +48,8 @@ static class Arbeit {
 
 class Fenster : Window {
   static SolidColorBrush B(string s) { var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(s)); b.Freeze(); return b; }
-  static TextBlock T(string s, double g, string f, bool fett = false) { return new TextBlock { Text = s, FontSize = g, Foreground = B(f), FontWeight = fett ? FontWeights.SemiBold : FontWeights.Normal, TextWrapping = TextWrapping.Wrap }; }
-  static Button K(string s, bool blau) { var k = new Button { Content = s, Foreground = Brushes.White, FontSize = 15, Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0, 0, 10, 0) }; var t = new ControlTemplate(typeof(Button)); var r = new FrameworkElementFactory(typeof(Border)); r.SetValue(Border.CornerRadiusProperty, new CornerRadius(8)); r.SetValue(Border.PaddingProperty, new Thickness(20, 8, 20, 9)); r.SetValue(Border.BackgroundProperty, B(blau ? "#1E88C9" : "#2A313B")); r.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter))); t.VisualTree = r; k.Template = t; return k; }
+  static TextBlock T(string s, double g, string f, bool fett = false) { return new Textfeld { Text = s, FontSize = g, Foreground = B(f), FontWeight = fett ? FontWeights.SemiBold : FontWeights.Normal, TextWrapping = TextWrapping.Wrap }; }
+  static Button K(string s, bool blau) { var k = new Button { Content = new Textfeld { Text = s }, Foreground = Brushes.White, FontSize = 15, Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0, 0, 10, 0) }; var t = new ControlTemplate(typeof(Button)); var r = new FrameworkElementFactory(typeof(Border)); r.SetValue(Border.CornerRadiusProperty, new CornerRadius(8)); r.SetValue(Border.PaddingProperty, new Thickness(20, 8, 20, 9)); r.SetValue(Border.BackgroundProperty, B(blau ? "#1E88C9" : "#2A313B")); r.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter))); t.VisualTree = r; k.Template = t; return k; }
   static CheckBox H(Panel p, string s, bool an) { var c = new CheckBox { Content = T(s, 14, "#D5DCE4"), IsChecked = an, Margin = new Thickness(0, 5, 0, 5), VerticalContentAlignment = VerticalAlignment.Center }; p.Children.Add(c); return c; }
   readonly TextBlock stand = T("", 14, "#93A0AD"); readonly StackPanel mitte = new StackPanel(), unten = new StackPanel { Orientation = Orientation.Horizontal }; bool laeuft;
   public Fenster(bool entfernen) {
@@ -68,6 +68,6 @@ class Fenster : Window {
 }
 static class Programm {
   [STAThread] static int Main(string[] a) { bool weg = a.Contains("/entfernen"); if (a.Contains("/still")) { try { if (weg) Arbeit.Entfernen(false, s => { }); else Arbeit.Installieren(a.Contains("/ohneautostart") ? false : Arbeit.Autostart, Arbeit.Tisch, s => { }); return 0; } catch (Exception x) { Arbeit.Zeile("FEHLER " + x); return 1; } }
-    if (a.Length == 2 && a[0] == "/bild") { new Application(); var f = new Fenster(false) { Left = -4000, WindowStartupLocation = WindowStartupLocation.Manual }; f.Show(); f.UpdateLayout(); var c = (FrameworkElement)f.Content; var dv = new DrawingVisual(); using (var d = dv.RenderOpen()) { d.DrawRectangle(f.Background, null, new Rect(0, 0, f.ActualWidth, f.ActualHeight)); d.DrawRectangle(new VisualBrush(c) { Stretch = Stretch.None }, null, new Rect(26, 24, c.ActualWidth, c.ActualHeight)); } var r = new RenderTargetBitmap((int)f.ActualWidth, (int)f.ActualHeight, 96, 96, PixelFormats.Pbgra32); r.Render(dv); var p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(r)); using (var s = File.Create(a[1])) p.Save(s); return 0; }
-    new Application().Run(new Fenster(weg)); return 0; }
+    if (a.Length == 2 && a[0] == "/bild") { Sprache.Stelle(2); new Application(); var f = new Fenster(false) { Left = -4000, WindowStartupLocation = WindowStartupLocation.Manual }; f.Show(); f.UpdateLayout(); var c = (FrameworkElement)f.Content; var dv = new DrawingVisual(); using (var d = dv.RenderOpen()) { d.DrawRectangle(f.Background, null, new Rect(0, 0, f.ActualWidth, f.ActualHeight)); d.DrawRectangle(new VisualBrush(c) { Stretch = Stretch.None }, null, new Rect(26, 24, c.ActualWidth, c.ActualHeight)); } var r = new RenderTargetBitmap((int)f.ActualWidth, (int)f.ActualHeight, 96, 96, PixelFormats.Pbgra32); r.Render(dv); var p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(r)); using (var s = File.Create(a[1])) p.Save(s); return 0; }
+    Sprache.Stelle(0); new Application().Run(new Fenster(weg)); return 0; }
 }

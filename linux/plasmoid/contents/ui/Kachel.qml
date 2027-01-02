@@ -16,7 +16,7 @@ Rectangle {
     color: Qt.rgba(1, 1, 1, 0.055)
     Column {
         anchors.centerIn: parent; width: parent.width - 8 * parent.u; spacing: 1
-        Text { textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: titel; color: "#93a0ad"; font.pixelSize: 11 * u }
-        Text { textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: wert; color: farbe; font.pixelSize: 15 * u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8 }
+        Text { textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Sprache.L(titel); color: "#93a0ad"; font.pixelSize: 11 * u }
+        Text { textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Sprache.L(wert); color: farbe; font.pixelSize: 15 * u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 8 }
     }
 }

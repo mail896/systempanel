@@ -5,11 +5,11 @@ static class Sprache {
   public static bool En { get; private set; }
   static Dictionary<string, string> fest; static List<KeyValuePair<Regex, string>> muster; static readonly Dictionary<string, string> fertig = new Dictionary<string, string>(); static readonly object schloss = new object();
   // 0 wie das System, 1 Deutsch, 2 Englisch
-  public static void Stelle(int wahl) { bool n = wahl == 2 || wahl != 1 && CultureInfo.InstalledUICulture.TwoLetterISOLanguageName != "de" && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "de"; if (n && fest == null) Lade(); En = n; lock (schloss) fertig.Clear(); Textfeld.Neu(); }
+  public static void Stelle(int wahl) { bool n = wahl == 2 || wahl != 1 && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "de"; if (n && fest == null) Lade(); En = n; lock (schloss) fertig.Clear(); Textfeld.Neu(); }
   // sprache.txt: deutsch <Tab> englisch, {} steht fuer einen wechselnden Teil ({0}, {1} bei anderer Reihenfolge)
   static void Lade() {
     var f = new Dictionary<string, string>(); var m = new List<KeyValuePair<int, KeyValuePair<Regex, string>>>();
-    using (var q = Assembly.GetExecutingAssembly().GetManifestResourceStream("sprache.txt")) if (q != null) using (var r = new StreamReader(q, Encoding.UTF8)) { string z; while ((z = r.ReadLine()) != null) { var t = z.Split('\t'); if (z.StartsWith("#") || t.Length != 2) continue; if (!t[0].Contains("{}")) { f[t[0]] = t[1]; continue; } var s = t[0].Split(new[] { "{}" }, StringSplitOptions.None); m.Add(new KeyValuePair<int, KeyValuePair<Regex, string>>(s.Sum(x => x.Length), new KeyValuePair<Regex, string>(new Regex("^" + string.Join("(.+?)", s.Select(Regex.Escape).ToArray()) + "$", RegexOptions.Singleline | RegexOptions.CultureInvariant), t[1]))); } }
+    using (var q = Assembly.GetExecutingAssembly().GetManifestResourceStream("sprache.txt")) if (q != null) using (var r = new StreamReader(q, Encoding.UTF8)) { string z; while ((z = r.ReadLine()) != null) { var t = z.Replace("\\n", "\n").Split('\t'); if (z.StartsWith("#") || t.Length != 2) continue; if (!t[0].Contains("{}")) { f[t[0]] = t[1]; continue; } var s = t[0].Split(new[] { "{}" }, StringSplitOptions.None); m.Add(new KeyValuePair<int, KeyValuePair<Regex, string>>(s.Sum(x => x.Length), new KeyValuePair<Regex, string>(new Regex("^" + string.Join("(.+?)", s.Select(Regex.Escape).ToArray()) + "$", RegexOptions.Singleline | RegexOptions.CultureInvariant), t[1]))); } }
     muster = m.OrderByDescending(x => x.Key).Select(x => x.Value).ToList(); fest = f;
   }
   static string Text(string s, int tiefe) {

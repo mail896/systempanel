@@ -42,6 +42,7 @@
     <entry name="vollLaufzeit" type="Bool"><default>true</default></entry>
     <entry name="vollVerlauf" type="Int"><default>1</default></entry>
     <entry name="vollLinien" type="Bool"><default>true</default></entry>
+    <entry name="sprache" type="Int"><default>0</default></entry>
     <entry name="vollFolge" type="StringList"><default></default></entry>
     <entry name="vollNameCpu" type="Int"><default>0</default></entry>
     <entry name="vollNameGpu" type="Int"><default>0</default></entry>

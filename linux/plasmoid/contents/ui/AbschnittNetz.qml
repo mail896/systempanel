@@ -22,9 +22,9 @@ ColumnLayout {
         color: Qt.rgba(farbe.r, farbe.g, farbe.b, 0.10)
         Column {
             anchors.verticalCenter: parent.verticalCenter; x: 14 * ab.u; width: parent.width - 2 * x; spacing: 1
-            Text { text: pfeil + "  " + titel; color: farbe; font.pixelSize: 12 * ab.u }
-            Text { width: parent.width; text: ab.daten.menge(wert) + "/s"; color: "white"; font.pixelSize: 20 * ab.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10 }
-            Text { text: ab.daten.mbit(wert); color: "#93a0ad"; font.pixelSize: 11 * ab.u }
+            Text { text: Sprache.L(pfeil + "  " + titel); color: farbe; font.pixelSize: 12 * ab.u }
+            Text { width: parent.width; text: Sprache.L(ab.daten.menge(wert) + "/s"); color: "white"; font.pixelSize: 20 * ab.u; font.weight: Font.DemiBold; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10 }
+            Text { text: Sprache.L(ab.daten.mbit(wert)); color: "#93a0ad"; font.pixelSize: 11 * ab.u }
         }
     }
 

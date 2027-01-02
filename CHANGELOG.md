@@ -2,6 +2,13 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
+## 2.3.0 – noch nicht veröffentlicht
+
+**Neu**
+- Oberfläche auf Deutsch oder Englisch, umschaltbar in den Optionen unter „Aussehen“. Ab Werk richtet sie sich nach dem System. Das gilt auch für die Ansicht im Browser, Meldungen und das Windows-Setup.
+
+*The user interface is now available in English. It follows the system language, or choose it under "Aussehen" (Appearance).*
+
 ## [2.2.0](https://github.com/mail896/systempanel/releases/tag/v2.2.0) – 02.01.2027
 
 **Neu**

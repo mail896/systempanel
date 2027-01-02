@@ -4,7 +4,12 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 
 ## 2.2 – noch nicht veröffentlicht
 
+**Neu**
+- Verlauf in den großen Kacheln: Zeitraum wählbar, von 1 Minute bis 1 Stunde.
+- Die eingestellten Warngrenzen erscheinen in den großen Kacheln als feine Linien, orange und rot. Abschaltbar.
+
 **Geändert**
+- Windows und Linux: Werte werden ab der eingestellten Warngrenze rot und kurz davor orange. Vorher waren diese Farben fest eingebaut.
 - In den Optionen steht unten jetzt das Symbol des Systempanels statt eines persönlichen Logos. Ein eigenes Logo lässt sich weiterhin einstellen.
 
 ## [2.1.2](https://github.com/mail896/systempanel/releases/tag/v2.1.2) – 02.01.2027

@@ -14,6 +14,8 @@ KCM.SimpleKCM {
     property alias cfg_vollWandern: wandern.checked
     property alias cfg_vollUhr: uhr.checked
     property alias cfg_vollLaufzeit: lauf.checked
+    property alias cfg_vollVerlauf: dauer.currentIndex
+    property alias cfg_vollLinien: linien.checked
     property alias cfg_schonerAn: an.checked
     property alias cfg_schonerNach: nach.value
     property alias cfg_schonerEnde: ende.value
@@ -29,6 +31,8 @@ KCM.SimpleKCM {
             Repeater { model: Teile.werte; QQC2.CheckBox { required property var modelData; readonly property var p: modelData[0].split("/"); text: (p[0] === "board" ? "" : Teile.namen[p[0]] + ": ") + p[1]; checked: seite.werte.includes(modelData[0]); onToggled: { const a = seite.werte.filter(x => x !== modelData[0]); if (checked) a.push(modelData[0]); seite.cfg_vollWerte = a } } }
         }
         QQC2.ComboBox { visible: Qt.application.screens.length > 1; Kirigami.FormData.label: "Bildschirm:"; model: ["Wo das Panel liegt"].concat(Array.from(Qt.application.screens).map(s => s.name)); currentIndex: Math.min(seite.cfg_vollSchirm, count - 1); onActivated: i => seite.cfg_vollSchirm = i }
+        QQC2.ComboBox { id: dauer; Kirigami.FormData.label: "Verlauf in den Kacheln:"; model: ["1 Minute", "2 Minuten", "5 Minuten", "15 Minuten", "1 Stunde"] }
+        QQC2.CheckBox { id: linien; text: "Warngrenzen als feine Linien zeigen" }
         QQC2.CheckBox { id: wach; Kirigami.FormData.label: "Verhalten:"; text: "Bildschirm eingeschaltet lassen" }
         QQC2.CheckBox { id: wandern; text: "Bild gegen Einbrennen leicht verschieben" }
         QQC2.CheckBox { id: uhr; text: "Uhrzeit neben dem Namen zeigen" }

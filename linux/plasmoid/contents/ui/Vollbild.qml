@@ -108,7 +108,7 @@ Window {
                         readonly property real b: gr.breit(index)
                         x: index % gr.m.k * (b + 12) * gr.u; y: Math.floor(index / gr.m.k) * (gr.h + 12) * gr.u
                         width: b * gr.u; height: gr.h * gr.u; radius: 16 * gr.u; u: gr.u; farbe: Teile.farbe(w.f); warnt: !!w.rot
-                        Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: gr.h * 0.62 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : [] }
+                        Andeutung { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; height: gr.h * 0.62 * gr.u; u: gr.u; farbe: k.f; w: Array.isArray(k.w.v) ? k.w.v.slice(-60) : []; g: Array.isArray(k.w.g) ? k.w.g.slice(0, 2).map(Number) : [] }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 14 * gr.u; text: Teile.text(k.w.titel); color: k.farbe; font.pixelSize: 19 * gr.u; font.weight: Font.DemiBold }
                         Text { textFormat: Text.PlainText; x: 20 * gr.u; y: 39 * gr.u; text: Teile.text(k.w.art); color: "#d5dce4"; font.pixelSize: 19 * gr.u }
                         // Fester Platz für die Zahl (Drehzahlen vier Stellen, sonst zwei), rechtsbündig: Größe und Einheit bleiben stehen

@@ -36,11 +36,19 @@ Item {
     readonly property var platten: laufwerke.filter(l => sicht("board/Platz:" + l.pfad))
     // Verlauf der letzten zwei Minuten für die großen Werte
     property var reihen: ({})
-    function merke() { for (const x of Teile.werte) { const v = wertVon ? wertVon(x[0])[0] : NaN; reihen[x[0]] = (reihen[x[0]] || []).concat([v]).slice(-60) } }
-    function linie(x) { const l = reihen[x[0]] || [], grad = x[1] === "°C", von = grad ? 20 : 0, bis = grad || x[1] === "%" ? 100 : Math.max(1e-9, ...l.filter(v => !isNaN(v))) * 1.15; return l.map(v => isNaN(v) ? null : Math.round(Math.max(0, Math.min(1, (v - von) / (bis - von))) * 1000) / 1000) }
-    readonly property var grenzen: ({ "cpu/Temperatur": [78, 90], "gpu/Temperatur": [68, 80], "board/Spannungswandler": [95, 110], "board/SSD": [60, 70] })
+    property int zaehler: 0
+    function merke() { zaehler++; for (const x of Teile.werte) { const v = wertVon ? wertVon(x[0])[0] : NaN; reihen[x[0]] = (reihen[x[0]] || []).concat([v]).slice(-1800) } }
+    // Fasst die Messungen (alle zwei Sekunden) zu 60 Schritten zusammen, je Schritt der größte Wert; feste Einteilung, damit nichts flimmert
+    function faecher(l) { const je = [1, 2, 5, 15, 60][Math.max(0, Math.min(4, k.vollVerlauf))] / 2, letzt = Math.floor((zaehler - 1) / je), r = new Array(60).fill(NaN), da = new Array(60).fill(false)
+        l.forEach((v, i) => { const n = 59 - letzt + Math.floor((zaehler - l.length + i) / je); if (n < 0 || n > 59) return; da[n] = true; if (!isNaN(v) && !(r[n] >= v)) r[n] = v })
+        for (let n = 1; n < 59; n++) if (!da[n] && da[n - 1] && da[n + 1]) r[n] = (r[n - 1] + r[n + 1]) / 2
+        return r }
+    function oben(id) { return Math.max(100, grenzen[id] ? grenzen[id][1] + 8 : 0) }
+    function linien(x) { const g = grenzen[x[0]]; return g && k.vollLinien ? g.map(v => (v - 20) / (oben(x[0]) - 20)) : [] }
+    function linie(x) { const l = faecher(reihen[x[0]] || []), grad = x[1] === "°C", von = grad ? 20 : 0, bis = grad ? oben(x[0]) : x[1] === "%" ? 100 : Math.max(1e-9, ...l.filter(v => !isNaN(v))) * 1.15; return l.map(v => isNaN(v) ? null : Math.round(Math.max(0, Math.min(1, (v - von) / (bis - von))) * 1000) / 1000) }
+    readonly property var grenzen: ({ "cpu/Temperatur": [k.warnCpu - 12, k.warnCpu], "gpu/Temperatur": [k.warnGpu - 12, k.warnGpu], "board/Spannungswandler": [k.warnVrm - 15, k.warnVrm], "board/SSD": [k.warnSsd - 10, k.warnSsd] })
     // Ein großer Einzelwert als fertige Angabe
-    function gross(x) { const p = x[0].split("/"), w = wertVon ? wertVon(x[0]) : [NaN, 0], g = grenzen[x[0]] || [Infinity, Infinity], netz = x[0] === "akku/Leistung" && board && board.akku && board.akku.netz; return { titel: p[0] === "board" ? "Mainboard" : Teile.namen[p[0]], art: p[1], w: isNaN(w[0]) ? "–" : netz ? "Netzteil" : bedienung.komma(w[0], w[1]), e: netz ? "" : x[1], f: farben[p[0]], fw: w[0] >= g[1] ? "#ff5252" : w[0] >= g[0] ? "#ffb300" : "#ffffff", rot: w[0] >= g[1], v: linie(x) } }
+    function gross(x) { const p = x[0].split("/"), w = wertVon ? wertVon(x[0]) : [NaN, 0], g = grenzen[x[0]] || [Infinity, Infinity], netz = x[0] === "akku/Leistung" && board && board.akku && board.akku.netz; return { titel: p[0] === "board" ? "Mainboard" : Teile.namen[p[0]], art: p[1], w: isNaN(w[0]) ? "–" : netz ? "Netzteil" : bedienung.komma(w[0], w[1]), e: netz ? "" : x[1], f: farben[p[0]], fw: w[0] >= g[1] ? "#ff5252" : w[0] >= g[0] ? "#ffb300" : "#ffffff", rot: w[0] >= g[1], g: linien(x), v: linie(x) } }
     readonly property var grosseFertig: { if (fernAn) return fern && Array.isArray(fern.gross) ? fern.gross.slice(0, 30) : []; if (bedienung) bedienung.takt; return grosse.filter(x => !fehlt.includes(x[0]) && (x[0].indexOf("akku") !== 0 || frei.akku)).map(x => gross(x)) }
     function hoehe(ber) { if (fernAn || ber === "oc" || ber === "akku") return Teile.freiHoehe(freiBereich(ber)); return Teile.hoehe(ber, aus, platten.length) }
 }

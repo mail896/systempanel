@@ -21,7 +21,7 @@ struct T: View { @Environment(\.u) var u; let s: String, g: CGFloat, f: Color; v
 
 final class Modell: ObservableObject {
     @Published var fern: J?; @Published var fernStand = ""; @Published var fernAn = false
-    var verlauf = [String: [Double]]()   // fuer die grossen Werte im Vollbild
+    var zaehler = 0; var verlauf = [String: [Double]]()   // fuer die grossen Werte im Vollbild
     @Published var w = Werte(); @Published var l = Langsam(); @Published var stufe = [String: Int](); @Published var wache = Waechter(); let s = Sammler()
     var cLast = Reihe(), cRam = Reihe(), gLast = Reihe(), gTemp = Reihe(), nL = Reihe(spitzen: true), nS = Reihe(spitzen: true), extrem = [String: Extrem](), zonen = [String: CGRect](), erst = true, melde: ((Warnung) -> Void)?
     func neu(_ x: Werte, _ y: Langsam) {

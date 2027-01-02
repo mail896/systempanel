@@ -5,8 +5,8 @@ set -e; cd "$(dirname "$0")"; B=build/Systempanel.app
 xcrun --find swiftc >/dev/null 2>&1 || { echo "Es fehlen die Xcode Command Line Tools. Einrichten mit: xcode-select --install"; exit 1; }
 rm -rf build; mkdir -p $B/Contents/MacOS $B/Contents/Resources build/s.iconset
 clang -O2 -w -c -mmacosx-version-min=14.0 sensoren.c -o build/sensoren.o
-swiftc -O -parse-as-library -target arm64-apple-macosx14.0 -import-objc-header sensoren.h Messen.swift Bedienen.swift Optionen.swift Fern.swift Panel.swift build/sensoren.o -framework IOKit -framework SystemConfiguration -o $B/Contents/MacOS/Systempanel
-cp laberpapa.png fern.html $B/Contents/Resources/
+swiftc -O -parse-as-library -target arm64-apple-macosx14.0 -import-objc-header sensoren.h Sprache.swift Messen.swift Bedienen.swift Optionen.swift Fern.swift Panel.swift build/sensoren.o -framework IOKit -framework SystemConfiguration -o $B/Contents/MacOS/Systempanel
+cp laberpapa.png fern.html sprache.txt $B/Contents/Resources/
 $B/Contents/MacOS/Systempanel --symbol build/s.png
 for g in 16 32 128 256 512; do
   sips -z $g $g build/s.png --out build/s.iconset/icon_${g}x$g.png >/dev/null

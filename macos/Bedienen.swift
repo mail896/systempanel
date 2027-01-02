@@ -25,7 +25,7 @@ struct Reihe {
 
 // ---------- Kleinster und groesster Wert ----------
 struct Extrem { var min: Double, max: Double, text: (Double) -> String }
-func zahlAus(_ s: String) -> Double? { Double(s.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }) }
+func zahlAus(_ s: String) -> Double? { Double(s.replacingOccurrences(of: Sprache.en ? "," : ".", with: "").replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }) }
 
 // ---------- Warnungen ----------
 struct Warnung { let id: String, ber: String, kurz: String, text: String }
@@ -52,7 +52,7 @@ func warnungen(_ w: Werte) -> [(Warnung, Int)] {
 final class Melder: NSObject, UNUserNotificationCenterDelegate {
     static let einer = Melder()
     func frage(_ dann: @escaping @Sendable (Bool, Error?) -> Void = { _, _ in }) { guard Bundle.main.bundleIdentifier != nil else { return }; let c = UNUserNotificationCenter.current(); c.delegate = self; c.requestAuthorization(options: [.alert], completionHandler: dann) }   // macOS fragt nur beim ersten Mal
-    func melde(_ w: Warnung) { frage { ok, _ in guard ok else { return }; let i = UNMutableNotificationContent(); i.title = w.kurz; i.body = w.text; UNUserNotificationCenter.current().add(.init(identifier: w.id, content: i, trigger: nil)) } }
+    func melde(_ w: Warnung) { frage { ok, _ in guard ok else { return }; let i = UNMutableNotificationContent(); i.title = L(w.kurz); i.body = L(w.text); UNUserNotificationCenter.current().add(.init(identifier: w.id, content: i, trigger: nil)) } }
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions { [.banner] }
 }
 

@@ -24,9 +24,13 @@ Rechtsklick auf das Panel, dann **Optionen**. Bereiche, einzelne Werte und Laufw
 
 | Alles | Nur die wichtigsten Werte |
 | :---: | :---: |
-| <img src="images/vollbild.png" width="420" alt="Vollbild mit allen Bereichen nebeneinander"> | <img src="images/vollbild-gross.png" width="420" alt="Vollbild mit sechs sehr großen Werten"> |
+| <img src="images/vollbild.png" width="420" alt="Vollbild mit allen Bereichen nebeneinander"> | <img src="images/vollbild-gross.png" width="420" alt="Vollbild mit wenigen sehr großen Werten"> |
 
 Die Leertaste wechselt die Ansicht, Esc oder Doppelklick beendet. Welche großen Werte erscheinen, legst du in den Optionen fest. Der Bildschirm bleibt an, und das Bild wandert leicht, damit nichts einbrennt. Seit 2.1 stehen die Uhrzeit neben dem Rechnernamen und der Verlauf zart hinter den großen Werten.
+
+**Seit 2.2 selbst bestimmbar:** die Reihenfolge der Kacheln (mit der Maus ziehen), ihre Namen (Prozessor, CPU oder Modell) und der Zeitraum des Verlaufs, von 1 Minute bis 1 Stunde. Feine Linien zeigen die Warngrenzen.
+
+<img src="images/optionen-vollbild.png" width="520" alt="Optionen: Reihenfolge und Namen der Kacheln">
 
 **Als Bildschirmschoner** (seit 2.1): Auf Wunsch erscheint das Vollbild, wenn eine Weile niemand etwas eingibt. Maus oder Taste beendet es, bei Videos startet es nicht. Den Rechner sperrt es nicht. Unter Linux nur mit Wayland.
 

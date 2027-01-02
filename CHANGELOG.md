@@ -2,7 +2,7 @@
 
 Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloads](https://github.com/mail896/systempanel/releases). *English summary at the end of each entry.*
 
-## 2.2.0 – noch nicht veröffentlicht
+## [2.2.0](https://github.com/mail896/systempanel/releases/tag/v2.2.0) – 02.01.2027
 
 **Neu**
 - Reihenfolge der großen Kacheln selbst bestimmen: in den Optionen mit der Maus ziehen.
@@ -16,6 +16,8 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 - Linux: Lüfter der NVIDIA-Karte in U/min statt Prozent, wenn der Treiber das liefert.
 - Windows und Linux: Werte werden ab der eingestellten Warngrenze rot und kurz davor orange. Vorher waren diese Farben fest eingebaut.
 - In den Optionen steht unten ein neues LaberPapa-Logo. Ein eigenes Logo lässt sich weiterhin einstellen.
+
+*Large tiles: choose order, names and history period, thin lines mark the warning limits. Tiles are spread evenly. The case fan moved to the mainboard section. Linux shows NVIDIA fan speed in rpm.*
 
 ## [2.1.2](https://github.com/mail896/systempanel/releases/tag/v2.1.2) – 02.01.2027
 

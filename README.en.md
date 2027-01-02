@@ -24,9 +24,13 @@ Right-click the panel and choose **Optionen**. Hide sections, single values and 
 
 | Everything | Only the key values |
 | :---: | :---: |
-| <img src="images/vollbild.png" width="420" alt="Full screen with all sections side by side"> | <img src="images/vollbild-gross.png" width="420" alt="Full screen with six very large values"> |
+| <img src="images/vollbild.png" width="420" alt="Full screen with all sections side by side"> | <img src="images/vollbild-gross.png" width="420" alt="Full screen with a few very large values"> |
 
 The space bar switches the view, Esc or a double-click leaves it. You choose the large values in the options. The display stays on, and the picture moves slightly to avoid burn-in. Since 2.1 the time is shown next to the computer name, and a faint history line sits behind the large values.
+
+**Since 2.2 you can choose** the order of the tiles (drag them with the mouse), their names (Prozessor, CPU or the model) and the period of the history line, from 1 minute to 1 hour. Thin lines mark the warning limits.
+
+<img src="images/optionen-vollbild.png" width="520" alt="Options: order and names of the tiles">
 
 **As a screen saver** (since 2.1): if you like, the full screen view appears after a while without input. Mouse or keyboard ends it, and it does not start during videos. It does not lock the computer. On Linux it needs Wayland.
 

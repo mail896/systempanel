@@ -1776,6 +1776,14 @@ const paare = [
 [
 "leer: Name dieses PCs",
 "empty: this PC's name"
+],
+[
+"Design",
+"Design"
+],
+[
+"Hell",
+"Light"
 ]
 ]
 const fest = {}, muster = []

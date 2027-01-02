@@ -443,3 +443,5 @@ Prozessor:	Processor:
 Grafikkarte:	Graphics card:
 Netzwerk:	Network:
 leer: Name dieses PCs	empty: this PC's name
+Design	Design
+Hell	Light

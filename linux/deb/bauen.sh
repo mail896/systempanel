@@ -21,7 +21,7 @@ Homepage: https://github.com/mail896/systempanel
 Description: system values on the KDE Plasma 6 desktop
  Shows processor, graphics card, network, drives, mainboard and battery in one
  panel, with full screen view, warnings and an optional remote display.
- The user interface is German.
+ The user interface is available in English and German.
 C
 cat > "$P/DEBIAN/postinst" <<'C'
 #!/bin/sh

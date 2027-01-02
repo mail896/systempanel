@@ -32,6 +32,12 @@ Die Leertaste wechselt die Ansicht, Esc oder Doppelklick beendet. Welche großen
 
 <img src="images/optionen-vollbild.png" width="520" alt="Optionen: Reihenfolge und Namen der Kacheln">
 
+**Drei Designs** (seit 2.3): „Standard“ ist dunkel, „Hell“ passt in helle Räume, und „Laberdeck“ ist ein Raumschiffdesign. Im Browser schaltet ein Knopf oben rechts um.
+
+<img src="images/vollbild-hell.png" width="520" alt="Vollbild im hellen Design">
+
+**Deutsch oder Englisch** (seit 2.3): Die Oberfläche richtet sich nach dem System, umschalten geht in den Optionen unter „Aussehen“.
+
 **Als Bildschirmschoner** (seit 2.1): Auf Wunsch erscheint das Vollbild, wenn eine Weile niemand etwas eingibt. Maus oder Taste beendet es, bei Videos startet es nicht. Den Rechner sperrt es nicht. Unter Linux nur mit Wayland.
 
 ### Fernanzeige: der Spiele-PC auf dem Notebook daneben

@@ -18,19 +18,25 @@ IP addresses in the screenshots are examples or hidden.
 | :---: | :---: |
 | <img src="images/optionen-inhalt.png" width="420" alt="Options: switch sections and single values on and off"> | <img src="images/optionen-farben.png" width="420" alt="Options: colour schemes and a colour per section"> |
 
-Right-click the panel and choose **Optionen**. Hide sections, single values and drives, give every section its own colour, and set size, opacity, computer name, your own logo at the top right and the warning limits.
+Right-click the panel and choose **Options**. Hide sections, single values and drives, give every section its own colour, and set size, opacity, computer name, your own logo at the top right and the warning limits.
 
 ### Full screen: readable from across the room
 
 | Everything | Only the key values |
 | :---: | :---: |
-| <img src="images/vollbild.png" width="420" alt="Full screen with all sections side by side"> | <img src="images/vollbild-gross.png" width="420" alt="Full screen with a few very large values"> |
+| <img src="images/vollbild.png" width="420" alt="Full screen with all sections side by side"> | <img src="images/vollbild-englisch.png" width="420" alt="Full screen with a few very large values"> |
 
 The space bar switches the view, Esc or a double-click leaves it. You choose the large values in the options. The display stays on, and the picture moves slightly to avoid burn-in. Since 2.1 the time is shown next to the computer name, and a faint history line sits behind the large values.
 
-**Since 2.2 you can choose** the order of the tiles (drag them with the mouse), their names (Prozessor, CPU or the model) and the period of the history line, from 1 minute to 1 hour. Thin lines mark the warning limits.
+**Since 2.2 you can choose** the order of the tiles (drag them with the mouse), their names (Processor, CPU or the model) and the period of the history line, from 1 minute to 1 hour. Thin lines mark the warning limits.
 
 <img src="images/optionen-vollbild.png" width="520" alt="Options: order and names of the tiles">
+
+**Three designs** (since 2.3): "Standard" is dark, "Light" suits bright rooms, and "Laberdeck" is a spaceship design. In the browser a button at the top right switches between them.
+
+<img src="images/vollbild-hell.png" width="520" alt="Full screen in the light design">
+
+**English or German** (since 2.3): the user interface follows the system language; you can change it in the options under "Appearance" ("Aussehen"). Most screenshots here show the German version.
 
 **As a screen saver** (since 2.1): if you like, the full screen view appears after a while without input. Mouse or keyboard ends it, and it does not start during videos. It does not lock the computer. On Linux it needs Wayland.
 

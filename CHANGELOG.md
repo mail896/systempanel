@@ -8,12 +8,14 @@ Die neueste Version steht oben. Dateien und Prüfsummen gibt es bei den [Downloa
 - Drei Designs fürs Vollbild: Standard, Hell und „Laberdeck“, ein Raumschiffdesign.
 - „Uptime“ statt „an seit“.
 - Linux: Der Prozessortakt zeigt den Durchschnitt aller Kerne statt des schnellsten, umschaltbar unter „Aussehen“.
+- Uptime und Uhr im Vollbild: eigene Farbe, blinkender Doppelpunkt.
 - Oberfläche auf Deutsch oder Englisch, umschaltbar in den Optionen unter „Aussehen“. Ab Werk richtet sie sich nach dem System. Das gilt auch für die Ansicht im Browser, Meldungen und das Windows-Setup.
 
 **Behoben**
+- Windows und Linux: Bremst das Netzteil die Grafikkarte, steht dort jetzt „Stromversorgung“.
 - Linux: Notebooks zeigen keinen leeren Gehäuselüfter mehr.
 
-*The user interface is now available in English. It follows the system language, or choose it under "Aussehen" (Appearance).*
+*The user interface is now available in English. It follows the system language, or choose it under "Aussehen" (Appearance). Full screen comes in three designs: standard, light and a spaceship design. On Linux the CPU clock now shows the average of all cores by default.*
 
 ## [2.2.0](https://github.com/mail896/systempanel/releases/tag/v2.2.0) – 02.01.2027
 
